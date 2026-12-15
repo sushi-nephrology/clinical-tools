@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="臨床ツール" />
+  <title>臨床ツールポータル</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-light: #e8f1f8;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .header-top {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    h1 { font-size: 1.15rem; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+    .status-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      white-space: nowrap;
+    }
+    .status-badge.offline { background: var(--warn-bg); color: var(--warn); }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cat-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .app-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+    .app-card:active { transform: scale(0.98); border-color: var(--primary); }
+    .app-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+    .app-title { font-size: 1.02rem; font-weight: 700; margin: 0 0 6px; }
+    .app-desc { font-size: 0.84rem; color: var(--muted); margin: 0 0 12px; line-height: 1.45; }
+    .app-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      font-size: 0.9rem;
+    }
+    footer {
+      max-width: 720px;
+      margin: 24px auto 0;
+      padding: 0 16px 24px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>臨床ツールポータル</h1>
+      <span id="netStatus" class="status-badge">オンライン</span>
+    </div>
+  </header>
+
+  <main>
+    <input
+      type="search"
+      id="searchInput"
+      class="search-box"
+      placeholder="ツール名・キーワードで検索（例：ステロイド）"
+      autocomplete="off"
+    />
+    <div id="categoryBar" class="categories"></div>
+    <div id="appGrid" class="app-grid"></div>
+  </main>
+
+  <footer>
+    <div>※ 臨床判断の補助ツールです。最終判断はガイドラインおよび主治医・指導医と確認してください。</div>
+    <div id="swStatus">オフラインキャッシュ準備中...</div>
+  </footer>
+
+  <script>
+    // ▼ 今後アプリを増やすときは、この配列に1ブロック追加します
+    const APPS = [
+      {
+        title: "ステロイドカバー計算ツール",
+        category: "内分泌・周術期",
+        description: "HPA軸抑制リスクとストレス度から周術期・ストレス時のステロイド補充レジメンと注意点を提示します。",
+        url: "./apps/steroid-cover.html",
+        keywords: "ステロイド カバー 周術期 コルチゾール 副腎不全 HPA PSL HC",
+        updated: "v1.0"
+      }
+      // 例：2つ目のアプリを追加する場合
+      // ,{
+      //   title: "高カリウム血症 初期対応",
+      //   category: "腎臓・電解質",
+      //   description: "心電図変化とK値に応じた緊急処置・カリウム排泄薬の選択を確認します。",
+      //   url: "./apps/hyperkalemia.html",
+      //   keywords: "高K カリウム グルコン酸カルシウム GI療法",
+      //   updated: "v1.0"
+      // }
+    ];
+
+    let activeCategory = "すべて";
+    const searchInput = document.getElementById("searchInput");
+    const categoryBar = document.getElementById("categoryBar");
+    const appGrid = document.getElementById("appGrid");
+    const netStatus = document.getElementById("netStatus");
+    const swStatus = document.getElementById("swStatus");
+
+    function renderCategories() {
+      const cats = ["すべて", ...new Set(APPS.map(a => a.category))];
+      categoryBar.innerHTML = cats.map(c => `
+        <button class="cat-btn ${c === activeCategory ? "active" : ""}" data-cat="${c}">
+          ${c}
+        </button>
+      `).join("");
+
+      categoryBar.querySelectorAll(".cat-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeCategory = btn.dataset.cat;
+          renderCategories();
+          renderApps();
+        });
+      });
+    }
+
+    function renderApps() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = APPS.filter(app => {
+        const matchCat = activeCategory === "すべて" || app.category === activeCategory;
+        const target = `${app.title} ${app.category} ${app.description} ${app.keywords}`.toLowerCase();
+        const matchQuery = !q || target.includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (filtered.length === 0) {
+        appGrid.innerHTML = `<div class="empty-msg">該当するツールが見つかりません</div>`;
+        return;
+      }
+
+      appGrid.innerHTML = filtered.map(app => `
+        <a class="app-card" href="${app.url}">
+          <div>
+            <span class="app-tag">${app.category}</span>
+            <h2 class="app-title">${app.title}</h2>
+            <p class="app-desc">${app.description}</p>
+          </div>
+          <div class="app-meta">
+            <span>${app.updated}</span>
+            <span>開く →</span>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    function updateNetworkBadge() {
+      if (navigator.onLine) {
+        netStatus.textContent = "オンライン";
+        netStatus.classList.remove("offline");
+      } else {
+        netStatus.textContent = "オフライン動作中";
+        netStatus.classList.add("offline");
+      }
+    }
+
+    searchInput.addEventListener("input", renderApps);
+    window.addEventListener("online", updateNetworkBadge);
+    window.addEventListener("offline", updateNetworkBadge);
+
+    renderCategories();
+    renderApps();
+    updateNetworkBadge();
+
+    // Service Worker の登録（オフライン動作の有効化）
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => {
+            swStatus.textContent = "オフライン利用：準備完了";
+          })
+          .catch(() => {
+            swStatus.textContent = "オフライン機能：HTTPS環境で有効になります";
+          });
+      });
+    }
+  </script>
+</body>
+</html>

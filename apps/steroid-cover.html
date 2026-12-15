@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ステロイドカバー計算・提示ツール（臨床判断支援）</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* スムーズなアコーディオン展開用 */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- ヘッダー -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-sky-700 flex items-center justify-center text-white shadow-sm">
+            <!-- 医療クロス＋シールドアイコン -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight leading-snug">
+              ステロイドカバー計算・提示ツール
+              <span class="inline-block ml-1.5 px-2 py-0.5 text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200 rounded-full align-middle">臨床判断支援</span>
+            </h1>
+            <p class="text-xs text-slate-500 mt-0.5">
+              UpToDate / 英国周術期ガイドライン (2020) / 日本内分泌学会指針を参考にしたアルゴリズム
+            </p>
+          </div>
+        </div>
+
+        <!-- ヘッダーアクションボタン -->
+        <div class="flex items-center gap-2 self-end sm:self-center">
+          <button id="btnOpenModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            力価換算表・根拠
+          </button>
+          <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            リセット
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ（PC: 2カラム / モバイル: 1カラム） -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ========================================== -->
+      <!-- 左側パネル：入力セクション (5カラム) -->
+      <!-- ========================================== -->
+      <div class="lg:col-span-5 space-y-5">
+
+        <!-- セクション1：HPA軸抑制リスク評価 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2.5">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold">1</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">HPA軸抑制リスク評価</h2>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- 確定診断チェック -->
+            <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 hover:border-teal-300 hover:bg-teal-50/30 transition-colors cursor-pointer select-none">
+              <input type="checkbox" id="hasConfirmedAI" class="mt-0.5 w-4 h-4 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+              <div class="text-sm">
+                <span class="font-semibold text-slate-800 block">原発性・二次性副腎不全の確定診断あり</span>
+                <span class="text-xs text-slate-500">アジソン病、下垂体機能低下症、副腎摘出後など</span>
+              </div>
+            </label>
+
+            <!-- 外因性ステロイドの使用状況 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">外因性ステロイドの使用状況</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="steroidStatus" value="current" class="peer sr-only" checked>
+                  <div class="text-center px-3 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                    現在内服中
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="steroidStatus" value="within1y" class="peer sr-only">
+                  <div class="text-center px-3 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                    中止後1年以内
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="steroidStatus" value="none" class="peer sr-only">
+                  <div class="text-center px-3 py-2.5 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                    使用なし / 1年以上前
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- ステロイド詳細入力エリア（現在内服中 or 中止後1年以内 で表示） -->
+            <div id="steroidDetailsArea" class="space-y-4 pt-3 border-t border-slate-100 fade-in">
+              <!-- 薬剤選択 -->
+              <div>
+                <label for="drugSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">使用薬剤（PSL換算比）</label>
+                <select id="drugSelect" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                  <option value="psl">プレドニゾロン (PSL) [基準: ×1]</option>
+                  <option value="mpsl">メチルプレドニゾロン (mPSL) [PSL換算 ×1.25]</option>
+                  <option value="hc">ヒドロコルチゾン (HC / コートリル) [PSL換算 ×0.25]</option>
+                  <option value="dex">デキサメタゾン (DEX / デカドロン) [PSL換算 ×6.67 (0.75mg=PSL 5mg)]</option>
+                  <option value="bmz">ベタメタゾン (リンデロン) [PSL換算 ×6.67 (0.75mg=PSL 5mg)]</option>
+                  <option value="cortisone">コルチゾン酢酸エステル [PSL換算 ×0.2]</option>
+                </select>
+              </div>
+
+              <!-- 1日投与量 -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="doseInput" class="text-xs font-semibold text-slate-700">1日投与量 (mg/日)</label>
+                  <span class="text-[11px] text-slate-400">中止後の方は中止前の最大・維持量</span>
+                </div>
+                <div class="relative">
+                  <input type="number" id="doseInput" min="0" step="0.5" value="10" placeholder="例: 10"
+                    class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-16 py-2.5 text-sm font-semibold text-slate-900 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">mg / 日</span>
+                </div>
+                <!-- クイック入力ボタン -->
+                <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                  <span class="text-[11px] text-slate-500 mr-1">クイック:</span>
+                  <button type="button" data-dose="5" class="quick-dose-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 transition-colors cursor-pointer">5mg</button>
+                  <button type="button" data-dose="10" class="quick-dose-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 transition-colors cursor-pointer">10mg</button>
+                  <button type="button" data-dose="15" class="quick-dose-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 transition-colors cursor-pointer">15mg</button>
+                  <button type="button" data-dose="20" class="quick-dose-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 transition-colors cursor-pointer">20mg</button>
+                  <button type="button" data-dose="30" class="quick-dose-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-teal-100 hover:text-teal-800 text-slate-700 transition-colors cursor-pointer">30mg</button>
+                </div>
+              </div>
+
+              <!-- リアルタイム換算バッジ -->
+              <div class="bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2 text-xs text-sky-900 font-medium">
+                  <svg class="w-4 h-4 text-sky-600 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                  </svg>
+                  <span>PSL換算: <strong id="badgePslEq" class="text-sm font-bold text-sky-800">10</strong> mg/日</span>
+                </div>
+                <span class="text-sky-300 hidden sm:inline">|</span>
+                <div class="text-xs text-sky-900 font-medium">
+                  ヒドロコルチゾン(HC)換算: <strong id="badgeHcEq" class="text-sm font-bold text-sky-800">40</strong> mg/日
+                </div>
+              </div>
+
+              <!-- 投与期間 & 投与法 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">投与期間</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="duration" value="lt3w" class="peer sr-only">
+                      <div class="text-center py-2 px-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                        3週間未満
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="duration" value="ge3w" class="peer sr-only" checked>
+                      <div class="text-center py-2 px-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                        3週間以上
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">投与法</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <label class="cursor-pointer">
+                      <input type="radio" name="regimenType" value="daily" class="peer sr-only" checked>
+                      <div class="text-center py-2 px-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                        連日投与
+                      </div>
+                    </label>
+                    <label class="cursor-pointer">
+                      <input type="radio" name="regimenType" value="alternate" class="peer sr-only">
+                      <div class="text-center py-2 px-2 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                        隔日投与
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- クッシング様徴候 -->
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-teal-300 transition-colors cursor-pointer select-none">
+                <input type="checkbox" id="hasCushingoid" class="mt-0.5 w-4 h-4 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                <div class="text-xs sm:text-sm">
+                  <span class="font-semibold text-slate-800 block">クッシング様徴候あり</span>
+                  <span class="text-xs text-slate-500">満月様顔貌、中心性肥満、皮膚菲薄化・紫斑など</span>
+                </div>
+              </label>
+
+              <!-- 早朝血清コルチゾール値（任意） -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="morningCortisol" class="text-xs font-semibold text-slate-700">早朝血清コルチゾール値（任意）</label>
+                  <span class="text-[11px] text-slate-400">&lt;5: 抑制 / ≥18: 正常目安</span>
+                </div>
+                <div class="relative">
+                  <input type="number" id="morningCortisol" min="0" step="0.1" placeholder="未測定の場合は空欄"
+                    class="w-full rounded-xl border border-slate-300 bg-white pl-3.5 pr-16 py-2 text-sm text-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none transition-all">
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">µg/dL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- セクション2：侵襲・ストレスの程度 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2.5">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold">2</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">侵襲・ストレスの程度</h2>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 軽度 -->
+            <label class="cursor-pointer block">
+              <input type="radio" name="stressLevel" value="minor" class="peer sr-only">
+              <div class="h-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 peer-checked:bg-teal-50/70 peer-checked:border-teal-600 peer-checked:ring-1 peer-checked:ring-teal-600 transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span class="text-sm font-bold text-slate-800">軽度ストレス (Minor)</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  局所麻酔下の小手術（白内障・皮膚切開・抜歯等）、内視鏡検査、軽度の発熱・上気道炎（シックデイ）
+                </p>
+              </div>
+            </label>
+
+            <!-- 中等度 -->
+            <label class="cursor-pointer block">
+              <input type="radio" name="stressLevel" value="moderate" class="peer sr-only" checked>
+              <div class="h-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 peer-checked:bg-teal-50/70 peer-checked:border-teal-600 peer-checked:ring-1 peer-checked:ring-teal-600 transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                  <span class="text-sm font-bold text-slate-800">中等度ストレス (Moderate)</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  腹腔鏡手術（胆摘等）、人工関節置換、下肢血行再建、中等度の感染症・嘔吐/脱水
+                </p>
+              </div>
+            </label>
+
+            <!-- 高度 -->
+            <label class="cursor-pointer block">
+              <input type="radio" name="stressLevel" value="major" class="peer sr-only">
+              <div class="h-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 peer-checked:bg-teal-50/70 peer-checked:border-teal-600 peer-checked:ring-1 peer-checked:ring-teal-600 transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span class="text-sm font-bold text-slate-800">高度ストレス (Major)</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  開腹手術（大腸・肝胆膵等）、心臓大血管手術、開頭手術、ICU管理・重症敗血症・多発外傷
+                </p>
+              </div>
+            </label>
+
+            <!-- 分娩 -->
+            <label class="cursor-pointer block">
+              <input type="radio" name="stressLevel" value="labor" class="peer sr-only">
+              <div class="h-full p-3.5 rounded-xl border border-slate-200 bg-white hover:border-teal-300 peer-checked:bg-teal-50/70 peer-checked:border-teal-600 peer-checked:ring-1 peer-checked:ring-teal-600 transition-all">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>
+                  <span class="text-sm font-bold text-slate-800">分娩</span>
+                </div>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                  経腟分娩（陣痛発来〜分娩）、帝王切開術
+                </p>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <!-- セクション3：臨床状況・安全チェック -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200 flex items-center gap-2.5">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold">3</span>
+            <h2 class="text-sm sm:text-base font-bold text-slate-800">臨床状況・安全チェック</h2>
+          </div>
+
+          <div class="p-5 space-y-4">
+            <!-- 経口摂取の可否 -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">経口摂取の可否</label>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="oralStatus" value="possible" class="peer sr-only">
+                  <div class="text-center py-2.5 px-3 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                    経口可能
+                  </div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="oralStatus" value="npo" class="peer sr-only" checked>
+                  <div class="text-center py-2.5 px-3 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 bg-white text-slate-600 peer-checked:bg-teal-50 peer-checked:border-teal-600 peer-checked:text-teal-800 peer-checked:font-semibold transition-all">
+                    絶食・経口不可（周術期等）
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 安全チェックボックス群 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50/30 transition-colors cursor-pointer select-none">
+                <input type="checkbox" id="hasAERD" class="mt-0.5 w-4 h-4 text-rose-600 border-slate-300 rounded focus:ring-rose-500">
+                <div class="text-xs sm:text-sm">
+                  <span class="font-semibold text-slate-800 block">アスピリン喘息（AERD / NSAIDs過敏喘息）の既往あり</span>
+                  <span class="text-xs text-slate-500">コハク酸エステル製剤による喘息発作リスクを確認</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-amber-300 hover:bg-amber-50/30 transition-colors cursor-pointer select-none">
+                <input type="checkbox" id="onFludrocortisone" class="mt-0.5 w-4 h-4 text-amber-600 border-slate-300 rounded focus:ring-amber-500">
+                <div class="text-xs sm:text-sm">
+                  <span class="font-semibold text-slate-800 block">フルドロコルチゾン（フロリネフ®）内服中</span>
+                  <span class="text-xs text-slate-500">高用量HC投与中の休薬可否を確認</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:border-sky-300 hover:bg-sky-50/30 transition-colors cursor-pointer select-none">
+                <input type="checkbox" id="hasComorbidity" class="mt-0.5 w-4 h-4 text-sky-600 border-slate-300 rounded focus:ring-sky-500">
+                <div class="text-xs sm:text-sm">
+                  <span class="font-semibold text-slate-800 block">CKD・心不全（体液過剰リスク）または糖尿病あり</span>
+                  <span class="text-xs text-slate-500">Na貯留・低K血症・高血糖へのモニタリング注意</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- 右側パネル：出力セクション (7カラム) -->
+      <!-- ========================================== -->
+      <div class="lg:col-span-7 space-y-5 lg:sticky lg:top-24">
+
+        <!-- 1. 判定ヘッダーカード -->
+        <div id="riskCard" class="rounded-2xl border p-5 shadow-sm transition-all">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider opacity-80 mb-1">HPA軸抑制リスク判定</div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span id="riskBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold shadow-xs">
+                  <!-- JSで動的挿入 -->
+                </span>
+              </div>
+            </div>
+            <div class="text-xs sm:text-right opacity-85" id="riskMeta">
+              <!-- 判定根拠の要約 -->
+            </div>
+          </div>
+          <p id="riskReason" class="mt-3 text-xs sm:text-sm leading-relaxed border-t pt-3 border-current/10">
+            <!-- 詳細理由 -->
+          </p>
+        </div>
+
+        <!-- 2. 推奨ステロイドカバー・レジメン表示カード -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+              <h2 class="text-sm sm:text-base font-bold">推奨ステロイドカバー・レジメン</h2>
+            </div>
+            <span id="regimenContextBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-700 text-slate-200">
+              <!-- 例: 中等度ストレス / 経口不可 -->
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- 維持量上回りチェック警告（該当時のみ表示） -->
+            <div id="maintenanceExceedAlert" class="hidden rounded-xl bg-rose-50 border-2 border-rose-300 p-4 fade-in">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <div class="text-xs sm:text-sm text-rose-900">
+                  <p class="font-bold text-rose-800 mb-1">【重要】現在の維持量が推奨カバー量を上回っています</p>
+                  <p id="maintenanceExceedText" class="leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- タイムライン形式レジメン -->
+            <div id="regimenTimeline" class="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+              <!-- JSで動的生成 -->
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 臨床上の注意点・アラートカード（該当項目がある場合のみ表示） -->
+        <section id="alertsContainer" class="space-y-3 hidden">
+          <!-- JSで動的生成 -->
+        </section>
+
+        <!-- 4. カルテ記載用サマリー -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-slate-50 px-5 py-3 border-b border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <h3 class="text-sm font-bold text-slate-800">カルテ記載用サマリー</h3>
+            </div>
+            <button id="btnCopySummary" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-teal-600 hover:bg-teal-700 active:bg-teal-800 rounded-lg shadow-xs transition-colors cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              カルテ用にコピー
+            </button>
+          </div>
+          <div class="p-4">
+            <textarea id="chartSummary" readonly rows="7" class="w-full text-xs sm:text-sm font-mono bg-slate-50 text-slate-700 border border-slate-200 rounded-xl p-3.5 focus:outline-none resize-y leading-relaxed"></textarea>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- フッター・免責事項 -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <p class="text-xs text-slate-500 text-center leading-relaxed">
+        ※ 本ツールは医療従事者向けの臨床判断支援ツールです。最終的な投与量・薬剤選択は、個々の患者状態、最新のガイドライン、添付文書に基づき担当医が判断してください。
+      </p>
+    </div>
+  </footer>
+
+  <!-- モーダル：ステロイド力価換算表＆エビデンス概要 -->
+  <div id="referenceModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden fade-in">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base sm:text-lg font-bold text-slate-800">ステロイド力価換算表・参照基準</h3>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition-colors cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700">
+        <!-- 力価換算表 -->
+        <div>
+          <h4 class="text-sm font-bold text-slate-800 mb-2.5 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-teal-600 rounded-full"></span>
+            主要ステロイド製剤の力価換算表
+          </h4>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-semibold">薬剤名</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">等価用量</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">抗炎症力価</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">鉱質コルチコイド</th>
+                  <th class="py-2.5 px-3 font-semibold">生物学的半減期</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-medium text-slate-900">ヒドロコルチゾン (HC)</td>
+                  <td class="py-2.5 px-3 text-right font-mono">20 mg</td>
+                  <td class="py-2.5 px-3 text-right">1</td>
+                  <td class="py-2.5 px-3 text-right">1.0</td>
+                  <td class="py-2.5 px-3">8〜12時間（短時間）</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-medium text-slate-900">コルチゾン酢酸エステル</td>
+                  <td class="py-2.5 px-3 text-right font-mono">25 mg</td>
+                  <td class="py-2.5 px-3 text-right">0.8</td>
+                  <td class="py-2.5 px-3 text-right">0.8</td>
+                  <td class="py-2.5 px-3">8〜12時間（短時間）</td>
+                </tr>
+                <tr class="bg-teal-50/40 hover:bg-teal-50/70">
+                  <td class="py-2.5 px-3 font-bold text-teal-900">プレドニゾロン (PSL) [基準]</td>
+                  <td class="py-2.5 px-3 text-right font-mono font-bold text-teal-900">5 mg</td>
+                  <td class="py-2.5 px-3 text-right font-bold text-teal-900">4</td>
+                  <td class="py-2.5 px-3 text-right">0.8</td>
+                  <td class="py-2.5 px-3">12〜36時間（中間型）</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-medium text-slate-900">メチルプレドニゾロン (mPSL)</td>
+                  <td class="py-2.5 px-3 text-right font-mono">4 mg</td>
+                  <td class="py-2.5 px-3 text-right">5</td>
+                  <td class="py-2.5 px-3 text-right">0.5</td>
+                  <td class="py-2.5 px-3">12〜36時間（中間型）</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-medium text-slate-900">デキサメタゾン (DEX)</td>
+                  <td class="py-2.5 px-3 text-right font-mono">0.75 mg</td>
+                  <td class="py-2.5 px-3 text-right">25〜30</td>
+                  <td class="py-2.5 px-3 text-right">0</td>
+                  <td class="py-2.5 px-3">36〜72時間（長時間）</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-medium text-slate-900">ベタメタゾン</td>
+                  <td class="py-2.5 px-3 text-right font-mono">0.75 mg</td>
+                  <td class="py-2.5 px-3 text-right">25〜30</td>
+                  <td class="py-2.5 px-3 text-right">0</td>
+                  <td class="py-2.5 px-3">36〜72時間（長時間）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 参照基準の概要 -->
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-teal-600 rounded-full"></span>
+            参照ガイドライン・アルゴリズムの概要
+          </h4>
+          <ul class="space-y-2 text-xs sm:text-sm text-slate-600 list-disc pl-5 leading-relaxed">
+            <li>
+              <strong class="text-slate-800">UpToDate (The management of the surgical patient taking glucocorticoids):</strong>
+              HPA軸抑制リスクを「高リスク（PSL換算≥20mg/日を3週間以上、クッシング様徴候あり等）」「中間リスク（PSL 5〜19mg/日を3週間以上等）」「低リスク（3週間未満、PSL&lt;5mg/日等）」に層別化し、手術侵襲度に応じた周術期ステロイド補充を推奨。
+            </li>
+            <li>
+              <strong class="text-slate-800">英国周術期ガイドライン (Woodcock et al. Anaesthesia 2020):</strong>
+              大手術（Major）や分娩時において、麻酔導入時のヒドロコルチゾン 100mg 静注に続き、血中濃度の安定化と高血糖リスク低減の観点から <strong>200mg/24時間の持続静注</strong>（または50mg 6時間ごと静注）を推奨。
+            </li>
+            <li>
+              <strong class="text-slate-800">日本内分泌学会（副腎クリーゼを含む副腎皮質機能低下症の診断と治療に関する指針）:</strong>
+              シックデイ時の経口2〜3倍増量ルールや、経口摂取困難時・高度ストレス時のヒドロコルチゾン静注補充、および原発性副腎不全における鉱質コルチコイド（Na・K・血圧）管理の重要性を明記。
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <button id="btnCloseModalFooter" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-slate-800 hover:bg-slate-700 rounded-xl transition-colors cursor-pointer">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知（コピー完了等） -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium fade-in">
+    <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">クリップボードにコピーしました</span>
+  </div>
+
+  <script>
+    /**
+     * ステロイドカバー計算・提示ツール
+     * 臨床判断支援ロジックおよびUIリアクティブ更新
+     */
+    (function () {
+      // 薬剤マスタ（PSL換算係数）
+      const DRUGS = {
+        psl:       { name: 'プレドニゾロン (PSL)',           short: 'PSL',      pslFactor: 1 },
+        mpsl:      { name: 'メチルプレドニゾロン (mPSL)',     short: 'mPSL',     pslFactor: 1.25 },
+        hc:        { name: 'ヒドロコルチゾン (HC)',           short: 'HC',       pslFactor: 0.25 },
+        dex:       { name: 'デキサメタゾン (DEX)',           short: 'DEX',      pslFactor: 5 / 0.75 }, // 6.6667
+        bmz:       { name: 'ベタメタゾン',                   short: 'ベタメタゾン', pslFactor: 5 / 0.75 },
+        cortisone: { name: 'コルチゾン酢酸エステル',         short: 'コルチゾン', pslFactor: 0.2 }
+      };
+
+      const STRESS_LABELS = {
+        minor:    '軽度ストレス (Minor)',
+        moderate: '中等度ストレス (Moderate)',
+        major:    '高度ストレス (Major)',
+        labor:    '分娩（経腟・帝王切開）'
+      };
+
+      // DOM要素の取得
+      const el = {
+        hasConfirmedAI: document.getElementById('hasConfirmedAI'),
+        steroidStatusRadios: document.querySelectorAll('input[name="steroidStatus"]'),
+        steroidDetailsArea: document.getElementById('steroidDetailsArea'),
+        drugSelect: document.getElementById('drugSelect'),
+        doseInput: document.getElementById('doseInput'),
+        quickDoseBtns: document.querySelectorAll('.quick-dose-btn'),
+        badgePslEq: document.getElementById('badgePslEq'),
+        badgeHcEq: document.getElementById('badgeHcEq'),
+        durationRadios: document.querySelectorAll('input[name="duration"]'),
+        regimenTypeRadios: document.querySelectorAll('input[name="regimenType"]'),
+        hasCushingoid: document.getElementById('hasCushingoid'),
+        morningCortisol: document.getElementById('morningCortisol'),
+        stressRadios: document.querySelectorAll('input[name="stressLevel"]'),
+        oralRadios: document.querySelectorAll('input[name="oralStatus"]'),
+        hasAERD: document.getElementById('hasAERD'),
+        onFludrocortisone: document.getElementById('onFludrocortisone'),
+        hasComorbidity: document.getElementById('hasComorbidity'),
+
+        // 出力系
+        riskCard: document.getElementById('riskCard'),
+        riskBadge: document.getElementById('riskBadge'),
+        riskMeta: document.getElementById('riskMeta'),
+        riskReason: document.getElementById('riskReason'),
+        regimenContextBadge: document.getElementById('regimenContextBadge'),
+        maintenanceExceedAlert: document.getElementById('maintenanceExceedAlert'),
+        maintenanceExceedText: document.getElementById('maintenanceExceedText'),
+        regimenTimeline: document.getElementById('regimenTimeline'),
+        alertsContainer: document.getElementById('alertsContainer'),
+        chartSummary: document.getElementById('chartSummary'),
+
+        // アクション・モーダル
+        btnReset: document.getElementById('btnReset'),
+        btnCopySummary: document.getElementById('btnCopySummary'),
+        btnOpenModal: document.getElementById('btnOpenModal'),
+        btnCloseModal: document.getElementById('btnCloseModal'),
+        btnCloseModalFooter: document.getElementById('btnCloseModalFooter'),
+        referenceModal: document.getElementById('referenceModal'),
+        toast: document.getElementById('toast'),
+        toastMessage: document.getElementById('toastMessage')
+      };
+
+      // ヘルパー：選択中のラジオボタン値を取得
+      function getRadioValue(nodeList) {
+        for (const r of nodeList) {
+          if (r.checked) return r.value;
+        }
+        return null;
+      }
+
+      // ヘルパー：数値フォーマット（小数点以下1桁まで、整数の場合は整数表示）
+      function fmtNum(n) {
+        if (!Number.isFinite(n)) return '0';
+        const rounded = Math.round(n * 10) / 10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+      }
+
+      // トースト表示
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastMessage.textContent = msg;
+        el.toast.classList.remove('hidden');
+        el.toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+          el.toast.classList.remove('flex');
+        }, 2500);
+      }
+
+      /**
+       * 現在の入力状態を読み取り、計算・UI更新を実行するメイン関数
+       */
+      function updateApp() {
+        // 1. 入力値の収集
+        const hasConfirmedAI = el.hasConfirmedAI.checked;
+        const steroidStatus = getRadioValue(el.steroidStatusRadios);
+        const drugKey = el.drugSelect.value;
+        const drug = DRUGS[drugKey];
+        const rawDose = parseFloat(el.doseInput.value);
+        const dose = Number.isFinite(rawDose) && rawDose >= 0 ? rawDose : 0;
+        const duration = getRadioValue(el.durationRadios);
+        const regimenType = getRadioValue(el.regimenTypeRadios);
+        const hasCushingoid = el.hasCushingoid.checked;
+
+        const rawCortisol = el.morningCortisol.value.trim();
+        const morningCortisol = rawCortisol !== '' && Number.isFinite(parseFloat(rawCortisol))
+          ? parseFloat(rawCortisol)
+          : null;
+
+        const stressLevel = getRadioValue(el.stressRadios);
+        const oralStatus = getRadioValue(el.oralRadios);
+        const hasAERD = el.hasAERD.checked;
+        const onFludrocortisone = el.onFludrocortisone.checked;
+        const hasComorbidity = el.hasComorbidity.checked;
+
+        // 外因性ステロイド詳細エリアの表示制御
+        const isExogenous = steroidStatus === 'current' || steroidStatus === 'within1y';
+        if (isExogenous) {
+          el.steroidDetailsArea.classList.remove('hidden');
+        } else {
+          el.steroidDetailsArea.classList.add('hidden');
+        }
+
+        // 2. 力価換算
+        const pslEq = isExogenous ? dose * drug.pslFactor : 0;
+        const hcEq = pslEq * 4; // PSL 5mg = HC 20mg
+        el.badgePslEq.textContent = fmtNum(pslEq);
+        el.badgeHcEq.textContent = fmtNum(hcEq);
+
+        // 3. HPA軸抑制リスク判定
+        let riskLevel = 'low'; // 'high' | 'intermediate' | 'low'
+        let riskReasons = [];
+        let downgradedByCortisol = false;
+
+        // 高リスク条件の判定
+        const highTriggers = [];
+        if (hasConfirmedAI) highTriggers.push('原発性・二次性副腎不全の確定診断あり');
+        if (isExogenous && hasCushingoid) highTriggers.push('クッシング様徴候あり');
+        if (isExogenous && morningCortisol !== null && morningCortisol < 5) {
+          highTriggers.push(`早朝血清コルチゾール < 5 µg/dL (${fmtNum(morningCortisol)} µg/dL)`);
+        }
+        if (isExogenous && duration === 'ge3w' && regimenType === 'daily' && pslEq >= 20) {
+          highTriggers.push(`連日PSL換算 ${fmtNum(pslEq)} mg/日（≥20mg）を3週間以上使用`);
+        }
+
+        if (highTriggers.length > 0) {
+          riskLevel = 'high';
+          riskReasons = highTriggers;
+        } else if (
+          isExogenous &&
+          duration === 'ge3w' &&
+          (
+            (regimenType === 'daily' && pslEq >= 5 && pslEq < 20) ||
+            (regimenType === 'alternate' && pslEq >= 10)
+          )
+        ) {
+          // 中間リスク条件に該当 → 早朝コルチゾール >= 18 なら低リスクへ下方修正
+          if (morningCortisol !== null && morningCortisol >= 18) {
+            riskLevel = 'low';
+            downgradedByCortisol = true;
+            riskReasons.push(`投与歴は中間リスク相当ですが、早朝血清コルチゾール ${fmtNum(morningCortisol)} µg/dL（≥18 µg/dL）のためHPA軸正常の可能性が高く、低リスクへ下方修正しました。`);
+          } else {
+            riskLevel = 'intermediate';
+            if (regimenType === 'daily') {
+              riskReasons.push(`連日PSL換算 ${fmtNum(pslEq)} mg/日（5〜19.9mg）を3週間以上使用`);
+            } else {
+              riskReasons.push(`隔日PSL換算 ${fmtNum(pslEq)} mg/日（≥10mg）を3週間以上使用`);
+            }
+            if (morningCortisol !== null && morningCortisol >= 5 && morningCortisol < 18) {
+              riskReasons.push(`早朝血清コルチゾール ${fmtNum(morningCortisol)} µg/dL（5〜17.9 µg/dL：グレーゾーン）`);
+            }
+          }
+        } else {
+          riskLevel = 'low';
+          if (!isExogenous) {
+            riskReasons.push('外因性ステロイド使用なし（または中止後1年以上経過）、かつ副腎不全の確定診断なし');
+          } else if (duration === 'lt3w') {
+            riskReasons.push('ステロイド投与期間が3週間未満（HPA軸抑制リスクは低い）');
+          } else if (regimenType === 'daily' && pslEq < 5) {
+            riskReasons.push(`連日PSL換算 ${fmtNum(pslEq)} mg/日（<5mg/日）`);
+          } else if (regimenType === 'alternate' && pslEq < 10) {
+            riskReasons.push(`隔日PSL換算 ${fmtNum(pslEq)} mg/日（<10mg/日）`);
+          }
+        }
+
+        // 4. 判定ヘッダーカードの描画
+        renderRiskCard(riskLevel, riskReasons, downgradedByCortisol);
+
+        // 5. 推奨レジメンの生成と描画（維持量上回りチェック含む）
+        const regimenResult = buildRegimen({
+          riskLevel,
+          stressLevel,
+          oralStatus,
+          steroidStatus,
+          drug,
+          dose,
+          pslEq,
+          hcEq
+        });
+        renderRegimen(regimenResult, stressLevel, oralStatus);
+
+        // 6. 臨床アラートカードの描画
+        const activeAlerts = renderAlerts({
+          hasAERD,
+          onFludrocortisone,
+          hasComorbidity,
+          riskLevel,
+          morningCortisol,
+          isExogenous,
+          stressLevel
+        });
+
+        // 7. カルテ記載用サマリーの生成
+        renderChartSummary({
+          hasConfirmedAI,
+          steroidStatus,
+          drug,
+          dose,
+          pslEq,
+          hcEq,
+          duration,
+          regimenType,
+          hasCushingoid,
+          morningCortisol,
+          stressLevel,
+          oralStatus,
+          riskLevel,
+          riskReasons,
+          regimenResult,
+          activeAlerts
+        });
+      }
+
+      /**
+       * 判定ヘッダーカードのレンダリング
+       */
+      function renderRiskCard(riskLevel, reasons, downgraded) {
+        const card = el.riskCard;
+        const badge = el.riskBadge;
+
+        // クラスリセット
+        card.className = 'rounded-2xl border p-5 shadow-sm transition-all';
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold shadow-xs';
+
+        if (riskLevel === 'high') {
+          card.classList.add('bg-rose-50/90', 'border-rose-200', 'text-rose-950');
+          badge.classList.add('bg-rose-600', 'text-white');
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>高リスク：ステロイドカバー必須`;
+          el.riskMeta.textContent = '副腎クリーゼ予防のため確実な補充が必要';
+        } else if (riskLevel === 'intermediate') {
+          card.classList.add('bg-amber-50/90', 'border-amber-200', 'text-amber-950');
+          badge.classList.add('bg-amber-500', 'text-white');
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span>中間リスク：カバー推奨（またはACTH負荷試験等で評価）`;
+          el.riskMeta.textContent = '迷う場合は安全側に倒してカバー実施を推奨';
+        } else {
+          card.classList.add('bg-emerald-50/90', 'border-emerald-200', 'text-emerald-950');
+          badge.classList.add('bg-emerald-600', 'text-white');
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span>低リスク：原則として追加カバー不要`;
+          el.riskMeta.textContent = downgraded ? '早朝コルチゾール値により下方修正' : '通常量の継続（または静注置換）で対応';
+        }
+
+        el.riskReason.textContent = '【判定根拠】' + reasons.join(' ／ ');
+      }
+
+      /**
+       * レジメン計算ロジック
+       */
+      function buildRegimen({ riskLevel, stressLevel, oralStatus, steroidStatus, drug, dose, pslEq, hcEq }) {
+        const steps = [];
+        let recommendedDailyHC = 0; // 維持量上回りチェック用の1日HC総量目安
+        let summaryLines = [];
+
+        const isCurrent = steroidStatus === 'current' && dose > 0;
+        const currentDesc = isCurrent
+          ? `${drug.short} ${fmtNum(dose)}mg/日（HC換算 ${fmtNum(hcEq)}mg/日）`
+          : '';
+
+        if (riskLevel === 'low') {
+          if (isCurrent) {
+            if (oralStatus === 'possible') {
+              steps.push({
+                phase: '対応方針',
+                badge: '追加カバー不要',
+                title: '通常の内服量をそのまま継続',
+                detail: `現在内服中の ${currentDesc} を通常通り継続してください。ストレス量への増量は原則不要です。`
+              });
+              summaryLines.push(`追加カバー不要。通常量（${currentDesc}）をそのまま内服継続。`);
+            } else {
+              steps.push({
+                phase: '絶食・周術期対応',
+                badge: '静注置換のみ',
+                title: `通常維持量と同等（HC換算 約${fmtNum(hcEq)}mg/日）を静注置換`,
+                detail: `追加のストレスカバーは不要ですが、経口不可の期間は通常量（${currentDesc}）の欠落を防ぐため、同等のヒドロコルチゾン（約${fmtNum(hcEq)}mg/日）またはmPSL/PSL相当を静注で置換し、経口再開後に内服へ戻してください。`
+              });
+              summaryLines.push(`追加カバー不要。絶食・経口不可期間は通常維持量相当（HC換算 ${fmtNum(hcEq)}mg/日）を静注置換。`);
+            }
+          } else {
+            steps.push({
+              phase: '対応方針',
+              badge: 'カバー不要',
+              title: '周術期・ストレス時のステロイド補充は不要',
+              detail: 'HPA軸抑制リスクは低く、現在の内服もないため、ステロイドカバーは不要です。ただし原因不明の低血圧・低血糖など副腎不全を疑う徴候が出現した場合は速やかに再評価してください。'
+            });
+            summaryLines.push('ステロイドカバー不要。');
+          }
+          return { steps, exceedWarning: null, summaryLines };
+        }
+
+        // --- 高リスク または 中間リスク（カバー実施）の場合 ---
+        if (stressLevel === 'minor') {
+          recommendedDailyHC = 25;
+          if (oralStatus === 'possible') {
+            steps.push({
+              phase: '導入・維持（1〜2日間）',
+              badge: '経口対応',
+              title: '通常量継続、またはシックデイルール（2〜3倍増量 / HC 25mg/日相当）',
+              detail: '局所麻酔下の小処置では通常量の内服継続で対応可能なことが多いですが、発熱・上気道炎などのシックデイでは通常量の2〜3倍へ増量（またはHC 25mg/日相当を目安）を1〜2日間行います。'
+            });
+            steps.push({
+              phase: '復帰',
+              badge: '通常量へ',
+              title: '症状軽快・処置終了後に速やかに通常維持量へ戻す',
+              detail: '1〜2日で全身状態が安定していれば漸減せず通常量へ復帰可能です。'
+            });
+            summaryLines.push('【軽度・経口可】通常量継続、またはシックデイ時は2〜3倍増量（HC 25mg/日相当）を1〜2日間。');
+          } else {
+            steps.push({
+              phase: '導入・処置前後',
+              badge: '静注',
+              title: 'ヒドロコルチゾン 25〜50mg 静注（処置前）',
+              detail: '絶食・経口不可の場合は、処置前後にヒドロコルチゾン（サクシゾン®等）25〜50mg静注、または通常内服量相当を静注で投与します。'
+            });
+            steps.push({
+              phase: '復帰',
+              badge: '経口再開',
+              title: '経口摂取再開後に通常維持量へ復帰',
+              detail: '経過良好であれば翌日より通常の内服量へ戻します。'
+            });
+            summaryLines.push('【軽度・経口不可】処置前後にヒドロコルチゾン 25〜50mg 静注。経口再開後、通常量へ復帰。');
+          }
+        } else if (stressLevel === 'moderate') {
+          recommendedDailyHC = 75;
+          steps.push({
+            phase: '導入時（麻酔導入・処置前）',
+            badge: '静注',
+            title: 'ヒドロコルチゾン 50mg 静注',
+            detail: '麻酔導入時または処置直前に、ヒドロコルチゾン（サクシゾン®等）50mgを静注します。'
+          });
+          steps.push({
+            phase: '維持期（術後24時間）',
+            badge: '計75〜100mg/日',
+            title: 'ヒドロコルチゾン 25mg 8時間ごと静注（計75mg/日）',
+            detail: '術後24時間継続します（代替案：50mgを12時間ごと静注、計100mg/日）。'
+          });
+          steps.push({
+            phase: '漸減・復帰期',
+            badge: '1〜2日以内',
+            title: '経過良好・経口再開で速やかに通常維持量へ戻す',
+            detail: '合併症がなく経口摂取が可能となれば、1〜2日以内に通常の維持量へ復帰します。'
+          });
+          summaryLines.push('【導入】HC 50mg 静注（麻酔導入時）');
+          summaryLines.push('【維持】HC 25mg 8時間ごと静注（計75mg/日、または50mg 12時間ごと）を24時間');
+          summaryLines.push('【漸減】経過良好・経口再開で1〜2日以内に通常維持量へ復帰');
+        } else if (stressLevel === 'major' || stressLevel === 'labor') {
+          recommendedDailyHC = 200;
+          const isLabor = stressLevel === 'labor';
+          steps.push({
+            phase: isLabor ? '導入時（陣痛開始・麻酔導入時）' : '導入時（麻酔導入・開始時）',
+            badge: '静注',
+            title: 'ヒドロコルチゾン 100mg 静注',
+            detail: isLabor
+              ? '陣痛開始時または帝王切開の麻酔導入時に、ヒドロコルチゾン 100mgを静注します。'
+              : '麻酔導入時（または重症ストレス発症時）に、ヒドロコルチゾン 100mgを静注します。'
+          });
+          steps.push({
+            phase: '維持期（24〜48時間）',
+            badge: '計200mg/日',
+            title: 'ヒドロコルチゾン 50mg 6時間ごと静注、または 200mg/24時間 持続静注',
+            detail: '英国周術期ガイドライン(2020)では、血中濃度の安定化と高血糖リスク低減の観点から「200mg/24時間 持続静注」が推奨されています（間欠投与の場合は50mg 6時間ごと静注）。'
+          });
+          steps.push({
+            phase: '漸減・復帰期',
+            badge: '50%/日ずつ漸減',
+            title: '状態安定後、1日ごとに約50%ずつ漸減して通常量へ',
+            detail: '24〜48時間で循環動態・全身状態が安定していれば、200mg/日 → 100mg/日 → 50mg/日 → 通常維持量へと1日ごとに約50%ずつ漸減します。合併症や循環不安定時は高用量を維持してください。'
+          });
+          summaryLines.push(`【導入】HC 100mg 静注（${isLabor ? '陣痛開始/麻酔導入時' : '麻酔導入時'}）`);
+          summaryLines.push('【維持】HC 50mg 6時間ごと静注（計200mg/日）、または 200mg/24h 持続静注');
+          summaryLines.push('【漸減】24〜48時間で状態安定していれば1日ごとに約50%ずつ漸減し通常量へ');
+        }
+
+        // 【重要安全ロジック：維持量上回りチェック】
+        let exceedWarning = null;
+        if (isCurrent && recommendedDailyHC > 0 && hcEq > recommendedDailyHC) {
+          exceedWarning = `現在内服中の維持量（${currentDesc}）が、上記推奨カバーの1日HC総量（約${recommendedDailyHC}mg/日）を上回っています。ステロイド離脱・副腎不全を防ぐため、現在の維持量（HC換算 ${fmtNum(hcEq)}mg/日）を下回らないよう、最低でも維持量相当の静注（または経口継続）を確保してください。`;
+          summaryLines.push(`※注意：維持量（HC換算 ${fmtNum(hcEq)}mg/日）が標準カバー量を上回るため、最低でも維持量相当を確保すること。`);
+        }
+
+        return { steps, exceedWarning, summaryLines };
+      }
+
+      /**
+       * 推奨レジメンタイムラインのレンダリング
+       */
+      function renderRegimen(regimenResult, stressLevel, oralStatus) {
+        const oralLabel = oralStatus === 'possible' ? '経口可能' : '絶食・経口不可';
+        el.regimenContextBadge.textContent = `${STRESS_LABELS[stressLevel]} / ${oralLabel}`;
+
+        // 維持量上回り警告
+        if (regimenResult.exceedWarning) {
+          el.maintenanceExceedText.textContent = regimenResult.exceedWarning;
+          el.maintenanceExceedAlert.classList.remove('hidden');
+        } else {
+          el.maintenanceExceedAlert.classList.add('hidden');
+        }
+
+        // タイムライン描画
+        el.regimenTimeline.innerHTML = regimenResult.steps.map((step, idx) => `
+          <div class="relative">
+            <span class="absolute -left-6 top-1 w-5 h-5 rounded-full bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center ring-4 ring-white shadow-xs">
+              ${idx + 1}
+            </span>
+            <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 hover:border-teal-200 transition-colors">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-1">
+                <span class="text-xs font-bold text-teal-700">${step.phase}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${step.badge}</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 mb-1">${step.title}</h4>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${step.detail}</p>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      /**
+       * 臨床上の注意点・アラートカードのレンダリング
+       */
+      function renderAlerts({ hasAERD, onFludrocortisone, hasComorbidity, riskLevel, morningCortisol, isExogenous }) {
+        const alerts = [];
+
+        if (hasAERD) {
+          alerts.push({
+            type: 'red',
+            title: 'アスピリン喘息（AERD）：コハク酸エステル製剤に注意',
+            body: 'コハク酸エステル製剤（サクシゾン®・ソル・コーテフ®等）は喘息発作誘発リスク（禁忌/慎重投与）あり！リン酸エステル製剤（ハイドロコートン®、またはデキサメタゾンリン酸エステル：デカドロン®等。ただしDEXは鉱質コルチコイド作用がほぼないため原発性副腎不全ではNa・血圧管理に注意）への変更を検討してください。',
+            short: 'AERD既往あり：コハク酸エステル製剤回避、リン酸エステル製剤（ハイドロコートン®等）を検討。'
+          });
+        }
+
+        if (onFludrocortisone) {
+          alerts.push({
+            type: 'amber',
+            title: 'フルドロコルチゾン（フロリネフ®）の休薬・再開',
+            body: 'ヒドロコルチゾン ≥ 50mg/日（特に100〜200mg/日）投与中は十分な鉱質コルチコイド作用があるため、フロリネフ®は一時休薬可能です。HC減量・通常量復帰時に再開してください。',
+            short: 'フロリネフ®内服中：HC≥50mg/日投与中は一時休薬可、通常量復帰時に再開。'
+          });
+        }
+
+        if (hasComorbidity) {
+          alerts.push({
+            type: 'blue',
+            title: 'CKD・心不全・糖尿病：体液管理と血糖モニタリング',
+            body: '高用量ヒドロコルチゾンは鉱質コルチコイド作用によりNa貯留・体液過剰・低K血症を来しやすいため、体重・浮腫・K値をモニタリングしてください。また、ストレスおよび高用量ステロイドによる高血糖に対し血糖測定・インスリン調整を検討してください。',
+            short: 'CKD/心不全/DMあり：Na貯留・浮腫・低K血症・高血糖のモニタリング実施。'
+          });
+        }
+
+        if (riskLevel === 'intermediate' && morningCortisol === null && isExogenous) {
+          alerts.push({
+            type: 'teal',
+            title: 'HPA軸の術前評価オプション（中間リスク・コルチゾール未入力）',
+            body: '予定手術で時間的余裕がある場合、早朝（8時頃）血清コルチゾール測定や迅速ACTH負荷試験によるHPA軸評価も選択肢です（朝コルチゾール <5 µg/dLで抑制あり、≥18 µg/dLで正常目安）。',
+            short: '中間リスク：予定手術で余裕があれば早朝コルチゾール/ACTH負荷試験も選択肢。'
+          });
+        }
+
+        if (alerts.length === 0) {
+          el.alertsContainer.classList.add('hidden');
+          el.alertsContainer.innerHTML = '';
+          return [];
+        }
+
+        const styleMap = {
+          red:   { wrap: 'bg-rose-50 border-rose-200 text-rose-900',   icon: 'text-rose-600',   title: 'text-rose-800' },
+          amber: { wrap: 'bg-amber-50 border-amber-200 text-amber-900', icon: 'text-amber-600',  title: 'text-amber-800' },
+          blue:  { wrap: 'bg-sky-50 border-sky-200 text-sky-900',       icon: 'text-sky-600',    title: 'text-sky-800' },
+          teal:  { wrap: 'bg-teal-50 border-teal-200 text-teal-900',    icon: 'text-teal-600',   title: 'text-teal-800' }
+        };
+
+        el.alertsContainer.classList.remove('hidden');
+        el.alertsContainer.innerHTML = alerts.map(a => {
+          const st = styleMap[a.type];
+          return `
+            <div class="rounded-2xl border p-4 shadow-xs fade-in ${st.wrap}">
+              <div class="flex items-start gap-3">
+                <svg class="w-5 h-5 flex-shrink-0 mt-0.5 ${st.icon}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <div class="text-xs sm:text-sm">
+                  <h4 class="font-bold mb-1 ${st.title}">${a.title}</h4>
+                  <p class="leading-relaxed opacity-95">${a.body}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return alerts;
+      }
+
+      /**
+       * カルテ記載用サマリーの生成
+       */
+      function renderChartSummary(ctx) {
+        const riskTextMap = {
+          high: '高リスク（ステロイドカバー必須）',
+          intermediate: '中間リスク（カバー推奨）',
+          low: '低リスク（原則追加カバー不要）'
+        };
+
+        const lines = [];
+        lines.push('【周術期・ストレス時ステロイドカバー計画】');
+
+        // 背景
+        const bgParts = [];
+        if (ctx.hasConfirmedAI) bgParts.push('副腎不全確定診断あり');
+        if (ctx.steroidStatus === 'current' || ctx.steroidStatus === 'within1y') {
+          const statusLabel = ctx.steroidStatus === 'current' ? '現在内服中' : '中止後1年以内';
+          const durLabel = ctx.duration === 'ge3w' ? '3週間以上' : '3週間未満';
+          const regLabel = ctx.regimenType === 'daily' ? '連日' : '隔日';
+          bgParts.push(`${statusLabel}: ${ctx.drug.short} ${fmtNum(ctx.dose)}mg/日 (PSL換算 ${fmtNum(ctx.pslEq)}mg, HC換算 ${fmtNum(ctx.hcEq)}mg), ${durLabel}, ${regLabel}`);
+        } else {
+          bgParts.push('外因性ステロイド使用なし/中止後1年以上');
+        }
+        if (ctx.hasCushingoid && ctx.steroidStatus !== 'none') bgParts.push('クッシング様徴候あり');
+        if (ctx.morningCortisol !== null && ctx.steroidStatus !== 'none') {
+          bgParts.push(`早朝コルチゾール ${fmtNum(ctx.morningCortisol)} µg/dL`);
+        }
+        lines.push(`■ 背景: ${bgParts.join(' / ')}`);
+
+        // 評価
+        const oralLabel = ctx.oralStatus === 'possible' ? '経口可能' : '絶食・経口不可';
+        lines.push(`■ リスク判定: ${riskTextMap[ctx.riskLevel]}`);
+        lines.push(`■ ストレス度: ${STRESS_LABELS[ctx.stressLevel]}（${oralLabel}）`);
+
+        // 推奨レジメン
+        lines.push('■ 推奨レジメン:');
+        ctx.regimenResult.summaryLines.forEach(s => lines.push(`  - ${s}`));
+
+        // 特記事項
+        if (ctx.activeAlerts.length > 0) {
+          lines.push('■ 特記事項・注意点:');
+          ctx.activeAlerts.forEach(a => lines.push(`  - ${a.short}`));
+        }
+
+        el.chartSummary.value = lines.join('\n');
+      }
+
+      // --- イベントリスナーの設定 ---
+      const inputsToWatch = [
+        el.hasConfirmedAI,
+        el.drugSelect,
+        el.doseInput,
+        el.hasCushingoid,
+        el.morningCortisol,
+        el.hasAERD,
+        el.onFludrocortisone,
+        el.hasComorbidity,
+        ...el.steroidStatusRadios,
+        ...el.durationRadios,
+        ...el.regimenTypeRadios,
+        ...el.stressRadios,
+        ...el.oralRadios
+      ];
+
+      inputsToWatch.forEach(node => {
+        node.addEventListener('input', updateApp);
+        node.addEventListener('change', updateApp);
+      });
+
+      // クイック投与量ボタン
+      el.quickDoseBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          el.doseInput.value = btn.dataset.dose;
+          updateApp();
+        });
+      });
+
+      // リセットボタン
+      el.btnReset.addEventListener('click', () => {
+        el.hasConfirmedAI.checked = false;
+        document.querySelector('input[name="steroidStatus"][value="current"]').checked = true;
+        el.drugSelect.value = 'psl';
+        el.doseInput.value = '10';
+        document.querySelector('input[name="duration"][value="ge3w"]').checked = true;
+        document.querySelector('input[name="regimenType"][value="daily"]').checked = true;
+        el.hasCushingoid.checked = false;
+        el.morningCortisol.value = '';
+        document.querySelector('input[name="stressLevel"][value="moderate"]').checked = true;
+        document.querySelector('input[name="oralStatus"][value="npo"]').checked = true;
+        el.hasAERD.checked = false;
+        el.onFludrocortisone.checked = false;
+        el.hasComorbidity.checked = false;
+        updateApp();
+        showToast('入力内容をリセットしました');
+      });
+
+      // カルテ用サマリーコピー（iFrame互換のため execCommand('copy') を使用）
+      el.btnCopySummary.addEventListener('click', () => {
+        try {
+          el.chartSummary.select();
+          el.chartSummary.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          window.getSelection().removeAllRanges();
+          showToast('カルテ記載用サマリーをコピーしました');
+        } catch (err) {
+          showToast('コピーに失敗しました。手動で選択してコピーしてください');
+        }
+      });
+
+      // モーダル開閉
+      function openModal() {
+        el.referenceModal.classList.remove('hidden');
+        el.referenceModal.classList.add('flex');
+      }
+      function closeModal() {
+        el.referenceModal.classList.add('hidden');
+        el.referenceModal.classList.remove('flex');
+      }
+
+      el.btnOpenModal.addEventListener('click', openModal);
+      el.btnCloseModal.addEventListener('click', closeModal);
+      el.btnCloseModalFooter.addEventListener('click', closeModal);
+      el.referenceModal.addEventListener('click', (e) => {
+        if (e.target === el.referenceModal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !el.referenceModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      // 初期レンダリング
+      updateApp();
+    })();
+  </script>
+</body>
+</html>

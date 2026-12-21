@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b3a63">
+  <meta name="app-title" content="ACS 初期対応チェックリスト">
+  <meta name="app-categories" content="循環器,救急">
+  <meta name="app-description" content="循環器内科到着前の初期評価・大動脈解離や硝酸薬禁忌の安全判定・酸素ガイド・体重換算ヘパリン計算を支援します。">
+  <meta name="app-keywords" content="ACS 急性冠症候群 胸痛 心筋梗塞 大動脈解離 硝酸薬 ヘパリン チェックリスト マニュアル">
+  <meta name="app-updated" content="v1.0">
+  <title>ACS 初期対応チェックリスト</title>
+  <style>
+    /* ==========================================================================
+       ベース変数・リセット（完全オフライン・医療現場向け高視認性設計）
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --navy: #0f172a;
+      --slate: #1e293b;
+      --primary: #1d4ed8;
+      --primary-bg: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --warning: #d97706;
+      --warning-dark: #92400e;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+
+      --success: #059669;
+      --success-dark: #065f46;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+
+    /* ==========================================================================
+       スティッキーヘッダー・進捗バー・解離警告バナー
+       ========================================================================== */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--slate) 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+    }
+
+    .header-top {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 12px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-badge {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .app-subtitle {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-reset:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .progress-wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 14px 10px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    /* 大動脈解離 警告バナー */
+    .dissection-banner {
+      display: none;
+      background: var(--danger);
+      color: #ffffff;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.25);
+      line-height: 1.4;
+    }
+
+    .dissection-banner.active {
+      display: block;
+    }
+
+    /* クイックジャンプナビ */
+    .jump-nav {
+      background: rgba(15, 23, 42, 0.55);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .jump-nav-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 7px 14px;
+    }
+
+    .jump-link {
+      display: inline-block;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .jump-link:active, .jump-link:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       レイアウト & カード
+       ========================================================================== */
+    .container {
+      max-width: 880px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 145px;
+    }
+
+    .card-header {
+      padding: 13px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .sub-heading {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       バイタル入力グリッド
+       ========================================================================== */
+    .vital-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    input[type="number"] {
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+    }
+
+    .vital-status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       バッジ & アラートボックス
+       ========================================================================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .badge-primary { background: var(--primary-bg); color: var(--primary); border: 1px solid var(--primary-border); }
+    .badge-danger  { background: var(--danger-bg); color: var(--danger-dark); border: 1px solid var(--danger-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-dark); border: 1px solid var(--warning-border); }
+    .badge-success { background: var(--success-bg); color: var(--success-dark); border: 1px solid var(--success-border); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    .alert-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-left: 5px solid;
+      line-height: 1.45;
+    }
+
+    .alert-hidden {
+      display: none;
+    }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-dark);
+      border-color: var(--danger);
+      border-top: 1px solid var(--danger-border);
+      border-right: 1px solid var(--danger-border);
+      border-bottom: 1px solid var(--danger-border);
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      color: var(--warning-dark);
+      border-color: var(--warning);
+      border-top: 1px solid var(--warning-border);
+      border-right: 1px solid var(--warning-border);
+      border-bottom: 1px solid var(--warning-border);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-dark);
+      border-color: var(--success);
+      border-top: 1px solid var(--success-border);
+      border-right: 1px solid var(--success-border);
+      border-bottom: 1px solid var(--success-border);
+    }
+
+    .alert-info {
+      background: var(--primary-bg);
+      color: #1e3a8a;
+      border-color: var(--primary);
+      border-top: 1px solid var(--primary-border);
+      border-right: 1px solid var(--primary-border);
+      border-bottom: 1px solid var(--primary-border);
+    }
+
+    /* ==========================================================================
+       大型タップチェックカード（完了時は薄く＋取り消し線＋緑チェック）
+       ========================================================================== */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 14px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      user-select: none;
+    }
+
+    .check-item:active {
+      background: #f1f5f9;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .check-content {
+      flex: 1;
+    }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .check-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* 通常チェック完了状態 */
+    .check-item.is-done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      opacity: 0.78;
+    }
+
+    .check-item.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--success-dark);
+    }
+
+    /* 危険フラグ（解離・右室梗塞・PDE5など）のチェック状態 */
+    .check-item.flag-item {
+      border-color: #fecaca;
+      background: #fffafa;
+    }
+
+    .check-item.flag-item input[type="checkbox"] {
+      accent-color: var(--danger);
+    }
+
+    .check-item.flag-item.is-flagged {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      opacity: 1;
+    }
+
+    .check-item.flag-item.is-flagged .check-title {
+      text-decoration: none;
+      color: var(--danger-dark);
+    }
+
+    /* 入れ子インライン連動トグル（右室梗塞疑い・PDE5阻害薬など） */
+    .inline-flag-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--danger-border);
+      background: #fff5f5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .inline-flag-box input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--danger);
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    .inline-flag-box.is-flagged {
+      background: var(--danger-bg);
+      border-style: solid;
+      border-color: var(--danger);
+      color: var(--danger-dark);
+    }
+
+    .inline-flag-text {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--danger-dark);
+    }
+
+    /* ==========================================================================
+       薬剤カード（セクション3）
+       ========================================================================== */
+    .drug-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drug-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .drug-name {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .drug-dose {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .calc-panel {
+      background: var(--primary-bg);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    /* ==========================================================================
+       カスタム確認モーダル（alert/confirm不使用）
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-modal {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .btn-modal-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-light);
+      padding: 12px 16px 24px;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+<!-- ▼ ポータルへ戻るバー（ここから） -->
+<style>
+  .portal-back-bar {
+    background: #0b3a63;
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .portal-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .portal-back-link:active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+</style>
+<nav class="portal-back-bar" aria-label="ポータルナビゲーション">
+  <a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
+</nav>
+<!-- ▲ ポータルへ戻るバー（ここまで） -->
+
+  <!-- ========================================================================
+       ヘッダー＆進捗管理＋大動脈解離 追従警告バナー
+       ======================================================================== -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="title-block">
+        <h1 class="app-title">
+          <span class="app-badge">ACS</span>
+          <span>ACS 初期対応チェックリスト</span>
+        </h1>
+        <div class="app-subtitle">一般内科 → 循環器内科到着まで</div>
+      </div>
+      <button type="button" class="btn-reset" id="btnOpenReset">リセット</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>全体進捗</span>
+        <span id="progressText">0 / 0 完了 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- 大動脈解離 警告バナー -->
+    <div class="dissection-banner" id="globalDissectionBanner" role="alert">
+      ⚠ 大動脈解離の疑いあり：抗血栓薬（アスピリン・ヘパリン等）の投与を保留し、造影CT等の精査を優先してください
+    </div>
+
+    <nav class="jump-nav" aria-label="セクション移動">
+      <div class="jump-nav-inner">
+        <a href="#sec-1" class="jump-link">1. 安全・バイタル</a>
+        <a href="#sec-2" class="jump-link">2. 診断・解離除外</a>
+        <a href="#sec-3" class="jump-link">3. 初期薬物療法</a>
+        <a href="#sec-4" class="jump-link">4. 循環器確認項目</a>
+        <a href="#sec-5" class="jump-link">5. カテ実務準備</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ========================================================================
+         セクション1：最優先の安全確保・モニタリング＆バイタル評価
+         ======================================================================== -->
+    <section class="card" id="sec-1">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">1</span>最優先の安全確保・モニタリング＆バイタル評価</h2>
+      </div>
+      <div class="card-body">
+        <div class="sub-heading">バイタル・体格入力（安全判定に自動連動）</div>
+        <div class="vital-grid">
+          <div class="field-group">
+            <label class="field-label" for="bpRight">右上肢 収縮期血圧 (mmHg)</label>
+            <input type="number" id="bpRight" placeholder="例: 130" inputmode="numeric">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bpLeft">左上肢 収縮期血圧 (mmHg)</label>
+            <input type="number" id="bpLeft" placeholder="例: 126" inputmode="numeric">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="vitalHr">脈拍 HR (/分)</label>
+            <input type="number" id="vitalHr" placeholder="例: 84" inputmode="numeric">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="vitalSpo2">SpO₂ (%)</label>
+            <input type="number" id="vitalSpo2" placeholder="例: 96" inputmode="numeric" min="0" max="100">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="patientWeight">体重 (kg)</label>
+            <input type="number" id="patientWeight" placeholder="例: 65" inputmode="decimal" min="1" max="250">
+          </div>
+        </div>
+
+        <!-- バイタル自動判定バッジ群 -->
+        <div class="vital-status-row" id="vitalBadges">
+          <span class="badge badge-neutral" id="badgeBpDiff">血圧左右差：未計算</span>
+          <span class="badge badge-neutral" id="badgeHypo" style="display:none;"></span>
+          <span class="badge badge-neutral" id="badgeHr" style="display:none;"></span>
+        </div>
+
+        <div class="sub-heading">最優先チェック項目</div>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">心電図モニター・SpO₂・自動血圧計の装着、除細動器（またはAED）をベッドサイドに待機</div>
+              <div class="check-sub">発症早期はVF/VT・高度房室ブロックによる急変リスクが最も高い</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">意識レベル・呼吸数・肺ラ音・頸静脈怒張（Killip分類・ショック徴候）の評価</div>
+              <div class="check-sub">収縮期血圧 &lt;100 mmHg かつ 脈拍 &gt;100/分 などのショック徴候を確認</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">静脈路確保（原則「左上肢」に確保）</div>
+              <div class="check-sub">緊急カテーテル検査は右橈骨動脈アプローチが多いため、左上肢の前腕〜肘静脈を優先</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         セクション2：迅速診断と致死的鑑別（大動脈解離など）の除外
+         ======================================================================== -->
+    <section class="card" id="sec-2">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">2</span>迅速診断と致死的鑑別（大動脈解離など）の除外</h2>
+      </div>
+      <div class="card-body">
+        <div class="sub-heading">12誘導心電図チェック</div>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">12誘導心電図を記録（認知から10分以内目安）</div>
+              <div class="check-sub">初期波形で変化に乏しくても、症状持続時は15〜30分ごとに再検する</div>
+            </div>
+          </label>
+
+          <div class="check-item" style="flex-direction:column;align-items:stretch;gap:6px;cursor:default;">
+            <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+              <input type="checkbox" class="task-check" id="chkInferiorDone">
+              <div class="check-content">
+                <div class="check-title">下壁ST上昇（II, III, aVF）→ 右側胸部誘導（V3R, V4R）を追加記録</div>
+                <div class="check-sub">右室梗塞の合併を評価（合併時は硝酸薬が禁忌）</div>
+              </div>
+            </label>
+            <label class="inline-flag-box" id="boxRvInfarct">
+              <input type="checkbox" id="chkRvInfarct">
+              <span class="inline-flag-text">右室梗塞の疑いあり（ONで硝酸薬禁忌アラートに自動連動）</span>
+            </label>
+          </div>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">V1〜V3 ST低下 → 背部誘導（V7〜V9）を追加記録</div>
+              <div class="check-sub">後壁梗塞の合併・単独発症を評価</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="sub-heading" style="color:var(--danger-dark);">大動脈解離レッドフラッグ（1つでも該当で全体の解離警告が発動）</div>
+        <div class="check-list">
+          <label class="check-item flag-item">
+            <input type="checkbox" class="dissection-flag">
+            <div class="check-content">
+              <div class="check-title">突発（sudden onset）・発症時ピークの引き裂かれる胸背部痛／痛みの移動</div>
+            </div>
+          </label>
+          <label class="check-item flag-item">
+            <input type="checkbox" class="dissection-flag">
+            <div class="check-content">
+              <div class="check-title">脈拍の減弱・左右差、大動脈弁逆流（AR）雑音、神経脱落症状</div>
+            </div>
+          </label>
+          <label class="check-item flag-item">
+            <input type="checkbox" class="dissection-flag">
+            <div class="check-content">
+              <div class="check-title">胸部X線で上縦隔拡大・大動脈弓の石灰化乖離</div>
+            </div>
+          </label>
+          <label class="check-item flag-item">
+            <input type="checkbox" class="dissection-flag">
+            <div class="check-content">
+              <div class="check-title">心エコーで大動脈基部フラップ・心嚢液貯留・新規AR所見</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="sub-heading">その他致死的鑑別＆採血チェック</div>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">肺血栓塞栓症（PTE）・緊張性気胸・特発性食道破裂（Boerhaave症候群）の除外評価</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">血液検査提出（STEMIは結果を待たず循環器コール）</div>
+              <div class="check-sub">高感度トロポニン、CK/CK-MB、血算、Cr/eGFR、K/Mg、血糖、PT/APTT/D-dimer、感染症スクリーニング、重症例は血液型・交差適合試験</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         セクション3：初期薬物療法（安全チェック＆自動計算）
+         ======================================================================== -->
+    <section class="card" id="sec-3">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">3</span>初期薬物療法（安全チェック＆自動計算）</h2>
+      </div>
+      <div class="card-body">
+        <!-- 解離警告連動アラート（セクション3上部） -->
+        <div class="alert-box alert-danger alert-hidden" id="sec3DissectionAlert" role="alert">
+          🚨 大動脈解離の疑いあり：抗血栓薬（アスピリン・ヘパリン・P2Y12阻害薬等）の投与を保留し、造影CT等の精査を優先してください。
+        </div>
+
+        <!-- 1. アスピリン -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">アスピリン（咀嚼内服）</div>
+              <div class="drug-dose">用量目安：162〜325 mg（100 mg錠×2錠＝200 mgなど）を噛み砕き内服</div>
+            </div>
+            <span class="badge badge-primary">解離除外後に早期投与</span>
+          </div>
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" class="task-check">
+              <div class="check-content">
+                <div class="check-title">投与前確認：大動脈解離除外、活動性出血なし、アスピリン喘息・重篤アレルギーなし</div>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" class="task-check">
+              <div class="check-content">
+                <div class="check-title">アスピリン投与完了</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 2. 未分画ヘパリン -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">未分画ヘパリン（静注）</div>
+              <div class="drug-dose">一般的目安：3,000〜5,000単位（または 60〜70 U/kg）</div>
+            </div>
+            <span class="badge badge-warning">施設方針差あり：到着が近ければACT管理のため先打ち可否を電話確認推奨</span>
+          </div>
+          <div class="calc-panel" id="heparinCalcPanel">
+            体重を入力すると 60〜70 U/kg を自動計算します（一般的目安：3,000〜5,000単位）
+          </div>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">未分画ヘパリン：循環器確認／投与完了</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- 3. P2Y12阻害薬 -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">P2Y12阻害薬（プラスグレル／クロピドグレル等）</div>
+              <div class="drug-dose">緊急CABG時の出血リスク回避のため、冠動脈造影前の画一的前投与は避ける</div>
+            </div>
+            <span class="badge badge-warning">原則、循環器内科医の指示待ち</span>
+          </div>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">P2Y12阻害薬：循環器内科医へ指示確認</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- 4. 硝酸薬（ニトログリセリン） -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">硝酸薬（ニトログリセリン舌下・スプレー等）</div>
+              <div class="drug-dose">胸痛持続・高血圧・肺うっ血合併時に検討</div>
+            </div>
+            <span class="badge badge-success" id="nitrateStatusBadge">禁忌未検出</span>
+          </div>
+          <div class="alert-box alert-success" id="nitrateSafetyPanel">
+            ✓ 明らかな禁忌項目は未検出（胸痛持続・高血圧・肺うっ血時に検討）
+          </div>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">硝酸薬：適応・禁忌評価および投与検討完了</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- 5. 酸素投与 -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">酸素投与</div>
+              <div class="drug-dose">SpO₂値に応じた適応判断（正常値へのルーチン投与は回避）</div>
+            </div>
+            <span class="badge badge-neutral" id="oxygenStatusBadge">SpO₂未入力</span>
+          </div>
+          <div class="alert-box alert-info" id="oxygenGuidePanel">
+            ℹ セクション1で SpO₂ を入力すると、酸素投与の適応ガイドを自動表示します。
+          </div>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">酸素投与：評価完了</div>
+            </div>
+          </label>
+        </div>
+
+        <!-- 6. 鎮痛薬（モルヒネ等） -->
+        <div class="drug-card">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">鎮痛薬（モルヒネ等）</div>
+              <div class="drug-dose">ルーチン使用は避け、必要最小限にとどめる</div>
+            </div>
+            <span class="badge badge-neutral">注意喚起</span>
+          </div>
+          <div class="alert-box alert-warning">
+            ⚠ 硝酸薬で軽快しない耐え難い胸痛時のみ最小限で使用してください（経口P2Y12阻害薬の吸収遅延・作用減弱リスクあり）。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         セクション4：循環器内科医への確認・聴取項目
+         ======================================================================== -->
+    <section class="card" id="sec-4">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">4</span>循環器内科医への確認・聴取項目</h2>
+      </div>
+      <div class="card-body">
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">正確な発症時刻（Onset time）と胸痛の持続・消長を確認</div>
+              <div class="check-sub">発症12時間以内かが Primary PCI の大きな目安</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">アレルギー歴の確認</div>
+              <div class="check-sub">造影剤アレルギー、気管支喘息、ヨード過敏症、アスピリン不耐症</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">出血・血栓リスク既往の確認</div>
+              <div class="check-sub">消化管出血・頭蓋内出血、直近の手術・外傷、CKD、過去のPCI・CABG歴</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">内服薬の確認：抗血小板薬、ワルファリン・DOAC（最終内服時刻）</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">内服薬の確認：メトホルミン</div>
+              <div class="check-sub">造影剤使用に伴う乳酸アシドーシス予防のため休薬確認</div>
+            </div>
+          </label>
+
+          <div class="check-item" style="flex-direction:column;align-items:stretch;gap:6px;cursor:default;">
+            <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
+              <input type="checkbox" class="task-check">
+              <div class="check-content">
+                <div class="check-title">内服薬の確認：PDE5阻害薬（シルデナフィル等）の直近内服の有無</div>
+              </div>
+            </label>
+            <label class="inline-flag-box" id="boxPde5">
+              <input type="checkbox" id="chkPde5">
+              <span class="inline-flag-text">PDE5阻害薬の直近内服あり（ONで硝酸薬禁忌アラートに自動連動）</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         セクション5：緊急カテーテル検査に向けた実務準備
+         ======================================================================== -->
+    <section class="card" id="sec-5">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">5</span>緊急カテーテル検査に向けた実務準備</h2>
+      </div>
+      <div class="card-body">
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">絶飲食、義歯・時計・貴金属類の取り外し、検査着への更衣</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">両側橈骨動脈・大腿動脈の拍動確認（必要に応じ除毛）</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">尿道カテーテル留置の要否検討</div>
+              <div class="check-sub">ショック・心不全合併例や長時間処置が予想される場合</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">家族・キーパーソンへの連絡、緊急CAG/PCIの説明・同意書取得の準備</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer-note">
+    ※本ツールは臨床判断の補助を目的としています。最終的な診断・治療は各施設のガイドラインおよび担当医の判断に従ってください。
+  </footer>
+
+  <!-- リセット確認モーダル -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="resetModalTitle">すべての入力をリセットしますか？</h3>
+      <p class="modal-desc">チェック項目、バイタル入力値、安全判定フラグがすべて初期状態に戻ります。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal" id="btnCancelReset">キャンセル</button>
+        <button type="button" class="btn-modal btn-modal-danger" id="btnConfirmReset">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         DOM要素の取得
+         ======================================================================== */
+      const el = {
+        progressText: document.getElementById('progressText'),
+        progressFill: document.getElementById('progressFill'),
+        globalDissectionBanner: document.getElementById('globalDissectionBanner'),
+        sec3DissectionAlert: document.getElementById('sec3DissectionAlert'),
+
+        bpRight: document.getElementById('bpRight'),
+        bpLeft: document.getElementById('bpLeft'),
+        vitalHr: document.getElementById('vitalHr'),
+        vitalSpo2: document.getElementById('vitalSpo2'),
+        patientWeight: document.getElementById('patientWeight'),
+
+        badgeBpDiff: document.getElementById('badgeBpDiff'),
+        badgeHypo: document.getElementById('badgeHypo'),
+        badgeHr: document.getElementById('badgeHr'),
+
+        chkRvInfarct: document.getElementById('chkRvInfarct'),
+        boxRvInfarct: document.getElementById('boxRvInfarct'),
+        chkPde5: document.getElementById('chkPde5'),
+        boxPde5: document.getElementById('boxPde5'),
+
+        heparinCalcPanel: document.getElementById('heparinCalcPanel'),
+        nitrateStatusBadge: document.getElementById('nitrateStatusBadge'),
+        nitrateSafetyPanel: document.getElementById('nitrateSafetyPanel'),
+        oxygenStatusBadge: document.getElementById('oxygenStatusBadge'),
+        oxygenGuidePanel: document.getElementById('oxygenGuidePanel'),
+
+        btnOpenReset: document.getElementById('btnOpenReset'),
+        resetModal: document.getElementById('resetModal'),
+        btnCancelReset: document.getElementById('btnCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset')
+      };
+
+      const taskChecks = Array.from(document.querySelectorAll('.task-check'));
+      const dissectionFlags = Array.from(document.querySelectorAll('.dissection-flag'));
+
+      /* ========================================================================
+         進捗・安全判定の一括評価
+         ======================================================================== */
+      function evaluateAll() {
+        // 1. 進捗バー更新
+        const total = taskChecks.length;
+        const done = taskChecks.filter(cb => cb.checked).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        el.progressText.textContent = `${done} / ${total} 完了 (${pct}%)`;
+        el.progressFill.style.width = `${pct}%`;
+
+        // 2. バイタル値の取得と評価
+        const rSys = parseFloat(el.bpRight.value);
+        const lSys = parseFloat(el.bpLeft.value);
+        const hr = parseFloat(el.vitalHr.value);
+        const spo2 = parseFloat(el.vitalSpo2.value);
+        const weight = parseFloat(el.patientWeight.value);
+
+        // 左右血圧差
+        let isBpDiffHigh = false;
+        if (!isNaN(rSys) && !isNaN(lSys)) {
+          const diff = Math.abs(rSys - lSys);
+          if (diff >= 20) {
+            isBpDiffHigh = true;
+            el.badgeBpDiff.className = 'badge badge-danger';
+            el.badgeBpDiff.textContent = `🚨 血圧左右差 ${diff} mmHg (≥20：解離警戒)`;
+          } else {
+            el.badgeBpDiff.className = 'badge badge-success';
+            el.badgeBpDiff.textContent = `✓ 血圧左右差 ${diff} mmHg (<20)`;
+          }
+        } else {
+          el.badgeBpDiff.className = 'badge badge-neutral';
+          el.badgeBpDiff.textContent = '血圧左右差：未計算';
+        }
+
+        // 低血圧判定 (いずれか < 90 mmHg)
+        const isHypotensive = (!isNaN(rSys) && rSys < 90) || (!isNaN(lSys) && lSys < 90);
+        if (isHypotensive) {
+          el.badgeHypo.style.display = 'inline-flex';
+          el.badgeHypo.className = 'badge badge-danger';
+          el.badgeHypo.textContent = '🚨 低血圧 (SBP < 90 mmHg：硝酸薬禁忌)';
+        } else {
+          el.badgeHypo.style.display = 'none';
+        }
+
+        // 脈拍判定 (<50 または >100)
+        const isBrady = !isNaN(hr) && hr < 50;
+        const isTachy = !isNaN(hr) && hr > 100;
+        if (isBrady || isTachy) {
+          el.badgeHr.style.display = 'inline-flex';
+          el.badgeHr.className = 'badge badge-warning';
+          el.badgeHr.textContent = isBrady
+            ? `⚠ 高度徐脈 (HR ${hr}/分 <50：硝酸薬禁忌)`
+            : `⚠ 頻脈 (HR ${hr}/分 >100：ショック警戒・硝酸薬禁忌)`;
+        } else {
+          el.badgeHr.style.display = 'none';
+        }
+
+        // 3. 大動脈解離警告（レッドフラッグ または 血圧左右差 >= 20）
+        const hasFlagChecked = dissectionFlags.some(cb => cb.checked);
+        const isDissectionAlert = hasFlagChecked || isBpDiffHigh;
+        el.globalDissectionBanner.classList.toggle('active', isDissectionAlert);
+        el.sec3DissectionAlert.classList.toggle('alert-hidden', !isDissectionAlert);
+
+        // 4. 未分画ヘパリン 体重換算 (60〜70 U/kg)
+        if (!isNaN(weight) && weight > 0) {
+          const u60 = Math.round(weight * 60);
+          const u70 = Math.round(weight * 70);
+          el.heparinCalcPanel.innerHTML =
+            `体重 <strong>${weight} kg</strong> の算出目安（60〜70 U/kg）：<strong>${u60.toLocaleString()} 〜 ${u70.toLocaleString()} 単位</strong>` +
+            `<br><span style="font-size:0.8rem;color:#475569;">※一般的目安：3,000〜5,000単位 静注（施設プロトコル・上限を確認）</span>`;
+        } else {
+          el.heparinCalcPanel.textContent =
+            '体重を入力すると 60〜70 U/kg を自動計算します（一般的目安：3,000〜5,000単位）';
+        }
+
+        // 5. 硝酸薬（ニトログリセリン）自動安全判定
+        const nitrateContras = [];
+        if (isHypotensive) nitrateContras.push('低血圧（SBP < 90 mmHg）');
+        if (isBrady) nitrateContras.push('高度徐脈（HR < 50 /分）');
+        if (isTachy) nitrateContras.push('頻脈（HR > 100 /分）');
+        if (el.chkRvInfarct.checked) nitrateContras.push('右室梗塞の疑いあり');
+        if (el.chkPde5.checked) nitrateContras.push('PDE5阻害薬の直近内服あり');
+
+        if (nitrateContras.length > 0) {
+          el.nitrateStatusBadge.className = 'badge badge-danger';
+          el.nitrateStatusBadge.textContent = '投与禁忌';
+          el.nitrateSafetyPanel.className = 'alert-box alert-danger';
+          el.nitrateSafetyPanel.innerHTML =
+            `🚨 <strong>【投与禁忌アラート】</strong>硝酸薬の投与は避けてください。<br>該当理由：${nitrateContras.join(' ／ ')}`;
+        } else {
+          el.nitrateStatusBadge.className = 'badge badge-success';
+          el.nitrateStatusBadge.textContent = '禁忌未検出';
+          el.nitrateSafetyPanel.className = 'alert-box alert-success';
+          el.nitrateSafetyPanel.textContent =
+            '✓ 明らかな禁忌項目は未検出（胸痛持続・高血圧・肺うっ血時に検討）';
+        }
+
+        // 6. 酸素投与 自動ガイド
+        if (!isNaN(spo2)) {
+          if (spo2 < 90) {
+            el.oxygenStatusBadge.className = 'badge badge-danger';
+            el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：投与適応`;
+            el.oxygenGuidePanel.className = 'alert-box alert-danger';
+            el.oxygenGuidePanel.textContent = `🚨 SpO₂ ${spo2}%（90%未満）：酸素投与の適応あり。速やかに開始してください。`;
+          } else if (spo2 <= 93) {
+            el.oxygenStatusBadge.className = 'badge badge-warning';
+            el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：投与検討`;
+            el.oxygenGuidePanel.className = 'alert-box alert-warning';
+            el.oxygenGuidePanel.textContent = `⚠ SpO₂ ${spo2}%（90〜93%）：呼吸困難・心不全徴候があれば投与を検討してください。`;
+          } else {
+            el.oxygenStatusBadge.className = 'badge badge-success';
+            el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：ルーチン不要`;
+            el.oxygenGuidePanel.className = 'alert-box alert-success';
+            el.oxygenGuidePanel.textContent = `✓ SpO₂ ${spo2}%（94%以上）：ルーチン投与不要（高濃度酸素による冠動脈収縮リスク）。`;
+          }
+        } else {
+          el.oxygenStatusBadge.className = 'badge badge-neutral';
+          el.oxygenStatusBadge.textContent = 'SpO₂未入力';
+          el.oxygenGuidePanel.className = 'alert-box alert-info';
+          el.oxygenGuidePanel.textContent = 'ℹ セクション1で SpO₂ を入力すると、酸素投与の適応ガイドを自動表示します。';
+        }
+      }
+
+      /* ========================================================================
+         イベントリスナー設定
+         ======================================================================== */
+      // 通常チェック項目（完了時のスタイル切替）
+      taskChecks.forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = cb.closest('.check-item');
+          if (item && !item.querySelector('.inline-flag-box')) {
+            item.classList.toggle('is-done', cb.checked);
+          } else if (item) {
+            // 入れ子トグルを持つカードはタイトル部分のみ完了表現
+            const title = item.querySelector('.check-title');
+            if (title) {
+              title.style.textDecoration = cb.checked ? 'line-through' : 'none';
+              title.style.color = cb.checked ? 'var(--success-dark)' : 'var(--text-main)';
+            }
+          }
+          evaluateAll();
+        });
+      });
+
+      // 大動脈解離レッドフラッグ
+      dissectionFlags.forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = cb.closest('.check-item');
+          if (item) item.classList.toggle('is-flagged', cb.checked);
+          evaluateAll();
+        });
+      });
+
+      // 右室梗塞疑い・PDE5阻害薬 連動トグル
+      el.chkRvInfarct.addEventListener('change', () => {
+        el.boxRvInfarct.classList.toggle('is-flagged', el.chkRvInfarct.checked);
+        evaluateAll();
+      });
+
+      el.chkPde5.addEventListener('change', () => {
+        el.boxPde5.classList.toggle('is-flagged', el.chkPde5.checked);
+        evaluateAll();
+      });
+
+      // バイタル数値入力
+      [el.bpRight, el.bpLeft, el.vitalHr, el.vitalSpo2, el.patientWeight].forEach(inp => {
+        inp.addEventListener('input', evaluateAll);
+      });
+
+      // リセットモーダル制御
+      el.btnOpenReset.addEventListener('click', () => {
+        el.resetModal.classList.add('show');
+      });
+      el.btnCancelReset.addEventListener('click', () => {
+        el.resetModal.classList.remove('show');
+      });
+      el.resetModal.addEventListener('click', (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.remove('show');
+      });
+
+      el.btnConfirmReset.addEventListener('click', () => {
+        // 全チェック解除
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+        });
+        document.querySelectorAll('.check-item').forEach(item => {
+          item.classList.remove('is-done', 'is-flagged');
+          const title = item.querySelector('.check-title');
+          if (title) {
+            title.style.textDecoration = '';
+            title.style.color = '';
+          }
+        });
+        el.boxRvInfarct.classList.remove('is-flagged');
+        el.boxPde5.classList.remove('is-flagged');
+
+        // 数値入力クリア
+        [el.bpRight, el.bpLeft, el.vitalHr, el.vitalSpo2, el.patientWeight].forEach(inp => {
+          inp.value = '';
+        });
+
+        evaluateAll();
+        el.resetModal.classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 初期評価
+      evaluateAll();
+    })();
+  </script>
+</body>
+</html>

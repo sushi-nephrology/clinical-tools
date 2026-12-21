@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>循環作動薬 γ計算・投与ガイド</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --primary-light: #e8f1f8;
+      --primary-border: #bfd8ee;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --info: #0369a1;
+      --info-bg: #e0f2fe;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ヘッダー */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.2);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .back-link:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-spacer {
+      width: 64px;
+    }
+
+    /* メインコンテナ */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 横スクロール薬剤チップ */
+    .drug-bar-wrap {
+      position: sticky;
+      top: calc(52px + env(safe-area-inset-top, 0px));
+      z-index: 20;
+      background: var(--bg);
+      margin: -6px -14px 0;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drug-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .drug-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .drug-chip {
+      scroll-snap-align: start;
+      flex: 0 0 auto;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+
+    .drug-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 76, 129, 0.25);
+    }
+
+    .drug-chip-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .drug-chip-cat {
+      font-size: 0.68rem;
+      font-weight: 600;
+      opacity: 0.8;
+      white-space: nowrap;
+    }
+
+    /* プレフィルド・規格 横スクロールスナップピッカー */
+    .preset-picker {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 2px 2px 8px;
+      margin-bottom: 10px;
+      scrollbar-width: thin;
+    }
+
+    .preset-card {
+      scroll-snap-align: start;
+      flex: 0 0 auto;
+      min-width: 172px;
+      max-width: 220px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .preset-card.active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .preset-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .badge-prefilled {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge-std {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .badge-custom {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .preset-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .preset-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* セレクトボックス & 入力欄 */
+    select,
+    input[type="number"] {
+      width: 100%;
+      font-size: 16px; /* iOS自動ズーム防止 */
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+
+    select:focus,
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+
+    .conc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .input-unit-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-unit-wrap input {
+      padding-right: 46px;
+      font-weight: 700;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .conc-summary {
+      margin-top: 10px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+    }
+
+    .conc-summary strong {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+    }
+
+    /* 体重入力エリア */
+    .weight-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      flex: 0 0 auto;
+      min-width: 48px;
+      height: 44px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: background 0.12s, transform 0.08s;
+    }
+
+    .step-btn:active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      transform: scale(0.96);
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      flex: 1;
+      min-width: 60px;
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pill-btn.active,
+    .pill-btn:active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* 双方向モード切替タブ */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 目標値入力＋スライダー */
+    .target-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-start-btn {
+      margin-top: 8px;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .reset-start-btn:active {
+      background: #d4e6f5;
+    }
+
+    .range-wrap {
+      margin-top: 12px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 結果ヒーローボックス */
+    .result-hero {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #0f4c81 0%, #1660a0 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.22);
+    }
+
+    .result-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 4px;
+    }
+
+    .result-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .result-big {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .result-unit {
+      font-size: 1rem;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .result-subgrid {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      text-align: left;
+      font-size: 0.78rem;
+    }
+
+    .result-sub-item span {
+      display: block;
+      opacity: 0.8;
+      font-size: 0.7rem;
+    }
+
+    .result-sub-item strong {
+      font-size: 0.86rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* 上限超過警告バナー */
+    .alert-banner {
+      display: none;
+      margin-top: 12px;
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .alert-banner.show {
+      display: block;
+    }
+
+    /* コピーボタン */
+    .copy-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+
+    .copy-btn:active {
+      background: #115e59;
+    }
+
+    /* 早見表 */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.76rem;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.clickable-row {
+      cursor: pointer;
+    }
+
+    tr.clickable-row:hover {
+      background: #f8fafc;
+    }
+
+    tr.highlight-row {
+      background: var(--primary-light) !important;
+      color: var(--primary-dark);
+      font-weight: 800;
+    }
+
+    tr.highlight-row td:first-child::after {
+      content: " ◀";
+      font-size: 0.7rem;
+      color: var(--primary);
+    }
+
+    /* 投与ガイド色分けカード */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .guide-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .guide-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .guide-box {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid transparent;
+    }
+
+    .guide-box-title {
+      font-size: 0.74rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .guide-box-body {
+      font-size: 0.84rem;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .guide-start {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+
+    .guide-titrate {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #14532d;
+    }
+
+    .guide-range {
+      background: #f8fafc;
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .guide-caution {
+      background: #fffbeb;
+      border-color: var(--warn-border);
+      color: #78350f;
+    }
+
+    /* フッター・免責 */
+    footer {
+      max-width: 760px;
+      margin: 18px auto 0;
+      padding: 0 14px 16px;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ヘッダー -->
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="back-link">← 一覧</a>
+      <h1 class="header-title">循環作動薬 γ計算</h1>
+      <div class="header-spacer"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. 横スクロール薬剤チップ -->
+    <div class="drug-bar-wrap">
+      <div id="drugChips" class="drug-chips" role="tablist" aria-label="循環作動薬の選択"></div>
+    </div>
+
+    <!-- 2. 製剤・希釈規格選択（スナップカード＋セレクト連動） -->
+    <section class="card">
+      <div class="section-label">
+        <span>製剤・希釈規格（横スクロールで選択）</span>
+        <span id="drugCategoryTag" class="badge badge-prefilled">昇圧</span>
+      </div>
+
+      <div id="presetPicker" class="preset-picker"></div>
+
+      <select id="presetSelect" aria-label="製剤・希釈規格の選択"></select>
+
+      <!-- 薬剤量・総液量（カスタム時は自由編集、プリセット時は自動反映＋編集で自動カスタム化） -->
+      <div class="conc-grid">
+        <div>
+          <label for="drugMgInput" class="field-label">総薬剤量 (mg)</label>
+          <div class="input-unit-wrap">
+            <input type="number" id="drugMgInput" min="0.01" step="any" inputmode="decimal" />
+            <span class="input-unit">mg</span>
+          </div>
+        </div>
+        <div>
+          <label for="volumeMlInput" class="field-label">総液量 (mL)</label>
+          <div class="input-unit-wrap">
+            <input type="number" id="volumeMlInput" min="1" step="any" inputmode="decimal" />
+            <span class="input-unit">mL</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="conc-summary">
+        <span>濃度: <strong id="concMgMl">0.06</strong> mg/mL</span>
+        <span>(<strong id="concUgMl">60</strong> µg/mL)</span>
+      </div>
+    </section>
+
+    <!-- 3. 体重入力 -->
+    <section class="card">
+      <div class="section-label">
+        <span>患者体重</span>
+        <span style="font-size:0.72rem; font-weight:600;">1 γ = 1 µg/kg/min</span>
+      </div>
+
+      <div class="weight-row">
+        <button type="button" id="weightMinus" class="step-btn" aria-label="体重を1kg減らす">-1</button>
+        <div class="input-unit-wrap" style="flex:1;">
+          <input type="number" id="weightInput" value="50" min="1" max="250" step="0.5" inputmode="decimal" />
+          <span class="input-unit">kg</span>
+        </div>
+        <button type="button" id="weightPlus" class="step-btn" aria-label="体重を1kg増やす">+1</button>
+      </div>
+
+      <div class="quick-pills" id="weightPills">
+        <button type="button" class="pill-btn" data-w="40">40 kg</button>
+        <button type="button" class="pill-btn active" data-w="50">50 kg</button>
+        <button type="button" class="pill-btn" data-w="60">60 kg</button>
+        <button type="button" class="pill-btn" data-w="70">70 kg</button>
+      </div>
+    </section>
+
+    <!-- 4. 双方向計算パネル -->
+    <section class="card">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" id="tabGammaToMl" class="mode-tab active" role="tab" aria-selected="true">目標 γ → 流量 (mL/h)</button>
+        <button type="button" id="tabMlToGamma" class="mode-tab" role="tab" aria-selected="false">現在流量 (mL/h) → γ 逆算</button>
+      </div>
+
+      <!-- モード1: 目標γ → 流量 -->
+      <div id="panelGammaToMl">
+        <label for="gammaInput" class="field-label">目標投与量 (γ = µg/kg/min)</label>
+        <div class="target-controls">
+          <button type="button" id="gammaMinus" class="step-btn" aria-label="目標γを減らす">−</button>
+          <div class="input-unit-wrap" style="flex:1;">
+            <input type="number" id="gammaInput" min="0" step="any" inputmode="decimal" />
+            <span class="input-unit">γ</span>
+          </div>
+          <button type="button" id="gammaPlus" class="step-btn" aria-label="目標γを増やす">＋</button>
+        </div>
+
+        <button type="button" id="btnResetStartGamma" class="reset-start-btn">↺ 一般的な開始量に戻す</button>
+
+        <div class="range-wrap">
+          <input type="range" id="gammaSlider" min="0" max="1" step="0.01" />
+          <div class="range-labels">
+            <span id="sliderMinLabel">0 γ</span>
+            <span id="sliderMidLabel"></span>
+            <span id="sliderMaxLabel"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- モード2: 流量 → γ逆算 -->
+      <div id="panelMlToGamma" class="hidden">
+        <label for="rateInput" class="field-label">現在のシリンジポンプ流量 (mL/h)</label>
+        <div class="target-controls">
+          <button type="button" id="rateMinus" class="step-btn" aria-label="流量を0.5減らす">-0.5</button>
+          <div class="input-unit-wrap" style="flex:1;">
+            <input type="number" id="rateInput" value="2.5" min="0" step="0.1" inputmode="decimal" />
+            <span class="input-unit">mL/h</span>
+          </div>
+          <button type="button" id="ratePlus" class="step-btn" aria-label="流量を0.5増やす">+0.5</button>
+        </div>
+      </div>
+
+      <!-- 計算結果ヒーロー表示 -->
+      <div class="result-hero">
+        <div id="resultLabel" class="result-label">設定するポンプ流量</div>
+        <div class="result-value-row">
+          <span id="resultBig" class="result-big">2.50</span>
+          <span id="resultUnit" class="result-unit">mL/h</span>
+        </div>
+
+        <div class="result-subgrid">
+          <div class="result-sub-item">
+            <span>1本 (<span id="subVolMl">50</span>mL) 交換目安</span>
+            <strong id="subDuration">約 20.0 時間</strong>
+          </div>
+          <div class="result-sub-item">
+            <span>1時間あたり投与量</span>
+            <strong id="subHourlyDose">150 µg/h (0.15 mg/h)</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 常用域・上限超過警告 -->
+      <div id="limitAlert" class="alert-banner" role="alert"></div>
+
+      <!-- カルテ・指示メモ用コピー -->
+      <button type="button" id="btnCopyMemo" class="copy-btn">
+        📋 カルテ・指示メモ用にコピー
+      </button>
+    </section>
+
+    <!-- 5. 選択中薬剤の開始量・増減・注意点ガイド -->
+    <section class="card">
+      <div class="section-label">
+        <span id="guideHeaderTitle">投与ガイド（開始量・増減・注意点）</span>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-box guide-start">
+          <div class="guide-box-title">一般的な開始量</div>
+          <p id="guideStart" class="guide-box-body"></p>
+        </div>
+        <div class="guide-box guide-range">
+          <div class="guide-box-title">常用域・上限目安</div>
+          <p id="guideRange" class="guide-box-body"></p>
+        </div>
+        <div class="guide-box guide-titrate guide-full">
+          <div class="guide-box-title">増減・タイトレーション方法</div>
+          <p id="guideTitrate" class="guide-box-body"></p>
+        </div>
+        <div class="guide-box guide-caution guide-full">
+          <div class="guide-box-title">臨床上の注意点・投与ルート</div>
+          <p id="guideCaution" class="guide-box-body"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 早見表（γ ⇔ mL/h） -->
+    <section class="card">
+      <div class="section-label">
+        <span>γ ⇔ mL/h 早見表（行タップで反映）</span>
+        <span id="tableMeta" style="font-size:0.72rem; font-weight:600;"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>投与量 (γ)</th>
+              <th>流量 (mL/h)</th>
+              <th>交換目安 (時間)</th>
+            </tr>
+          </thead>
+          <tbody id="quickTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    ※ 計算結果は必ずダブルチェックし、施設プロトコル・添付文書と照合してください。<br />
+    計算式：流量(mL/h) = γ × 体重(kg) × 0.06 ÷ 濃度(mg/mL)
+  </footer>
+
+  <!-- トースト -->
+  <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    (function () {
+      /**
+       * 循環作動薬マスタデータ（10剤）
+       */
+      const DRUGS = [
+        {
+          id: "nad",
+          name: "ノルアドレナリン",
+          brand: "ノルアドリナリン®",
+          category: "昇圧",
+          defaultGamma: 0.05,
+          step: 0.02,
+          sliderMax: 0.6,
+          warnLimit: 0.3,
+          maxLimit: 0.5,
+          tableSteps: [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5],
+          startGuide: "0.02〜0.05 γ（敗血症性ショック等では0.05 γ開始が多い）",
+          titrateGuide: "MAP ≥ 65 mmHg等を目安に5〜15分ごとに0.02〜0.05 γずつ増減。漸減時は急激な中止を避け0.02〜0.05 γずつ減量。",
+          rangeGuide: "0.02〜0.3 γ（上限目安 0.5〜1.0 γ。0.25〜0.5 γ以上でバソプレシン併用やステロイド検討）",
+          cautionGuide: "原則中心静脈（CV）から投与。緊急末梢投与時は太い静脈で短時間とし血管外漏出を厳重監視。",
+          presets: [
+            { id: "nad-3a", label: "3A(3mg) / 50mL", mg: 3, ml: 50, prefilled: false, std: true },
+            { id: "nad-5a", label: "5A(5mg) / 50mL（高濃度）", mg: 5, ml: 50, prefilled: false, std: false },
+            { id: "nad-10a", label: "10A(10mg) / 50mL（超高濃度）", mg: 10, ml: 50, prefilled: false, std: false },
+            { id: "nad-1a", label: "1A(1mg) / 50mL（低濃度）", mg: 1, ml: 50, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 3, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "doa",
+          name: "ドパミン",
+          brand: "イノバン® / カコージン®",
+          category: "強心・昇圧",
+          defaultGamma: 3,
+          step: 1,
+          sliderMax: 20,
+          warnLimit: 10,
+          maxLimit: 20,
+          tableSteps: [1, 2, 3, 5, 7, 10, 15],
+          startGuide: "1〜5 γ（徐脈・低血圧では3〜5 γ開始が多い）",
+          titrateGuide: "血圧・心拍数を見ながら5〜15分ごとに1〜2 γずつ増減。",
+          rangeGuide: "1〜20 γ（1〜3 γ: DA作用、3〜10 γ: β1優位、>10 γ: α1優位）",
+          cautionGuide: "頻脈性不整脈に注意。敗血症性ショックの第一選択はノルアドレナリンであり、主に症候性徐脈などで使用。0.3%製剤は体重50kgで「1 mL/h = 1 γ」。",
+          presets: [
+            { id: "doa-03s", label: "イノバン注 0.3% シリンジ", mg: 150, ml: 50, prefilled: true, std: true },
+            { id: "doa-01s", label: "イノバン注 0.1% シリンジ", mg: 50, ml: 50, prefilled: true, std: false },
+            { id: "doa-03b", label: "イノバン注 0.3% バッグ", mg: 600, ml: 200, prefilled: true, std: false },
+            { id: "doa-01b", label: "イノバン注 0.1% バッグ", mg: 200, ml: 200, prefilled: true, std: false },
+            { id: "doa-06b", label: "カコージンD注 0.6% バッグ", mg: 1200, ml: 200, prefilled: true, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 150, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "dob",
+          name: "ドブタミン",
+          brand: "ドブポン® / ドブトレックス®",
+          category: "強心",
+          defaultGamma: 2,
+          step: 1,
+          sliderMax: 20,
+          warnLimit: 10,
+          maxLimit: 20,
+          tableSteps: [1, 2, 3, 5, 7, 10, 15],
+          startGuide: "1〜3 γ（低心拍出量症候群・心原性ショック）",
+          titrateGuide: "血行動態・尿量・心拍数を確認しながら10〜15分ごとに1〜2 γずつ増減。",
+          rangeGuide: "1〜10 γ（最大20 γ）",
+          cautionGuide: "β2作用による末梢血管拡張で血圧低下することがあり、低血圧合併時はノルアドレナリン併用を検討。頻脈・心室性不整脈・心筋酸素消費量増大に注意。β遮断薬内服中では効果減弱。",
+          presets: [
+            { id: "dob-03s", label: "ドブポン注 0.3% シリンジ", mg: 150, ml: 50, prefilled: true, std: true },
+            { id: "dob-01s", label: "ドブポン注 0.1% シリンジ", mg: 50, ml: 50, prefilled: true, std: false },
+            { id: "dob-06s", label: "ドブポン注 0.6% シリンジ", mg: 300, ml: 50, prefilled: true, std: false },
+            { id: "dob-03b", label: "ドブトレックスキット 0.3% バッグ", mg: 600, ml: 200, prefilled: true, std: false },
+            { id: "dob-01b", label: "ドブトレックスキット 0.1% バッグ", mg: 200, ml: 200, prefilled: true, std: false },
+            { id: "dob-06b", label: "ドブトレックスキット 0.6% バッグ", mg: 1200, ml: 200, prefilled: true, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 150, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "ad",
+          name: "アドレナリン",
+          brand: "ボスミン®",
+          category: "強心・昇圧",
+          defaultGamma: 0.02,
+          step: 0.01,
+          sliderMax: 0.5,
+          warnLimit: 0.3,
+          maxLimit: 0.5,
+          tableSteps: [0.01, 0.02, 0.05, 0.1, 0.2, 0.3],
+          startGuide: "0.01〜0.05 γ（アナフィラキシー遷延・難治性ショック・症候性徐脈）",
+          titrateGuide: "5〜15分ごとに0.01〜0.05 γずつ調整。",
+          rangeGuide: "0.01〜0.3 γ（上限目安 0.5 γ）",
+          cautionGuide: "頻脈、不整脈、高血糖、乳酸値上昇（β2刺激による好気性解糖亢進）、低K血症に注意。原則CV投与。",
+          presets: [
+            { id: "ad-3a", label: "3A(3mg) / 50mL", mg: 3, ml: 50, prefilled: false, std: true },
+            { id: "ad-5a", label: "5A(5mg) / 50mL（高濃度）", mg: 5, ml: 50, prefilled: false, std: false },
+            { id: "ad-1a", label: "1A(1mg) / 50mL（低濃度）", mg: 1, ml: 50, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 3, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "nic",
+          name: "ニカルジピン",
+          brand: "ペルジピン®",
+          category: "降圧",
+          defaultGamma: 0.5,
+          step: 0.5,
+          sliderMax: 10,
+          warnLimit: 6,
+          maxLimit: 10,
+          tableSteps: [0.5, 1, 2, 3, 4, 6, 8],
+          startGuide: "0.5〜1.0 γ（高血圧緊急症・脳出血など）",
+          titrateGuide: "血圧を5〜15分ごとに確認しながら0.5〜1.0 γずつ増減。目標血圧到達後は速やかに維持量へ減量。",
+          rangeGuide: "0.5〜6 γ（最大10 γ）",
+          cautionGuide: "高濃度での末梢投与は静脈炎・血管痛を起こしやすいため0.1〜0.2 mg/mL希釈またはCV投与が安全。反射性頻脈・頭蓋内圧上昇に注意。",
+          presets: [
+            { id: "nic-5x", label: "5倍希釈 10mg / 50mL（末梢標準）", mg: 10, ml: 50, prefilled: false, std: true },
+            { id: "nic-10x", label: "10倍希釈 10mg / 100mL（末梢安全）", mg: 10, ml: 100, prefilled: false, std: false },
+            { id: "nic-2x", label: "2倍希釈 25mg / 50mL", mg: 25, ml: 50, prefilled: false, std: false },
+            { id: "nic-50", label: "原液 50mg / 50mL（CV推奨）", mg: 50, ml: 50, prefilled: false, std: false },
+            { id: "nic-25", label: "原液 25mg / 25mL（CV推奨）", mg: 25, ml: 25, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 10, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "ntg",
+          name: "ニトログリセリン",
+          brand: "ミリスロール® / ミオコール®",
+          category: "血管拡張",
+          defaultGamma: 0.2,
+          step: 0.1,
+          sliderMax: 5,
+          warnLimit: 3,
+          maxLimit: 5,
+          tableSteps: [0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0],
+          startGuide: "0.1〜0.3 γ（急性心不全・急性冠症候群）",
+          titrateGuide: "血圧低下に注意しながら5〜10分ごとに0.1〜0.5 γずつ増減。",
+          rangeGuide: "0.1〜3 γ（最大5 γ）",
+          cautionGuide: "PVC製ルートに吸着するため専用（非PVC）ルートを使用。24〜48時間で耐性が出現。PDE5阻害薬（シルデナフィル等）併用禁忌。右室梗塞では過度な降圧に注意。",
+          presets: [
+            { id: "ntg-m50", label: "ミリスロール注 シリンジ/原液", mg: 25, ml: 50, prefilled: true, std: true },
+            { id: "ntg-m100", label: "ミリスロール注 バッグ", mg: 50, ml: 100, prefilled: true, std: false },
+            { id: "ntg-mio", label: "ミオコール点滴静注 バッグ", mg: 50, ml: 100, prefilled: true, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 25, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "hanp",
+          name: "カルペリチド",
+          brand: "ハンプ®",
+          category: "急性心不全",
+          defaultGamma: 0.025,
+          step: 0.025,
+          sliderMax: 0.2,
+          warnLimit: 0.1,
+          maxLimit: 0.2,
+          tableSteps: [0.0125, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2],
+          startGuide: "0.025〜0.05 γ（低血圧リスクが高い場合は0.0125〜0.025 γから慎重開始）",
+          titrateGuide: "血圧・尿量を監視しながら0.025〜0.05 γずつ調整。血圧低下時は速やかに減量・中止。",
+          rangeGuide: "0.025〜0.1 γ（最大0.2 γ）",
+          cautionGuide: "注射用水で溶解し、希釈は5%ブドウ糖液等を使用（生食での直接溶解は白濁の恐れ）。過度な低血圧に注意。",
+          presets: [
+            { id: "hanp-1v20", label: "1V(1mg) + 5%Glu 20mL", mg: 1, ml: 20, prefilled: false, std: true },
+            { id: "hanp-2v40", label: "2V(2mg) + 5%Glu 40mL", mg: 2, ml: 40, prefilled: false, std: false },
+            { id: "hanp-1v50", label: "1V(1mg) + 5%Glu 50mL（低濃度）", mg: 1, ml: 50, prefilled: false, std: false },
+            { id: "hanp-3v50", label: "3V(3mg) + 5%Glu 50mL", mg: 3, ml: 50, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 1, ml: 20, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "land",
+          name: "ランジオロール",
+          brand: "オノアクト®",
+          category: "頻脈性不整脈",
+          defaultGamma: 1,
+          step: 1,
+          sliderMax: 10,
+          warnLimit: 10,
+          maxLimit: 10,
+          tableSteps: [1, 2, 3, 5, 7, 10],
+          startGuide: "1 γ（心機能低下例のAF/AFL・敗血症性頻脈は負荷なし1 γ開始）",
+          titrateGuide: "心拍数・血圧を監視しながら5〜10分ごとに1〜2 γずつ増減。徐脈・低血圧時は速やかに減量または中止（半減期約4分）。",
+          rangeGuide: "1〜10 γ（心機能低下例のAF/AFLでは最大10 γ）",
+          cautionGuide: "心機能低下例では急速負荷（ローディング）を避け1 γから慎重に漸増。喘息・高度房室ブロック・洞不全症候群に注意。",
+          presets: [
+            { id: "land-50", label: "50mg / 50mL", mg: 50, ml: 50, prefilled: false, std: true },
+            { id: "land-150", label: "150mg / 50mL（高濃度）", mg: 150, ml: 50, prefilled: false, std: false },
+            { id: "land-25", label: "50mg / 25mL", mg: 50, ml: 25, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 50, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "mil",
+          name: "ミルリノン",
+          brand: "ミルリーラ®",
+          category: "強心・血管拡張",
+          defaultGamma: 0.25,
+          step: 0.125,
+          sliderMax: 0.75,
+          warnLimit: 0.5,
+          maxLimit: 0.75,
+          tableSteps: [0.125, 0.25, 0.375, 0.5, 0.625, 0.75],
+          startGuide: "0.25 γ（低血圧リスクがあるため負荷投与せず0.125〜0.25 γ開始が一般的）",
+          titrateGuide: "血行動態・血圧をみながら0.125 γずつ増減。",
+          rangeGuide: "0.25〜0.5 γ（最大0.75 γ）",
+          cautionGuide: "主に腎排泄型のため腎機能低下（CKD/AKI）では蓄積による遷延性低血圧・不整脈に要注意（減量検討）。β遮断薬内服中でも強心作用を発揮。",
+          presets: [
+            { id: "mil-k", label: "ミルリーラK点滴静注 バッグ", mg: 22.5, ml: 150, prefilled: true, std: false },
+            { id: "mil-1a", label: "1A(10mg) / 50mL（標準希釈）", mg: 10, ml: 50, prefilled: false, std: true },
+            { id: "mil-2a", label: "2A(20mg) / 50mL（高濃度）", mg: 20, ml: 50, prefilled: false, std: false },
+            { id: "mil-raw", label: "原液 10mg / 10mL", mg: 10, ml: 10, prefilled: false, std: false },
+            { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 10, ml: 50, prefilled: false, custom: true }
+          ]
+        },
+        {
+          id: "custom_drug",
+          name: "カスタム薬剤",
+          brand: "任意のγ計算",
+          category: "自由設定",
+          defaultGamma: 1,
+          step: 0.5,
+          sliderMax: 10,
+          warnLimit: null,
+          maxLimit: null,
+          tableSteps: [0.05, 0.1, 0.25, 0.5, 1, 2, 5],
+          startGuide: "使用する薬剤の添付文書・施設プロトコルに従ってください。",
+          titrateGuide: "バイタルサインを継続的に監視しながら慎重に調整してください。",
+          rangeGuide: "任意の薬剤量(mg)・総液量(mL)で計算します。",
+          cautionGuide: "単位（mgとµg）の取り違えに十分注意し、必ずダブルチェックを行ってください。",
+          presets: [
+            { id: "custom", label: "任意希釈（mg / mL を入力）", mg: 50, ml: 50, prefilled: false, custom: true }
+          ]
+        }
+      ];
+
+      // アプリ状態
+      const state = {
+        drugId: "nad",
+        presetId: "nad-3a",
+        mg: 3,
+        ml: 50,
+        weight: 50,
+        mode: "gammaToMl", // 'gammaToMl' | 'mlToGamma'
+        gamma: 0.05,
+        rate: 2.5
+      };
+
+      // DOM要素
+      const el = {
+        drugChips: document.getElementById("drugChips"),
+        drugCategoryTag: document.getElementById("drugCategoryTag"),
+        presetPicker: document.getElementById("presetPicker"),
+        presetSelect: document.getElementById("presetSelect"),
+        drugMgInput: document.getElementById("drugMgInput"),
+        volumeMlInput: document.getElementById("volumeMlInput"),
+        concMgMl: document.getElementById("concMgMl"),
+        concUgMl: document.getElementById("concUgMl"),
+        weightInput: document.getElementById("weightInput"),
+        weightMinus: document.getElementById("weightMinus"),
+        weightPlus: document.getElementById("weightPlus"),
+        weightPills: document.querySelectorAll("#weightPills .pill-btn"),
+        tabGammaToMl: document.getElementById("tabGammaToMl"),
+        tabMlToGamma: document.getElementById("tabMlToGamma"),
+        panelGammaToMl: document.getElementById("panelGammaToMl"),
+        panelMlToGamma: document.getElementById("panelMlToGamma"),
+        gammaInput: document.getElementById("gammaInput"),
+        gammaMinus: document.getElementById("gammaMinus"),
+        gammaPlus: document.getElementById("gammaPlus"),
+        btnResetStartGamma: document.getElementById("btnResetStartGamma"),
+        gammaSlider: document.getElementById("gammaSlider"),
+        sliderMinLabel: document.getElementById("sliderMinLabel"),
+        sliderMidLabel: document.getElementById("sliderMidLabel"),
+        sliderMaxLabel: document.getElementById("sliderMaxLabel"),
+        rateInput: document.getElementById("rateInput"),
+        rateMinus: document.getElementById("rateMinus"),
+        ratePlus: document.getElementById("ratePlus"),
+        resultLabel: document.getElementById("resultLabel"),
+        resultBig: document.getElementById("resultBig"),
+        resultUnit: document.getElementById("resultUnit"),
+        subVolMl: document.getElementById("subVolMl"),
+        subDuration: document.getElementById("subDuration"),
+        subHourlyDose: document.getElementById("subHourlyDose"),
+        limitAlert: document.getElementById("limitAlert"),
+        btnCopyMemo: document.getElementById("btnCopyMemo"),
+        guideHeaderTitle: document.getElementById("guideHeaderTitle"),
+        guideStart: document.getElementById("guideStart"),
+        guideRange: document.getElementById("guideRange"),
+        guideTitrate: document.getElementById("guideTitrate"),
+        guideCaution: document.getElementById("guideCaution"),
+        tableMeta: document.getElementById("tableMeta"),
+        quickTableBody: document.getElementById("quickTableBody"),
+        toast: document.getElementById("toast")
+      };
+
+      function getCurrentDrug() {
+        return DRUGS.find((d) => d.id === state.drugId) || DRUGS[0];
+      }
+
+      function getCurrentPreset() {
+        const drug = getCurrentDrug();
+        return drug.presets.find((p) => p.id === state.presetId) || drug.presets[0];
+      }
+
+      // 数値フォーマットヘルパー
+      function fmt(num, digits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        const factor = Math.pow(10, digits);
+        const rounded = Math.round(num * factor) / factor;
+        return rounded.toFixed(digits).replace(/\.?0+$/, (m) => (m.startsWith(".") ? "" : m));
+      }
+
+      function fmtFixed(num, digits = 2) {
+        if (!Number.isFinite(num)) return "—";
+        return num.toFixed(digits);
+      }
+
+      // γの適切な表示桁数
+      function fmtGamma(val, drug) {
+        if (!Number.isFinite(val)) return "—";
+        if (drug.step < 0.05) return fmt(val, 4);
+        if (drug.step < 0.5) return fmt(val, 3);
+        return fmt(val, 2);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+      }
+
+      /**
+       * 薬剤チップの描画
+       */
+      function renderDrugChips() {
+        el.drugChips.innerHTML = DRUGS.map((d) => `
+          <button type="button" class="drug-chip ${d.id === state.drugId ? "active" : ""}" data-id="${d.id}" role="tab" aria-selected="${d.id === state.drugId}">
+            <span class="drug-chip-name">${d.name}</span>
+            <span class="drug-chip-cat">${d.category}</span>
+          </button>
+        `).join("");
+
+        el.drugChips.querySelectorAll(".drug-chip").forEach((btn) => {
+          btn.addEventListener("click", () => selectDrug(btn.dataset.id));
+        });
+      }
+
+      /**
+       * 薬剤選択時の処理
+       */
+      function selectDrug(drugId) {
+        state.drugId = drugId;
+        const drug = getCurrentDrug();
+        const stdPreset = drug.presets.find((p) => p.std) || drug.presets[0];
+        state.presetId = stdPreset.id;
+        state.mg = stdPreset.mg;
+        state.ml = stdPreset.ml;
+        state.gamma = drug.defaultGamma;
+
+        // 逆算モード用の流量も同期
+        const conc = state.mg / state.ml;
+        state.rate = conc > 0 ? Number(((state.gamma * state.weight * 0.06) / conc).toFixed(2)) : 0;
+
+        renderDrugChips();
+        renderPresets();
+        syncInputsFromState();
+        renderGuide();
+        recalculate();
+      }
+
+      /**
+       * プレフィルド・希釈規格ピッカー＆セレクトの描画
+       */
+      function renderPresets() {
+        const drug = getCurrentDrug();
+        el.drugCategoryTag.textContent = drug.category;
+
+        // 横スクロールカード
+        el.presetPicker.innerHTML = drug.presets.map((p) => {
+          const conc = p.mg / p.ml;
+          const badges = [];
+          if (p.prefilled) badges.push('<span class="badge badge-prefilled">プレフィルド</span>');
+          if (p.std) badges.push('<span class="badge badge-std">標準</span>');
+          if (p.custom) badges.push('<span class="badge badge-custom">自由入力</span>');
+          return `
+            <button type="button" class="preset-card ${p.id === state.presetId ? "active" : ""}" data-pid="${p.id}">
+              <div class="preset-badges">${badges.join("") || '<span class="badge badge-custom">希釈</span>'}</div>
+              <div class="preset-title">${p.label}</div>
+              <div class="preset-sub">${p.custom ? "mg / mL を下に直接入力" : `${p.mg}mg / ${p.ml}mL (${fmt(conc, 3)} mg/mL)`}</div>
+            </button>
+          `;
+        }).join("");
+
+        el.presetPicker.querySelectorAll(".preset-card").forEach((card) => {
+          card.addEventListener("click", () => selectPreset(card.dataset.pid));
+        });
+
+        // 連動セレクトボックス
+        el.presetSelect.innerHTML = drug.presets.map((p) => {
+          const tag = p.prefilled ? "【プレフィルド】" : p.std ? "【標準】" : "";
+          const info = p.custom ? "" : ` (${p.mg}mg/${p.ml}mL)`;
+          return `<option value="${p.id}" ${p.id === state.presetId ? "selected" : ""}>${tag}${p.label}${info}</option>`;
+        }).join("");
+      }
+
+      function selectPreset(presetId) {
+        const drug = getCurrentDrug();
+        const preset = drug.presets.find((p) => p.id === presetId);
+        if (!preset) return;
+        state.presetId = preset.id;
+        if (!preset.custom) {
+          state.mg = preset.mg;
+          state.ml = preset.ml;
+        }
+        renderPresets();
+        el.drugMgInput.value = state.mg;
+        el.volumeMlInput.value = state.ml;
+        recalculate();
+      }
+
+      /**
+       * 入力欄をstateと同期
+       */
+      function syncInputsFromState() {
+        const drug = getCurrentDrug();
+        el.drugMgInput.value = state.mg;
+        el.volumeMlInput.value = state.ml;
+        el.weightInput.value = state.weight;
+        el.gammaInput.value = state.gamma;
+        el.rateInput.value = state.rate;
+
+        // スライダー範囲
+        el.gammaSlider.min = 0;
+        el.gammaSlider.max = drug.sliderMax;
+        el.gammaSlider.step = drug.step / 2 >= 0.005 ? drug.step / 2 : drug.step;
+        el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+        el.sliderMinLabel.textContent = "0 γ";
+        el.sliderMidLabel.textContent = `${fmt(drug.sliderMax / 2, 3)} γ`;
+        el.sliderMaxLabel.textContent = `${fmt(drug.sliderMax, 3)} γ`;
+        el.btnResetStartGamma.textContent = `↺ 開始量目安 (${drug.defaultGamma} γ) に戻す`;
+      }
+
+      /**
+       * ガイドカードの描画
+       */
+      function renderGuide() {
+        const drug = getCurrentDrug();
+        el.guideHeaderTitle.textContent = `${drug.name}（${drug.brand}）投与ガイド`;
+        el.guideStart.textContent = drug.startGuide;
+        el.guideRange.textContent = drug.rangeGuide;
+        el.guideTitrate.textContent = drug.titrateGuide;
+        el.guideCaution.textContent = drug.cautionGuide;
+      }
+
+      /**
+       * メイン計算＆出力更新
+       */
+      function recalculate() {
+        const drug = getCurrentDrug();
+        const mg = parseFloat(state.mg);
+        const ml = parseFloat(state.ml);
+        const weight = parseFloat(state.weight);
+
+        const validBase = Number.isFinite(mg) && mg > 0 && Number.isFinite(ml) && ml > 0 && Number.isFinite(weight) && weight > 0;
+        const concMgMl = validBase ? mg / ml : 0;
+        const concUgMl = concMgMl * 1000;
+
+        el.concMgMl.textContent = validBase ? fmt(concMgMl, 4) : "—";
+        el.concUgMl.textContent = validBase ? fmt(concUgMl, 1) : "—";
+        el.subVolMl.textContent = validBase ? fmt(ml, 1) : "—";
+
+        let calcGamma = 0;
+        let calcRate = 0;
+
+        if (validBase) {
+          if (state.mode === "gammaToMl") {
+            calcGamma = Number.isFinite(state.gamma) && state.gamma >= 0 ? state.gamma : 0;
+            // 流量(mL/h) = γ × 体重(kg) × 0.06 / 濃度(mg/mL)
+            calcRate = (calcGamma * weight * 0.06) / concMgMl;
+            el.resultLabel.textContent = "設定するポンプ流量";
+            el.resultBig.textContent = fmtFixed(calcRate, 2);
+            el.resultUnit.textContent = "mL/h";
+          } else {
+            calcRate = Number.isFinite(state.rate) && state.rate >= 0 ? state.rate : 0;
+            // γ = 流量(mL/h) × 濃度(mg/mL) / (体重(kg) × 0.06)
+            calcGamma = (calcRate * concMgMl) / (weight * 0.06);
+            el.resultLabel.textContent = "現在の投与量 (γ)";
+            el.resultBig.textContent = fmtGamma(calcGamma, drug);
+            el.resultUnit.textContent = "γ";
+          }
+        } else {
+          el.resultBig.textContent = "—";
+        }
+
+        // 1本交換目安時間 & 1時間あたり投与量
+        if (validBase && calcRate > 0) {
+          const hours = ml / calcRate;
+          el.subDuration.textContent = hours >= 100 ? `約 ${fmt(hours, 0)} 時間` : `約 ${fmtFixed(hours, 1)} 時間`;
+          const mgPerH = calcRate * concMgMl;
+          const ugPerH = mgPerH * 1000;
+          el.subHourlyDose.textContent = `${fmt(ugPerH, 1)} µg/h (${fmt(mgPerH, 3)} mg/h)`;
+        } else {
+          el.subDuration.textContent = "—";
+          el.subHourlyDose.textContent = "0 µg/h";
+        }
+
+        // 常用域・上限超過アラート
+        if (validBase && drug.maxLimit !== null && calcGamma > drug.maxLimit) {
+          el.limitAlert.textContent = `⚠ 上限目安 (${drug.maxLimit} γ) を超過しています（現在 ${fmtGamma(calcGamma, drug)} γ）。希釈濃度・体重・投与量を必ず再確認してください。`;
+          el.limitAlert.classList.add("show");
+        } else if (validBase && drug.warnLimit !== null && calcGamma > drug.warnLimit) {
+          el.limitAlert.textContent = `⚠ 常用域 (${drug.warnLimit} γ) を超える高用量域です（現在 ${fmtGamma(calcGamma, drug)} γ）。血行動態・併用薬・血管外漏出に厳重注意してください。`;
+          el.limitAlert.classList.add("show");
+        } else {
+          el.limitAlert.classList.remove("show");
+        }
+
+        // 体重プリセットのアクティブ表示更新
+        el.weightPills.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.w) === state.weight);
+        });
+
+        // 早見表の描画
+        renderQuickTable(drug, validBase, concMgMl, ml, weight, calcGamma);
+      }
+
+      /**
+       * 早見表（γ ⇔ mL/h）の描画
+       */
+      function renderQuickTable(drug, validBase, concMgMl, ml, weight, currentGamma) {
+        el.tableMeta.textContent = validBase ? `体重 ${fmt(weight, 1)}kg / ${fmt(concMgMl, 3)}mg/mL` : "";
+        if (!validBase) {
+          el.quickTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;">数値を入力してください</td></tr>';
+          return;
+        }
+
+        // 現在値に最も近い行を特定
+        let closestIdx = -1;
+        let minDiff = Infinity;
+        drug.tableSteps.forEach((g, idx) => {
+          const diff = Math.abs(g - currentGamma);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+
+        el.quickTableBody.innerHTML = drug.tableSteps.map((g, idx) => {
+          const r = (g * weight * 0.06) / concMgMl;
+          const h = r > 0 ? ml / r : 0;
+          const isHighlight = idx === closestIdx && currentGamma > 0;
+          return `
+            <tr class="clickable-row ${isHighlight ? "highlight-row" : ""}" data-gamma="${g}">
+              <td>${g} γ</td>
+              <td>${fmtFixed(r, 2)} mL/h</td>
+              <td>${h >= 100 ? fmt(h, 0) : fmtFixed(h, 1)} h</td>
+            </tr>
+          `;
+        }).join("");
+
+        el.quickTableBody.querySelectorAll("tr.clickable-row").forEach((tr) => {
+          tr.addEventListener("click", () => {
+            const g = parseFloat(tr.dataset.gamma);
+            if (!Number.isFinite(g)) return;
+            setMode("gammaToMl");
+            state.gamma = g;
+            el.gammaInput.value = g;
+            el.gammaSlider.value = Math.min(g, drug.sliderMax);
+            recalculate();
+            showToast(`${g} γ を反映しました`);
+          });
+        });
+      }
+
+      /**
+       * 双方向モード切替
+       */
+      function setMode(newMode) {
+        if (state.mode === newMode) return;
+        const mg = parseFloat(state.mg);
+        const ml = parseFloat(state.ml);
+        const weight = parseFloat(state.weight);
+        const conc = mg > 0 && ml > 0 ? mg / ml : 0;
+
+        // 切替時に現在値をシームレスに引き継ぐ
+        if (conc > 0 && weight > 0) {
+          if (newMode === "mlToGamma") {
+            const r = (state.gamma * weight * 0.06) / conc;
+            state.rate = Number(r.toFixed(2));
+            el.rateInput.value = state.rate;
+          } else {
+            const g = (state.rate * conc) / (weight * 0.06);
+            const drug = getCurrentDrug();
+            state.gamma = Number(g.toFixed(drug.step < 0.05 ? 4 : 2));
+            el.gammaInput.value = state.gamma;
+            el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+          }
+        }
+
+        state.mode = newMode;
+        const isG2M = newMode === "gammaToMl";
+        el.tabGammaToMl.classList.toggle("active", isG2M);
+        el.tabGammaToMl.setAttribute("aria-selected", String(isG2M));
+        el.tabMlToGamma.classList.toggle("active", !isG2M);
+        el.tabMlToGamma.setAttribute("aria-selected", String(!isG2M));
+        el.panelGammaToMl.classList.toggle("hidden", !isG2M);
+        el.panelMlToGamma.classList.toggle("hidden", isG2M);
+        recalculate();
+      }
+
+      /**
+       * カルテ・指示メモ用コピー
+       */
+      function copyMemo() {
+        const drug = getCurrentDrug();
+        const preset = getCurrentPreset();
+        const conc = state.mg / state.ml;
+        let g = state.gamma;
+        let r = state.rate;
+        if (state.mode === "gammaToMl") {
+          r = (g * state.weight * 0.06) / conc;
+        } else {
+          g = (r * conc) / (state.weight * 0.06);
+        }
+        const hours = r > 0 ? state.ml / r : 0;
+
+        const text = [
+          `【循環作動薬 γ計算】`,
+          `薬剤: ${drug.name}（${drug.brand}）`,
+          `規格: ${preset.custom ? "カスタム希釈" : preset.label}（${state.mg}mg / ${state.ml}mL, ${fmt(conc, 3)}mg/mL）`,
+          `体重: ${fmt(state.weight, 1)} kg`,
+          `投与量: ${fmtGamma(g, drug)} γ ＝ 流量 ${fmtFixed(r, 2)} mL/h`,
+          `交換目安: 約 ${hours > 0 ? fmtFixed(hours, 1) : "—"} 時間 / 本`
+        ].join("\n");
+
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          showToast("カルテ・指示メモをコピーしました");
+        } catch (e) {
+          showToast("コピーに失敗しました");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // --- イベント登録 ---
+      el.presetSelect.addEventListener("change", (e) => selectPreset(e.target.value));
+
+      function handleManualConcEdit() {
+        state.mg = parseFloat(el.drugMgInput.value) || 0;
+        state.ml = parseFloat(el.volumeMlInput.value) || 0;
+        const drug = getCurrentDrug();
+        const customPreset = drug.presets.find((p) => p.custom);
+        if (customPreset && state.presetId !== customPreset.id) {
+          state.presetId = customPreset.id;
+          renderPresets();
+        }
+        recalculate();
+      }
+      el.drugMgInput.addEventListener("input", handleManualConcEdit);
+      el.volumeMlInput.addEventListener("input", handleManualConcEdit);
+
+      el.weightInput.addEventListener("input", () => {
+        state.weight = parseFloat(el.weightInput.value) || 0;
+        recalculate();
+      });
+
+      el.weightMinus.addEventListener("click", () => {
+        state.weight = Math.max(1, Math.round((state.weight - 1) * 10) / 10);
+        el.weightInput.value = state.weight;
+        recalculate();
+      });
+
+      el.weightPlus.addEventListener("click", () => {
+        state.weight = Math.min(250, Math.round((state.weight + 1) * 10) / 10);
+        el.weightInput.value = state.weight;
+        recalculate();
+      });
+
+      el.weightPills.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.weight = Number(btn.dataset.w);
+          el.weightInput.value = state.weight;
+          recalculate();
+        });
+      });
+
+      el.tabGammaToMl.addEventListener("click", () => setMode("gammaToMl"));
+      el.tabMlToGamma.addEventListener("click", () => setMode("mlToGamma"));
+
+      el.gammaInput.addEventListener("input", () => {
+        const drug = getCurrentDrug();
+        state.gamma = parseFloat(el.gammaInput.value) || 0;
+        el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+        recalculate();
+      });
+
+      el.gammaMinus.addEventListener("click", () => {
+        const drug = getCurrentDrug();
+        state.gamma = Math.max(0, Number((state.gamma - drug.step).toFixed(4)));
+        el.gammaInput.value = state.gamma;
+        el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+        recalculate();
+      });
+
+      el.gammaPlus.addEventListener("click", () => {
+        const drug = getCurrentDrug();
+        state.gamma = Number((state.gamma + drug.step).toFixed(4));
+        el.gammaInput.value = state.gamma;
+        el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+        recalculate();
+      });
+
+      el.btnResetStartGamma.addEventListener("click", () => {
+        const drug = getCurrentDrug();
+        state.gamma = drug.defaultGamma;
+        el.gammaInput.value = state.gamma;
+        el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
+        recalculate();
+      });
+
+      el.gammaSlider.addEventListener("input", () => {
+        state.gamma = parseFloat(el.gammaSlider.value) || 0;
+        el.gammaInput.value = state.gamma;
+        recalculate();
+      });
+
+      el.rateInput.addEventListener("input", () => {
+        state.rate = parseFloat(el.rateInput.value) || 0;
+        recalculate();
+      });
+
+      el.rateMinus.addEventListener("click", () => {
+        state.rate = Math.max(0, Number((state.rate - 0.5).toFixed(2)));
+        el.rateInput.value = state.rate;
+        recalculate();
+      });
+
+      el.ratePlus.addEventListener("click", () => {
+        state.rate = Number((state.rate + 0.5).toFixed(2));
+        el.rateInput.value = state.rate;
+        recalculate();
+      });
+
+      el.btnCopyMemo.addEventListener("click", copyMemo);
+
+      // 初期起動
+      selectDrug("nad");
+    })();
+  </script>
+</body>
+</html>

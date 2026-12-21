@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f4c81" />
+  <title>血ガス・酸塩基解釈 | 臨床判断支援</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --primary-light: #e8f1f8;
+      --primary-border: #bfd8ee;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --warn-border: #fcd34d;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --info-border: #93c5fd;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* 固定ヘッダー */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.22);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .header-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .header-btn:active {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .header-title {
+      flex: 1;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 症例プリセット横スクロールチップ */
+    .preset-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+    .preset-strip::-webkit-scrollbar { display: none; }
+
+    .case-chip {
+      flex: 0 0 auto;
+      border: 1.5px solid var(--primary-border);
+      background: #fff;
+      color: var(--primary-dark);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+      font-family: inherit;
+    }
+
+    .case-chip:active,
+    .case-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* カード共通 */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* セグメント切替 */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 11px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 9px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .vbg-note {
+      margin-top: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    /* 入力グリッド */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    @media (max-width: 390px) {
+      .input-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .field label .unit {
+      font-size: 0.66rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .field input {
+      width: 100%;
+      font-size: 16px; /* iOSズーム防止 */
+      font-weight: 700;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      transition: border-color 0.14s;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      background: #fafdff;
+    }
+
+    .field input::placeholder {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .alb-note {
+      margin-top: 8px;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    /* アコーディオン */
+    .accordion {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .acc-trigger {
+      width: 100%;
+      background: #f8fafc;
+      border: none;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: left;
+    }
+
+    .acc-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .acc-arrow {
+      font-size: 0.8rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+
+    .accordion.open .acc-arrow {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      display: none;
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .accordion.open .acc-body {
+      display: block;
+    }
+
+    .fio2-presets {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .mini-btn:active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* バッジ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .b-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .b-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .b-info { background: var(--info-bg); color: var(--info); border: 1px solid var(--info-border); }
+    .b-muted { background: #f1f5f9; color: var(--muted); border: 1px solid var(--border); }
+
+    /* 整合性エラーバナー */
+    .consistency-alert {
+      background: var(--danger-bg);
+      border: 2px solid var(--danger-border);
+      color: var(--danger);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* 統合診断サマリーカード */
+    .summary-card {
+      background: linear-gradient(135deg, #0f4c81 0%, #155e9c 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 4px 12px rgba(15, 76, 129, 0.22);
+    }
+
+    .summary-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      opacity: 0.85;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dx-item {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .dx-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--primary-dark);
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+
+    .dx-tag.tag-sub {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .dx-tag.tag-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .dx-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .dx-sub {
+      font-size: 0.76rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* Step-by-Step ボストン法 */
+    .step-block {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #fafbfc;
+      margin-bottom: 10px;
+    }
+    .step-block:last-child { margin-bottom: 0; }
+
+    .step-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-name {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .step-body {
+      font-size: 0.83rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .metric-row.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .metric-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: 2px;
+    }
+
+    .metric-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .highlight-box {
+      margin-top: 8px;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .hl-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger); }
+    .hl-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn); }
+    .hl-info { background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info); }
+    .hl-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+
+    /* Stewart BE分解バー */
+    .be-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .be-item {
+      display: grid;
+      grid-template-columns: 128px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .be-bar-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .be-bar-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: #94a3b8;
+    }
+
+    .be-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+    }
+
+    .be-val {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 800;
+    }
+
+    /* 鑑別診断リスト */
+    .ddx-group {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafbfc;
+      margin-bottom: 9px;
+    }
+    .ddx-group:last-child { margin-bottom: 0; }
+
+    .ddx-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 0 0 5px;
+    }
+
+    .ddx-body {
+      font-size: 0.8rem;
+      color: var(--text);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* カルテサマリー */
+    .chart-area {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      background: #f8fafc;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      resize: vertical;
+      outline: none;
+    }
+
+    .copy-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s;
+    }
+
+    .copy-btn:active {
+      background: var(--primary-dark);
+    }
+
+    /* 初期案内プレースホルダ */
+    .empty-state {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--muted);
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    .empty-state strong {
+      color: var(--primary-dark);
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      max-width: 820px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      text-align: center;
+      font-size: 0.73rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 固定ヘッダー -->
+  <header>
+    <div class="header-inner">
+      <a href="../index.html" class="header-btn">← 一覧へ</a>
+      <h1 class="header-title">血ガス・酸塩基解釈</h1>
+      <button type="button" id="btnReset" class="header-btn">リセット</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 代表症例プリセット（横スクロールチップ） -->
+    <div class="preset-strip" id="casePresets" aria-label="代表症例プリセット">
+      <button type="button" class="case-chip" data-case="dka_vomit">症例1: DKA＋嘔吐</button>
+      <button type="button" class="case-chip" data-case="sepsis_lowalb">症例2: 敗血症＋低Alb</button>
+      <button type="button" class="case-chip" data-case="drta">症例3: dRTA (NAGMA+UAG)</button>
+      <button type="button" class="case-chip" data-case="copd_ae">症例4: COPD急性増悪</button>
+      <button type="button" class="case-chip" data-case="triple">症例5: トリプル異常</button>
+    </div>
+
+    <!-- 1. 検体切替 & 基本入力カード -->
+    <section class="card">
+      <div class="segment" role="tablist">
+        <button type="button" id="segABG" class="seg-btn active" role="tab" aria-selected="true">動脈血 (ABG)</button>
+        <button type="button" id="segVBG" class="seg-btn" role="tab" aria-selected="false">静脈血 (VBG)</button>
+      </div>
+      <div id="vbgNote" class="vbg-note hidden">
+        ※ VBGでは動脈血に比べ pH が約 -0.03〜-0.04、pCO2 が約 +4〜6 mmHg ズレる点に留意してください（酸素化評価は参考外）。
+      </div>
+
+      <div class="input-grid" style="margin-top:12px;">
+        <div class="field">
+          <label for="inPh">pH <span class="unit">必須</span></label>
+          <input type="number" id="inPh" step="0.01" inputmode="decimal" placeholder="7.40" />
+        </div>
+        <div class="field">
+          <label for="inPco2"><span id="lblPco2">PaCO2</span> <span class="unit">mmHg</span></label>
+          <input type="number" id="inPco2" step="0.1" inputmode="decimal" placeholder="40" />
+        </div>
+        <div class="field">
+          <label for="inHco3">HCO3- <span class="unit">mEq/L</span></label>
+          <input type="number" id="inHco3" step="0.1" inputmode="decimal" placeholder="24" />
+        </div>
+        <div class="field">
+          <label for="inNa">Na+ <span class="unit">mEq/L</span></label>
+          <input type="number" id="inNa" step="0.1" inputmode="decimal" placeholder="140" />
+        </div>
+        <div class="field">
+          <label for="inCl">Cl- <span class="unit">mEq/L</span></label>
+          <input type="number" id="inCl" step="0.1" inputmode="decimal" placeholder="104" />
+        </div>
+        <div class="field">
+          <label for="inAlb">Alb <span class="unit">g/dL</span></label>
+          <input type="number" id="inAlb" step="0.1" inputmode="decimal" placeholder="4.0" />
+        </div>
+        <div class="field">
+          <label for="inK">K+ <span class="unit">任意</span></label>
+          <input type="number" id="inK" step="0.1" inputmode="decimal" placeholder="4.0" />
+        </div>
+        <div class="field">
+          <label for="inLac">Lactate <span class="unit">mmol/L</span></label>
+          <input type="number" id="inLac" step="0.1" inputmode="decimal" placeholder="1.0" />
+        </div>
+        <div class="field">
+          <label for="inBe">BE / SBE <span class="unit">任意</span></label>
+          <input type="number" id="inBe" step="0.1" inputmode="decimal" placeholder="0.0" />
+        </div>
+      </div>
+      <div class="alb-note">※ Alb未入力時は 4.0 g/dL として計算、BE未入力時は pH と HCO3- から概算します。</div>
+    </section>
+
+    <!-- 2. 専門オプション（折りたたみアコーディオン3つ） -->
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <!-- A. 尿電解質 -->
+      <div class="accordion" id="accUrine">
+        <button type="button" class="acc-trigger" data-acc="accUrine">
+          <span class="acc-title">
+            A. 尿電解質（NAGMA・代謝性アルカローシス鑑別）
+            <span id="badgeUrine" class="badge b-info hidden">入力あり</span>
+          </span>
+          <span class="acc-arrow">▼</span>
+        </button>
+        <div class="acc-body">
+          <div class="input-grid">
+            <div class="field">
+              <label for="inUNa">尿Na <span class="unit">mEq/L</span></label>
+              <input type="number" id="inUNa" step="1" inputmode="decimal" placeholder="例: 45" />
+            </div>
+            <div class="field">
+              <label for="inUK">尿K <span class="unit">mEq/L</span></label>
+              <input type="number" id="inUK" step="1" inputmode="decimal" placeholder="例: 25" />
+            </div>
+            <div class="field">
+              <label for="inUCl">尿Cl <span class="unit">mEq/L</span></label>
+              <input type="number" id="inUCl" step="1" inputmode="decimal" placeholder="例: 55" />
+            </div>
+            <div class="field">
+              <label for="inUOsm">実測U-Osm <span class="unit">mOsm/kg</span></label>
+              <input type="number" id="inUOsm" step="1" inputmode="decimal" placeholder="例: 400" />
+            </div>
+            <div class="field">
+              <label for="inUUn">尿UN <span class="unit">mg/dL</span></label>
+              <input type="number" id="inUUn" step="1" inputmode="decimal" placeholder="例: 300" />
+            </div>
+            <div class="field">
+              <label for="inUGlu">尿糖 <span class="unit">mg/dL</span></label>
+              <input type="number" id="inUGlu" step="1" inputmode="decimal" placeholder="0" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B. 浸透圧ギャップ -->
+      <div class="accordion" id="accOsm">
+        <button type="button" class="acc-trigger" data-acc="accOsm">
+          <span class="acc-title">
+            B. 浸透圧ギャップ（中毒・高浸透圧評価）
+            <span id="badgeOsm" class="badge b-info hidden">入力あり</span>
+          </span>
+          <span class="acc-arrow">▼</span>
+        </button>
+        <div class="acc-body">
+          <div class="input-grid">
+            <div class="field">
+              <label for="inSOsm">実測血清Osm <span class="unit">mOsm/kg</span></label>
+              <input type="number" id="inSOsm" step="1" inputmode="decimal" placeholder="例: 310" />
+            </div>
+            <div class="field">
+              <label for="inGlu">血糖 Glu <span class="unit">mg/dL</span></label>
+              <input type="number" id="inGlu" step="1" inputmode="decimal" placeholder="例: 100" />
+            </div>
+            <div class="field">
+              <label for="inBun">BUN <span class="unit">mg/dL</span></label>
+              <input type="number" id="inBun" step="0.1" inputmode="decimal" placeholder="例: 15" />
+            </div>
+            <div class="field">
+              <label for="inEtoh">エタノール <span class="unit">mg/dL</span></label>
+              <input type="number" id="inEtoh" step="1" inputmode="decimal" placeholder="任意" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C. 酸素化評価（ABG時のみ有効） -->
+      <div class="accordion" id="accOxy">
+        <button type="button" class="acc-trigger" data-acc="accOxy">
+          <span class="acc-title">
+            C. 酸素化評価（P/F比・A-aDO2 / ABGのみ）
+            <span id="badgeOxy" class="badge b-info hidden">入力あり</span>
+          </span>
+          <span class="acc-arrow">▼</span>
+        </button>
+        <div class="acc-body">
+          <div class="input-grid">
+            <div class="field">
+              <label for="inPo2">PaO2 <span class="unit">mmHg</span></label>
+              <input type="number" id="inPo2" step="0.1" inputmode="decimal" placeholder="例: 90" />
+            </div>
+            <div class="field">
+              <label for="inFio2">FiO2 <span class="unit">0.21-1.0</span></label>
+              <input type="number" id="inFio2" step="0.01" min="0.21" max="1" inputmode="decimal" placeholder="0.21" />
+            </div>
+            <div class="field">
+              <label for="inAge">年齢 <span class="unit">歳</span></label>
+              <input type="number" id="inAge" step="1" min="0" max="120" inputmode="decimal" placeholder="例: 65" />
+            </div>
+          </div>
+          <div class="fio2-presets">
+            <span style="font-size:0.72rem; color:var(--muted); align-self:center;">FiO2:</span>
+            <button type="button" class="mini-btn" data-fio2="0.21">0.21 (RA)</button>
+            <button type="button" class="mini-btn" data-fio2="0.40">0.40</button>
+            <button type="button" class="mini-btn" data-fio2="0.60">0.60</button>
+            <button type="button" class="mini-btn" data-fio2="1.00">1.00</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 未入力時の初期案内 -->
+    <section id="emptyState" class="card empty-state">
+      <strong>pH・PaCO2・HCO3- を入力するとリアルタイム解析を開始します</strong>
+      上部の「代表症例プリセット」チップをタップすると、DKA＋嘔吐・低Alb隠れHAGMA・dRTA・COPD急性増悪・トリプル異常などの解析例をすぐに確認できます。
+    </section>
+
+    <!-- 解析出力エリア（必須値入力時に表示） -->
+    <div id="outputArea" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- 1. 整合性チェックアラート -->
+      <div id="consistencyAlert" class="consistency-alert hidden" role="alert"></div>
+
+      <!-- 2. 統合診断サマリーカード -->
+      <section class="summary-card">
+        <div class="summary-kicker">
+          <span>統合診断サマリー（結論ファースト）</span>
+          <span id="summarySampleTag" class="badge" style="background:rgba(255,255,255,0.2);color:#fff;border:none;">ABG</span>
+        </div>
+        <div id="dxList" class="dx-list"></div>
+      </section>
+
+      <!-- 3. Step-by-Step 生理学的解析（Boston法） -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">Step-by-Step 生理学的解析（Boston法）</h2>
+        </div>
+        <div id="bostonContent"></div>
+      </section>
+
+      <!-- 4. Stewart法（物理化学的アプローチ）簡易解析 -->
+      <section class="card" id="stewartCard">
+        <div class="card-header">
+          <h2 class="card-title">Stewart法（物理化学的アプローチ）</h2>
+          <span class="badge b-muted">ICU向け</span>
+        </div>
+        <div id="stewartContent"></div>
+      </section>
+
+      <!-- 5. 専門オプション解析カード（入力がある場合のみ表示） -->
+      <section class="card hidden" id="optionResultsCard">
+        <div class="card-header">
+          <h2 class="card-title">専門オプション解析（尿電解質 / OG / 酸素化）</h2>
+        </div>
+        <div id="optionResultsContent" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </section>
+
+      <!-- 6. 病態別 鑑別診断＆臨床ピットフォール -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">病態別 鑑別診断・臨床ピットフォール</h2>
+        </div>
+        <div id="ddxContent"></div>
+      </section>
+
+      <!-- 7. カルテ記載用サマリー -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">カルテ記載用サマリー</h2>
+        </div>
+        <textarea id="chartSummary" class="chart-area" rows="8" readonly></textarea>
+        <button type="button" id="btnCopy" class="copy-btn">📋 カルテ用テキストをコピー</button>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    ※ 本ツールは腎臓内科・集中治療領域の臨床判断支援ツールです。最終診断・治療方針は臨床経過、検査精度、ガイドラインに基づき担当医が判断してください。
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+
+  <script>
+    (function () {
+      // 代表症例プリセット（5症例）
+      const CASES = {
+        dka_vomit: {
+          sample: "ABG",
+          ph: 7.36, pco2: 36, hco3: 20, na: 136, cl: 90, alb: 4.0, k: 4.8, lac: 1.8, be: -5.0,
+          sOsm: 318, glu: 540, bun: 34, etoh: ""
+        },
+        sepsis_lowalb: {
+          sample: "ABG",
+          ph: 7.42, pco2: 26, hco3: 16.5, na: 138, cl: 110, alb: 2.0, k: 3.9, lac: 4.8, be: -7.2,
+          po2: 72, fio2: 0.40, age: 72
+        },
+        drta: {
+          sample: "ABG",
+          ph: 7.28, pco2: 30, hco3: 14, na: 140, cl: 115, alb: 4.0, k: 2.9, lac: 0.9, be: -11.5,
+          uNa: 48, uK: 28, uCl: 58, uOsm: 340, uUn: 280, uGlu: 0
+        },
+        copd_ae: {
+          sample: "ABG",
+          ph: 7.26, pco2: 72, hco3: 32, na: 139, cl: 96, alb: 3.6, k: 4.4, lac: 1.4, be: 3.5,
+          po2: 58, fio2: 0.28, age: 76
+        },
+        triple: {
+          sample: "ABG",
+          ph: 7.50, pco2: 24, hco3: 18.5, na: 140, cl: 93, alb: 3.8, k: 3.2, lac: 6.2, be: -3.5
+        }
+      };
+
+      let sampleType = "ABG";
+
+      const el = {
+        caseChips: document.querySelectorAll(".case-chip"),
+        segABG: document.getElementById("segABG"),
+        segVBG: document.getElementById("segVBG"),
+        vbgNote: document.getElementById("vbgNote"),
+        lblPco2: document.getElementById("lblPco2"),
+        btnReset: document.getElementById("btnReset"),
+
+        inPh: document.getElementById("inPh"),
+        inPco2: document.getElementById("inPco2"),
+        inHco3: document.getElementById("inHco3"),
+        inNa: document.getElementById("inNa"),
+        inCl: document.getElementById("inCl"),
+        inAlb: document.getElementById("inAlb"),
+        inK: document.getElementById("inK"),
+        inLac: document.getElementById("inLac"),
+        inBe: document.getElementById("inBe"),
+
+        inUNa: document.getElementById("inUNa"),
+        inUK: document.getElementById("inUK"),
+        inUCl: document.getElementById("inUCl"),
+        inUOsm: document.getElementById("inUOsm"),
+        inUUn: document.getElementById("inUUn"),
+        inUGlu: document.getElementById("inUGlu"),
+
+        inSOsm: document.getElementById("inSOsm"),
+        inGlu: document.getElementById("inGlu"),
+        inBun: document.getElementById("inBun"),
+        inEtoh: document.getElementById("inEtoh"),
+
+        inPo2: document.getElementById("inPo2"),
+        inFio2: document.getElementById("inFio2"),
+        inAge: document.getElementById("inAge"),
+
+        badgeUrine: document.getElementById("badgeUrine"),
+        badgeOsm: document.getElementById("badgeOsm"),
+        badgeOxy: document.getElementById("badgeOxy"),
+        accOxy: document.getElementById("accOxy"),
+
+        emptyState: document.getElementById("emptyState"),
+        outputArea: document.getElementById("outputArea"),
+        consistencyAlert: document.getElementById("consistencyAlert"),
+        summarySampleTag: document.getElementById("summarySampleTag"),
+        dxList: document.getElementById("dxList"),
+        bostonContent: document.getElementById("bostonContent"),
+        stewartCard: document.getElementById("stewartCard"),
+        stewartContent: document.getElementById("stewartContent"),
+        optionResultsCard: document.getElementById("optionResultsCard"),
+        optionResultsContent: document.getElementById("optionResultsContent"),
+        ddxContent: document.getElementById("ddxContent"),
+        chartSummary: document.getElementById("chartSummary"),
+        btnCopy: document.getElementById("btnCopy"),
+        toast: document.getElementById("toast")
+      };
+
+      // 数値パースヘルパー（空・不正値は null）
+      function num(inputEl) {
+        const v = inputEl.value.trim();
+        if (v === "") return null;
+        const n = parseFloat(v);
+        return Number.isFinite(n) ? n : null;
+      }
+
+      function f(val, digits = 1) {
+        if (val === null || !Number.isFinite(val)) return "—";
+        return val.toFixed(digits);
+      }
+
+      function fSign(val, digits = 1) {
+        if (val === null || !Number.isFinite(val)) return "—";
+        return (val > 0 ? "+" : "") + val.toFixed(digits);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2200);
+      }
+
+      function setSampleType(type) {
+        sampleType = type;
+        const isABG = type === "ABG";
+        el.segABG.classList.toggle("active", isABG);
+        el.segABG.setAttribute("aria-selected", String(isABG));
+        el.segVBG.classList.toggle("active", !isABG);
+        el.segVBG.setAttribute("aria-selected", String(!isABG));
+        el.vbgNote.classList.toggle("hidden", isABG);
+        el.lblPco2.textContent = isABG ? "PaCO2" : "PvCO2";
+        el.accOxy.classList.toggle("hidden", !isABG);
+        analyze();
+      }
+
+      function resetAll() {
+        const allInputs = document.querySelectorAll("input[type='number']");
+        allInputs.forEach((inp) => (inp.value = ""));
+        el.caseChips.forEach((c) => c.classList.remove("active"));
+        setSampleType("ABG");
+        analyze();
+      }
+
+      function loadCase(key) {
+        const c = CASES[key];
+        if (!c) return;
+        resetAll();
+        el.caseChips.forEach((chip) => chip.classList.toggle("active", chip.dataset.case === key));
+        setSampleType(c.sample || "ABG");
+        if (c.ph !== undefined) el.inPh.value = c.ph;
+        if (c.pco2 !== undefined) el.inPco2.value = c.pco2;
+        if (c.hco3 !== undefined) el.inHco3.value = c.hco3;
+        if (c.na !== undefined) el.inNa.value = c.na;
+        if (c.cl !== undefined) el.inCl.value = c.cl;
+        if (c.alb !== undefined) el.inAlb.value = c.alb;
+        if (c.k !== undefined) el.inK.value = c.k;
+        if (c.lac !== undefined) el.inLac.value = c.lac;
+        if (c.be !== undefined) el.inBe.value = c.be;
+
+        if (c.uNa !== undefined) el.inUNa.value = c.uNa;
+        if (c.uK !== undefined) el.inUK.value = c.uK;
+        if (c.uCl !== undefined) el.inUCl.value = c.uCl;
+        if (c.uOsm !== undefined) el.inUOsm.value = c.uOsm;
+        if (c.uUn !== undefined) el.inUUn.value = c.uUn;
+        if (c.uGlu !== undefined) el.inUGlu.value = c.uGlu;
+
+        if (c.sOsm !== undefined) el.inSOsm.value = c.sOsm;
+        if (c.glu !== undefined) el.inGlu.value = c.glu;
+        if (c.bun !== undefined) el.inBun.value = c.bun;
+        if (c.etoh !== undefined) el.inEtoh.value = c.etoh;
+
+        if (c.po2 !== undefined) el.inPo2.value = c.po2;
+        if (c.fio2 !== undefined) el.inFio2.value = c.fio2;
+        if (c.age !== undefined) el.inAge.value = c.age;
+
+        analyze();
+        showToast("代表症例を読み込みました");
+      }
+
+      /**
+       * メイン解析エンジン
+       */
+      function analyze() {
+        // オプションバッジ更新
+        const urineCount = [el.inUNa, el.inUK, el.inUCl, el.inUOsm, el.inUUn, el.inUGlu].filter((i) => num(i) !== null).length;
+        const osmCount = [el.inSOsm, el.inGlu, el.inBun, el.inEtoh].filter((i) => num(i) !== null).length;
+        const oxyCount = [el.inPo2, el.inFio2, el.inAge].filter((i) => num(i) !== null).length;
+
+        el.badgeUrine.classList.toggle("hidden", urineCount === 0);
+        el.badgeUrine.textContent = `${urineCount}項目`;
+        el.badgeOsm.classList.toggle("hidden", osmCount === 0);
+        el.badgeOsm.textContent = `${osmCount}項目`;
+        el.badgeOxy.classList.toggle("hidden", oxyCount === 0);
+        el.badgeOxy.textContent = `${oxyCount}項目`;
+
+        const ph = num(el.inPh);
+        const pco2 = num(el.inPco2);
+        const hco3 = num(el.inHco3);
+        const na = num(el.inNa);
+        const cl = num(el.inCl);
+        const albRaw = num(el.inAlb);
+        const alb = albRaw !== null && albRaw > 0 ? albRaw : 4.0;
+        const albAssumed = albRaw === null;
+        const k = num(el.inK);
+        const lac = num(el.inLac);
+        const beRaw = num(el.inBe);
+
+        // 必須3項目チェック
+        if (ph === null || pco2 === null || hco3 === null || pco2 <= 0 || hco3 <= 0) {
+          el.emptyState.classList.remove("hidden");
+          el.outputArea.classList.add("hidden");
+          return;
+        }
+
+        el.emptyState.classList.add("hidden");
+        el.outputArea.classList.remove("hidden");
+        el.summarySampleTag.textContent = sampleType;
+
+        // 1. 整合性チェック（Henderson-Hasselbalch）
+        const calcPh = 6.1 + Math.log10(hco3 / (0.03 * pco2));
+        const phDiff = Math.abs(ph - calcPh);
+        if (phDiff >= 0.04) {
+          el.consistencyAlert.innerHTML = `⚠ 入力値または検査データの整合性エラー：実測 pH <span class="mono">${f(ph, 2)}</span> に対し、Henderson-Hasselbalch理論値 pH は <span class="mono">${f(calcPh, 2)}</span>（差 ${f(phDiff, 2)}）です。入力ミスや検体不備を確認してください。`;
+          el.consistencyAlert.classList.remove("hidden");
+        } else {
+          el.consistencyAlert.classList.add("hidden");
+        }
+
+        // SBE概算（未入力時: Van Slyke近似）
+        const sbe = beRaw !== null ? beRaw : 0.9287 * (hco3 - 24.4 + 14.83 * (ph - 7.4));
+        const sbeAssumed = beRaw === null;
+
+        // AG & Alb補正AG
+        const hasElec = na !== null && cl !== null && na > 0;
+        const rawAG = hasElec ? na - (cl + hco3) : null;
+        const cAG = rawAG !== null ? rawAG + 2.5 * (4.0 - alb) : null;
+        const isHAGMA = cAG !== null && cAG > 14.0;
+        const isBorderAG = cAG !== null && cAG > 12.0 && cAG <= 14.0;
+        const hiddenLowAlbHAGMA = hasElec && alb < 3.5 && rawAG <= 14.0 && cAG > 14.0;
+
+        // ΔAG / 補正HCO3-
+        const deltaAG = cAG !== null ? cAG - 12.0 : null;
+        const deltaHco3 = 24.0 - hco3;
+        const corrHco3 = deltaAG !== null ? hco3 + deltaAG : null;
+        const deltaRatio = isHAGMA && deltaHco3 > 0 ? deltaAG / deltaHco3 : null;
+
+        // 病態検出フラグ
+        const findings = {
+          hagma: isHAGMA,
+          nagma: false,
+          metAlk: false,
+          respAcid: false,
+          respAcidType: "", // acute / chronic / acute_on_chronic
+          respAlk: false,
+          respAlkType: ""
+        };
+
+        const dxEntries = []; // { role: '主病態'|'合併'|'正常', title, detail }
+
+        // Step 1: pH評価
+        let phState = "正常範囲 (7.35〜7.45)";
+        let phBadgeClass = "b-ok";
+        if (ph < 7.35) { phState = "アシデミア (pH < 7.35)"; phBadgeClass = "b-danger"; }
+        else if (ph > 7.45) { phState = "アルカレミア (pH > 7.45)"; phBadgeClass = "b-warn"; }
+
+        // Step 2: 主病態と代償評価（Boston法）
+        let compHtml = "";
+        let primaryType = "normal"; // met_acid, met_alk, resp_acid, resp_alk, mixed_direct, normal
+
+        const lowHco3 = hco3 < 22;
+        const highHco3 = hco3 > 26;
+        const highPco2 = pco2 > 45;
+        const lowPco2 = pco2 < 35;
+
+        if (lowHco3 && highPco2) {
+          primaryType = "mixed_acid";
+          findings.respAcid = true;
+          if (!isHAGMA) findings.nagma = true;
+          dxEntries.push({
+            role: "主病態",
+            title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA) ＋ 呼吸性アシドーシス" : "非AG開大性代謝性アシドーシス (NAGMA) ＋ 呼吸性アシドーシス",
+            detail: `HCO3-低下 (${f(hco3)} mEq/L) と PaCO2上昇 (${f(pco2)} mmHg) が同時存在（混合性アシドーシス）`
+          });
+          compHtml = `<div class="highlight-box hl-danger">HCO3-低値 (${f(hco3)}) と PaCO2高値 (${f(pco2)}) が逆方向かつ同時に存在 → <strong>混合性アシドーシス（代謝性＋呼吸性）</strong>。代償不全であり緊急評価が必要です。</div>`;
+        } else if (highHco3 && lowPco2) {
+          primaryType = "mixed_alk";
+          findings.metAlk = true;
+          findings.respAlk = true;
+          dxEntries.push({
+            role: "主病態",
+            title: "代謝性アルカローシス ＋ 呼吸性アルカローシス",
+            detail: `HCO3-上昇 (${f(hco3)} mEq/L) と PaCO2低下 (${f(pco2)} mmHg) が同時存在（混合性アルカローシス）`
+          });
+          compHtml = `<div class="highlight-box hl-warn">HCO3-高値 (${f(hco3)}) と PaCO2低値 (${f(pco2)}) が同時存在 → <strong>混合性アルカローシス（代謝性＋呼吸性）</strong>。</div>`;
+        } else if (ph < 7.35) {
+          if (lowHco3) {
+            primaryType = "met_acid";
+          } else if (highPco2) {
+            primaryType = "resp_acid";
+          } else {
+            primaryType = isHAGMA ? "met_acid" : "resp_acid";
+          }
+        } else if (ph > 7.45) {
+          if (highHco3) {
+            primaryType = "met_alk";
+          } else if (lowPco2) {
+            primaryType = "resp_alk";
+          } else {
+            primaryType = "met_alk";
+          }
+        } else {
+          // pH正常範囲（7.35〜7.45）でも隠れ異常を拾い上げる
+          if (isHAGMA) {
+            primaryType = "met_acid";
+          } else if (lowHco3 && lowPco2) {
+            primaryType = "met_acid";
+          } else if (highHco3 && highPco2) {
+            primaryType = "resp_acid";
+          } else if (lowHco3) {
+            primaryType = "met_acid";
+          } else if (highHco3) {
+            primaryType = "met_alk";
+          } else if (highPco2) {
+            primaryType = "resp_acid";
+          } else if (lowPco2) {
+            primaryType = "resp_alk";
+          } else {
+            primaryType = "normal";
+          }
+        }
+
+        // 各主病態ごとの代償式計算
+        if (primaryType === "met_acid") {
+          const wMid = 1.5 * hco3 + 8;
+          const wLow = wMid - 2;
+          const wHigh = wMid + 2;
+          let compJudge = "";
+          if (pco2 < wLow) {
+            findings.respAlk = true;
+            compJudge = `<span class="badge b-warn">呼吸性アルカローシス合併</span>（実測 ${f(pco2)} < 予測下限 ${f(wLow)} mmHg）`;
+          } else if (pco2 > wHigh) {
+            findings.respAcid = true;
+            compJudge = `<span class="badge b-danger">呼吸性アシドーシス合併</span>（実測 ${f(pco2)} > 予測上限 ${f(wHigh)} mmHg）`;
+          } else {
+            compJudge = `<span class="badge b-ok">適切な呼吸性代償</span>（実測 ${f(pco2)} mmHg は予測範囲内）`;
+          }
+
+          if (isHAGMA) {
+            dxEntries.push({ role: "主病態", title: "AG開大性代謝性アシドーシス (HAGMA)", detail: `Alb補正AG ${f(cAG)} mEq/L（基準 ≤14）` });
+          } else {
+            findings.nagma = true;
+            dxEntries.push({ role: "主病態", title: "非AG開大性（高Cl性）代謝性アシドーシス (NAGMA)", detail: `HCO3- ${f(hco3)} mEq/L${cAG !== null ? ` / cAG ${f(cAG)} mEq/L` : ""}` });
+          }
+          if (findings.respAlk) dxEntries.push({ role: "合併", title: "呼吸性アルカローシス", detail: `Winter予測 PaCO2 ${f(wLow)}〜${f(wHigh)} mmHg に対し実測 ${f(pco2)} mmHg` });
+          if (findings.respAcid) dxEntries.push({ role: "合併", title: "呼吸性アシドーシス", detail: `Winter予測 PaCO2 ${f(wLow)}〜${f(wHigh)} mmHg に対し実測 ${f(pco2)} mmHg` });
+
+          compHtml = `
+            <div><strong>Winter式（代謝性アシドーシス代償）</strong></div>
+            <div class="metric-row">
+              <div class="metric-box">
+                <div class="metric-label">予測 PaCO2 範囲</div>
+                <div class="metric-val">${f(wLow)}〜${f(wHigh)} <span style="font-size:0.75rem;">mmHg</span></div>
+                <div class="metric-sub">1.5 × ${f(hco3)} + 8 ± 2</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">実測 ${sampleType === "ABG" ? "PaCO2" : "PvCO2"}</div>
+                <div class="metric-val">${f(pco2)} <span style="font-size:0.75rem;">mmHg</span></div>
+                <div class="metric-sub">${compJudge}</div>
+              </div>
+            </div>`;
+        } else if (primaryType === "met_alk") {
+          findings.metAlk = true;
+          const mMid = 40 + 0.7 * (hco3 - 24);
+          const mLow = mMid - 5;
+          const mHigh = mMid + 5;
+          let compJudge = "";
+          if (pco2 < mLow) {
+            findings.respAlk = true;
+            compJudge = `<span class="badge b-warn">呼吸性アルカローシス合併</span>（実測 < 予測下限）`;
+          } else if (pco2 > mHigh) {
+            findings.respAcid = true;
+            compJudge = `<span class="badge b-danger">呼吸性アシドーシス合併</span>（実測 > 予測上限）`;
+          } else {
+            compJudge = `<span class="badge b-ok">適切な呼吸性代償</span>（生理的上限は約55〜60 mmHg）`;
+          }
+
+          dxEntries.push({ role: "主病態", title: "代謝性アルカローシス", detail: `HCO3- ${f(hco3)} mEq/L` });
+          if (findings.respAlk) dxEntries.push({ role: "合併", title: "呼吸性アルカローシス", detail: `予測 PaCO2 ${f(mLow)}〜${f(mHigh)} mmHg に対し実測 ${f(pco2)} mmHg` });
+          if (findings.respAcid) dxEntries.push({ role: "合併", title: "呼吸性アシドーシス", detail: `予測 PaCO2 ${f(mLow)}〜${f(mHigh)} mmHg に対し実測 ${f(pco2)} mmHg` });
+
+          compHtml = `
+            <div><strong>代謝性アルカローシス代償式</strong></div>
+            <div class="metric-row">
+              <div class="metric-box">
+                <div class="metric-label">予測 PaCO2 範囲</div>
+                <div class="metric-val">${f(mLow)}〜${f(mHigh)} <span style="font-size:0.75rem;">mmHg</span></div>
+                <div class="metric-sub">40 + 0.7 × (${f(hco3)} - 24) ± 5</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">実測 ${sampleType === "ABG" ? "PaCO2" : "PvCO2"}</div>
+                <div class="metric-val">${f(pco2)} <span style="font-size:0.75rem;">mmHg</span></div>
+                <div class="metric-sub">${compJudge}</div>
+              </div>
+            </div>`;
+        } else if (primaryType === "resp_acid") {
+          findings.respAcid = true;
+          const acMid = 24 + 0.1 * (pco2 - 40);
+          const acLow = acMid - 2, acHigh = acMid + 2;
+          const chMid = 24 + 0.35 * (pco2 - 40);
+          const chLow = chMid - 2, chHigh = chMid + 2;
+
+          let judgeText = "";
+          if (hco3 < acLow) {
+            if (!isHAGMA) findings.nagma = true;
+            judgeText = `<span class="badge b-danger">代謝性アシドーシス合併</span>（急性予測下限 ${f(acLow)} より低値）`;
+            dxEntries.push({ role: "主病態", title: "急性呼吸性アシドーシス", detail: `PaCO2 ${f(pco2)} mmHg` });
+            dxEntries.push({ role: "合併", title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA)" : "代謝性アシドーシス", detail: `実測 HCO3- ${f(hco3)} < 急性予測下限 ${f(acLow)} mEq/L` });
+          } else if (hco3 <= acHigh) {
+            findings.respAcidType = "acute";
+            judgeText = `<span class="badge b-info">急性呼吸性アシドーシス範囲</span>`;
+            dxEntries.push({ role: "主病態", title: "急性呼吸性アシドーシス", detail: `PaCO2 ${f(pco2)} mmHg / HCO3- ${f(hco3)} mEq/L（急性代償範囲内）` });
+          } else if (hco3 < chLow) {
+            findings.respAcidType = "acute_on_chronic";
+            judgeText = `<span class="badge b-warn">急性・慢性の中間（慢性呼吸性アシドーシス＋急性増悪など）</span>`;
+            dxEntries.push({ role: "主病態", title: "慢性呼吸性アシドーシス ＋ 急性増悪（または代償途中）", detail: `HCO3- ${f(hco3)} mEq/L は急性(${f(acLow)}〜${f(acHigh)})と慢性(${f(chLow)}〜${f(chHigh)})の中間` });
+          } else if (hco3 <= chHigh) {
+            findings.respAcidType = "chronic";
+            judgeText = `<span class="badge b-ok">慢性呼吸性アシドーシス範囲（腎性代償成立）</span>`;
+            dxEntries.push({ role: "主病態", title: "慢性呼吸性アシドーシス（代償性）", detail: `PaCO2 ${f(pco2)} mmHg / HCO3- ${f(hco3)} mEq/L（慢性代償範囲内）` });
+          } else {
+            findings.metAlk = true;
+            judgeText = `<span class="badge b-warn">代謝性アルカローシス合併</span>（慢性予測上限 ${f(chHigh)} より高値）`;
+            dxEntries.push({ role: "主病態", title: "慢性呼吸性アシドーシス", detail: `PaCO2 ${f(pco2)} mmHg` });
+            dxEntries.push({ role: "合併", title: "代謝性アルカローシス", detail: `実測 HCO3- ${f(hco3)} > 慢性予測上限 ${f(chHigh)} mEq/L` });
+          }
+
+          compHtml = `
+            <div><strong>呼吸性アシドーシス代償式（急性 vs 慢性）</strong></div>
+            <div class="metric-row cols-3">
+              <div class="metric-box">
+                <div class="metric-label">急性予測 HCO3-</div>
+                <div class="metric-val">${f(acLow)}〜${f(acHigh)}</div>
+                <div class="metric-sub">24 + 0.1×ΔCO2 ± 2</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">慢性予測 HCO3-</div>
+                <div class="metric-val">${f(chLow)}〜${f(chHigh)}</div>
+                <div class="metric-sub">24 + 0.35×ΔCO2 ± 2</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">実測 HCO3-</div>
+                <div class="metric-val">${f(hco3)} mEq/L</div>
+                <div class="metric-sub">${judgeText}</div>
+              </div>
+            </div>`;
+        } else if (primaryType === "resp_alk") {
+          findings.respAlk = true;
+          const acMid = 24 - 0.2 * (40 - pco2);
+          const acLow = acMid - 2, acHigh = acMid + 2;
+          const chMid = 24 - 0.5 * (40 - pco2);
+          const chLow = chMid - 2, chHigh = chMid + 2;
+
+          let judgeText = "";
+          if (hco3 > acHigh) {
+            findings.metAlk = true;
+            judgeText = `<span class="badge b-warn">代謝性アルカローシス合併</span>（急性予測上限より高値）`;
+            dxEntries.push({ role: "主病態", title: "呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg` });
+            dxEntries.push({ role: "合併", title: "代謝性アルカローシス", detail: `実測 HCO3- ${f(hco3)} > 急性予測上限 ${f(acHigh)} mEq/L` });
+          } else if (hco3 >= acLow) {
+            findings.respAlkType = "acute";
+            judgeText = `<span class="badge b-info">急性呼吸性アルカローシス範囲</span>`;
+            dxEntries.push({ role: "主病態", title: "急性呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg / HCO3- ${f(hco3)} mEq/L` });
+          } else if (hco3 > chHigh) {
+            findings.respAlkType = "subacute";
+            judgeText = `<span class="badge b-info">急性〜慢性移行期（亜急性呼吸性アルカローシス）</span>`;
+            dxEntries.push({ role: "主病態", title: "亜急性〜慢性呼吸性アルカローシス", detail: `HCO3- ${f(hco3)} mEq/L（急性と慢性の中間）` });
+          } else if (hco3 >= chLow) {
+            findings.respAlkType = "chronic";
+            judgeText = `<span class="badge b-ok">慢性呼吸性アルカローシス範囲</span>`;
+            dxEntries.push({ role: "主病態", title: "慢性呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg / HCO3- ${f(hco3)} mEq/L` });
+          } else {
+            if (!isHAGMA) findings.nagma = true;
+            judgeText = `<span class="badge b-danger">代謝性アシドーシス合併</span>（慢性予測下限 ${f(chLow)} より低値）`;
+            dxEntries.push({ role: "主病態", title: "呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg` });
+            dxEntries.push({ role: "合併", title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA)" : "代謝性アシドーシス", detail: `実測 HCO3- ${f(hco3)} < 慢性予測下限 ${f(chLow)} mEq/L` });
+          }
+
+          compHtml = `
+            <div><strong>呼吸性アルカローシス代償式（急性 vs 慢性）</strong></div>
+            <div class="metric-row cols-3">
+              <div class="metric-box">
+                <div class="metric-label">急性予測 HCO3-</div>
+                <div class="metric-val">${f(acLow)}〜${f(acHigh)}</div>
+                <div class="metric-sub">24 - 0.2×ΔCO2 ± 2</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">慢性予測 HCO3-</div>
+                <div class="metric-val">${f(chLow)}〜${f(chHigh)}</div>
+                <div class="metric-sub">24 - 0.5×ΔCO2 ± 2</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">実測 HCO3-</div>
+                <div class="metric-val">${f(hco3)} mEq/L</div>
+                <div class="metric-sub">${judgeText}</div>
+              </div>
+            </div>`;
+        } else if (primaryType === "normal") {
+          dxEntries.push({ role: "正常", title: "明らかな酸塩基平衡異常なし", detail: `pH ${f(ph, 2)} / CO2 ${f(pco2)} / HCO3- ${f(hco3)}${cAG !== null ? ` / cAG ${f(cAG)}` : ""}` });
+          compHtml = `<div class="highlight-box hl-ok">pH・PaCO2・HCO3- はいずれも基準範囲内です。</div>`;
+        }
+
+        // Step 3 & Step 4: HAGMA時の補正HCO3-・Δ-Δ解析による合併異常の追加検出
+        if (isHAGMA && corrHco3 !== null) {
+          // まだHAGMAがdxEntriesに入っていなければ追加（例：代謝性アルカローシス主体のHAGMA合併）
+          const hasHagmaEntry = dxEntries.some((d) => d.title.includes("HAGMA"));
+          if (!hasHagmaEntry) {
+            dxEntries.push({ role: "合併", title: "AG開大性代謝性アシドーシス (HAGMA)", detail: `Alb補正AG ${f(cAG)} mEq/L` });
+          }
+
+          if (corrHco3 > 26.0 && !findings.metAlk) {
+            findings.metAlk = true;
+            dxEntries.push({
+              role: "合併",
+              title: "代謝性アルカローシス（または慢性呼吸性アシドーシス代償）",
+              detail: `補正HCO3- ${f(corrHco3)} mEq/L（>26：HAGMAの背後にHCO3-上昇病態が潜在）`
+            });
+          } else if (corrHco3 < 22.0 && !findings.nagma) {
+            findings.nagma = true;
+            dxEntries.push({
+              role: "合併",
+              title: "非AG開大性代謝性アシドーシス (NAGMA)",
+              detail: `補正HCO3- ${f(corrHco3)} mEq/L（<22：HAGMAに加えNAGMAが併存）`
+            });
+          }
+        }
+
+        // pH正常範囲内の混合性障害ノート
+        const isNormalPhHidden = ph >= 7.35 && ph <= 7.45 && primaryType !== "normal";
+
+        // 2. 統合診断サマリーの描画
+        el.dxList.innerHTML =
+          (isNormalPhHidden
+            ? `<div class="dx-item" style="background:rgba(254,243,199,0.22);border-color:rgba(252,211,77,0.6);">
+                 <span class="dx-tag tag-sub">注目</span>
+                 <div><div class="dx-text">pH正常範囲内（${f(ph, 2)}）の混合性障害（隠れ異常）を検出</div></div>
+               </div>`
+            : "") +
+          dxEntries.map((d) => {
+            const tagCls = d.role === "主病態" ? "" : d.role === "正常" ? "tag-ok" : "tag-sub";
+            return `
+              <div class="dx-item">
+                <span class="dx-tag ${tagCls}">${d.role}</span>
+                <div>
+                  <div class="dx-text">${d.title}</div>
+                  <div class="dx-sub">${d.detail}</div>
+                </div>
+              </div>`;
+          }).join("");
+
+        // 3. Boston法 Step-by-Step 描画
+        let agHtml = "";
+        if (!hasElec) {
+          agHtml = `<div style="color:var(--muted);">Na+・Cl- を入力すると AG・Alb補正AG・Δ-Δ解析を計算します。</div>`;
+        } else {
+          let agBadge = `<span class="badge b-ok">正常 (≤12)</span>`;
+          if (isHAGMA) agBadge = `<span class="badge b-danger">明確なAG開大 (>14)</span>`;
+          else if (isBorderAG) agBadge = `<span class="badge b-warn">境界〜軽度開大 (12.1〜14)</span>`;
+
+          agHtml = `
+            <div class="metric-row">
+              <div class="metric-box">
+                <div class="metric-label">未補正 AG</div>
+                <div class="metric-val">${f(rawAG)} <span style="font-size:0.75rem;">mEq/L</span></div>
+                <div class="metric-sub">Na - (Cl + HCO3-)</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">Alb補正 AG (cAG)</div>
+                <div class="metric-val">${f(cAG)} <span style="font-size:0.75rem;">mEq/L</span></div>
+                <div class="metric-sub">${agBadge} ${albAssumed ? "(Alb 4.0仮定)" : `(Alb ${f(alb)})`}</div>
+              </div>
+            </div>
+            ${hiddenLowAlbHAGMA ? `<div class="highlight-box hl-danger">★ 低アルブミン（Alb ${f(alb)} g/dL）による「隠れHAGMA」を検出！未補正AGは ${f(rawAG)} ですが、Alb補正により cAG ${f(cAG)} mEq/L と明確な開大を認めます。</div>` : ""}`;
+        }
+
+        let deltaHtml = "";
+        if (!hasElec) {
+          deltaHtml = `<div style="color:var(--muted);">Na+・Cl- 入力後に表示されます。</div>`;
+        } else {
+          let corrBadge = `<span class="badge b-ok">22〜26 (純粋HAGMA/正常)</span>`;
+          if (corrHco3 < 22) corrBadge = `<span class="badge b-danger"><22 (NAGMA合併示唆)</span>`;
+          else if (corrHco3 > 26) corrBadge = `<span class="badge b-warn">>26 (代謝性アルカローシス等合併)</span>`;
+
+          let ratioText = "—";
+          if (deltaRatio !== null) {
+            let rNote = "";
+            if (deltaRatio < 0.4) rNote = "（純粋NAGMA寄り）";
+            else if (deltaRatio < 0.8) rNote = "（HAGMA＋NAGMA合併）";
+            else if (deltaRatio <= 2.0) rNote = "（純粋HAGMA範囲：乳酸は1.6前後になりやすい）";
+            else rNote = "（HAGMA＋代謝性アルカローシスまたは慢性呼吸性アシドーシス）";
+            ratioText = `${f(deltaRatio, 2)} ${rNote}`;
+          }
+
+          // 乳酸との整合チェック
+          let lacHtml = "";
+          if (lac !== null && isHAGMA) {
+            const deltaLac = Math.max(0, lac - 1.0);
+            const diffLacAg = deltaAG - deltaLac;
+            if (lac >= 2.0 && diffLacAg <= 4.0) {
+              lacHtml = `<div class="highlight-box hl-info"><strong>乳酸整合チェック：</strong>ΔAG (${f(deltaAG)}) と ΔLactate (${f(deltaLac)}, Lac ${f(lac)}) は概ね一致 → AG開大は主に<strong>乳酸アシドーシス</strong>で説明可能です。</div>`;
+            } else if (diffLacAg > 4.0) {
+              lacHtml = `<div class="highlight-box hl-warn"><strong>乳酸整合チェック：</strong>ΔAG (${f(deltaAG)}) に対し ΔLactate (${f(deltaLac)}, Lac ${f(lac)}) が小さく、差 ${f(diffLacAg)} mEq/L あり → <strong>乳酸以外の未測定陰イオン</strong>（ケトン体・腎不全・中毒・5-オキソプロリン等）の併存を疑います。</div>`;
+            }
+          }
+
+          deltaHtml = `
+            <div class="metric-row">
+              <div class="metric-box">
+                <div class="metric-label">補正 HCO3- (潜在HCO3-)</div>
+                <div class="metric-val">${f(corrHco3)} <span style="font-size:0.75rem;">mEq/L</span></div>
+                <div class="metric-sub">${corrBadge}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">ΔAG / ΔHCO3-</div>
+                <div class="metric-val">${deltaRatio !== null ? f(deltaRatio, 2) : "—"}</div>
+                <div class="metric-sub">ΔAG ${fSign(deltaAG)} / ΔHCO3 ${fSign(deltaHco3)}</div>
+              </div>
+            </div>
+            ${deltaRatio !== null ? `<div style="font-size:0.78rem; color:var(--muted); margin-top:6px;">Δ比率解釈: ${ratioText}</div>` : ""}
+            ${lacHtml}`;
+        }
+
+        el.bostonContent.innerHTML = `
+          <div class="step-block">
+            <div class="step-head"><span class="step-name">Step 1. 酸血症 / アルカリ血症</span><span class="badge ${phBadgeClass}">${phState}</span></div>
+            <div class="step-body">実測 pH <span class="mono">${f(ph, 2)}</span>（理論pH <span class="mono">${f(calcPh, 2)}</span>）</div>
+          </div>
+          <div class="step-block">
+            <div class="step-head"><span class="step-name">Step 2. 主病態と代償反応</span></div>
+            <div class="step-body">${compHtml}</div>
+          </div>
+          <div class="step-block">
+            <div class="step-head"><span class="step-name">Step 3. AG &amp; Alb補正AG（Figge式）</span></div>
+            <div class="step-body">${agHtml}</div>
+          </div>
+          <div class="step-block">
+            <div class="step-head"><span class="step-name">Step 4. 補正HCO3- &amp; Δ-Δ解析</span></div>
+            <div class="step-body">${deltaHtml}</div>
+          </div>`;
+
+        // 4. Stewart法 簡易解析
+        if (!hasElec) {
+          el.stewartContent.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Na+・Cl- を入力すると簡易SID・補正Cl・Fencl-Stewart BE分解を表示します。</div>`;
+        } else {
+          const sid = na - cl;
+          const corrCl = cl * (140 / na);
+          const beFw = 0.3 * (na - 140);
+          const beCl = 102 - corrCl;
+          const beAlb = 2.5 * (4.0 - alb);
+          const beUma = sbe - (beFw + beCl + beAlb);
+
+          let sidBadge = `<span class="badge b-ok">正常 (36〜38)</span>`;
+          if (sid < 32) sidBadge = `<span class="badge b-danger">低下 (高Cl性アシドーシス傾向)</span>`;
+          else if (sid > 40) sidBadge = `<span class="badge b-warn">上昇 (低Cl性アルカローシス傾向)</span>`;
+
+          const renderBeBar = (label, val) => {
+            const pct = Math.min(50, (Math.abs(val) / 20) * 50);
+            const left = val >= 0 ? 50 : 50 - pct;
+            const color = val < -2 ? "#dc2626" : val > 2 ? "#2563eb" : "#64748b";
+            return `
+              <div class="be-item">
+                <span style="font-weight:700; color:var(--text);">${label}</span>
+                <div class="be-bar-track">
+                  <div class="be-bar-zero"></div>
+                  <div class="be-bar-fill" style="left:${left}%; width:${pct}%; background:${color};"></div>
+                </div>
+                <span class="be-val" style="color:${color};">${fSign(val)}</span>
+              </div>`;
+          };
+
+          let lacUmaLine = "";
+          if (lac !== null) {
+            const beLac = -(lac - 1.0);
+            const beOtherUma = beUma - beLac;
+            lacUmaLine = renderBeBar("  └ 乳酸効果", beLac) + renderBeBar("  └ 非乳酸UMA", beOtherUma);
+          }
+
+          el.stewartContent.innerHTML = `
+            <div class="metric-row cols-3">
+              <div class="metric-box">
+                <div class="metric-label">簡易 SID (Na - Cl)</div>
+                <div class="metric-val">${f(sid)} <span style="font-size:0.72rem;">mEq/L</span></div>
+                <div class="metric-sub">${sidBadge}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">補正 Cl (Cl×140/Na)</div>
+                <div class="metric-val">${f(corrCl)} <span style="font-size:0.72rem;">mEq/L</span></div>
+                <div class="metric-sub">基準 102〜106</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">SBE ${sbeAssumed ? "(概算)" : "(実測)"}</div>
+                <div class="metric-val">${fSign(sbe)} <span style="font-size:0.72rem;">mEq/L</span></div>
+                <div class="metric-sub">−: 酸傾向 / ＋: アルカリ傾向</div>
+              </div>
+            </div>
+            <div class="be-list">
+              ${renderBeBar("自由水効果 (Na)", beFw)}
+              ${renderBeBar("Cl 効果 (補正Cl)", beCl)}
+              ${renderBeBar("Alb 効果 (弱酸)", beAlb)}
+              ${renderBeBar("未測定陰イオン (UMA)", beUma)}
+              ${lacUmaLine}
+            </div>`;
+        }
+
+        // 5. 専門オプション解析
+        const optBlocks = [];
+        const optSummaryLines = [];
+
+        // A. 尿電解質
+        const uNa = num(el.inUNa), uK = num(el.inUK), uCl = num(el.inUCl);
+        const uOsm = num(el.inUOsm), uUn = num(el.inUUn), uGlu = num(el.inUGlu) || 0;
+        if (uNa !== null && uK !== null && uCl !== null) {
+          const uag = uNa + uK - uCl;
+          let uagJudge = uag < 0
+            ? `<span class="badge b-ok">UAG < 0 (${f(uag, 0)})</span>：腎のNH4+排泄は保たれている → <strong>下痢など消化管からのHCO3-喪失</strong>を示唆`
+            : `<span class="badge b-danger">UAG ≥ 0 (${fSign(uag, 0)})</span>：腎のNH4+排泄障害 → <strong>dRTA (1型)・Type 4 RTA・CKD</strong>を示唆`;
+          let uagPitfall = uNa < 25
+            ? `<div class="highlight-box hl-warn">⚠ 尿Na < 25 mEq/L（${f(uNa, 0)}）：遠位尿細管へのNa到達不足によりUAGが偽陽性（≥0）になり得ます。尿浸透圧ギャップ(UOG)での評価を推奨します。</div>`
+            : `<div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">※ ケトン尿・馬尿酸・ペニシリン等の尿中未測定陰イオン存在時はUAG偽陽性となるためUOGを併用してください。</div>`;
+
+          let uogHtml = "";
+          if (uOsm !== null && uUn !== null) {
+            const calcUOsm = 2 * (uNa + uK) + uUn / 2.8 + uGlu / 18;
+            const uog = uOsm - calcUOsm;
+            const estNh4 = Math.max(0, uog / 2);
+            const uogBadge = uog > 100
+              ? `<span class="badge b-ok">UOG > 100（NH4+排泄正常）</span>`
+              : uog < 40
+                ? `<span class="badge b-danger">UOG < 40（NH4+排泄低下）</span>`
+                : `<span class="badge b-warn">UOG 40〜100（境界〜低下）</span>`;
+            uogHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
+              <strong>尿浸透圧ギャップ (UOG):</strong> <span class="mono">${f(uog, 0)}</span> mOsm/kg（推定尿NH4+ ≈ <span class="mono">${f(estNh4, 0)}</span> mEq/L） ${uogBadge}
+            </div>`;
+            optSummaryLines.push(`尿AG ${fSign(uag, 0)}, 尿OG ${f(uog, 0)} (推定NH4+ ${f(estNh4, 0)})`);
+          } else {
+            optSummaryLines.push(`尿AG ${fSign(uag, 0)}`);
+          }
+
+          let uClHtml = "";
+          if (findings.metAlk) {
+            uClHtml = uCl < 20
+              ? `<div class="highlight-box hl-info"><strong>代謝性アルカローシス × 尿Cl (${f(uCl, 0)} < 20):</strong> <strong>生食反応性</strong>（嘔吐・NG排液・利尿薬既往・高CO2後）を示唆。</div>`
+              : `<div class="highlight-box hl-warn"><strong>代謝性アルカローシス × 尿Cl (${f(uCl, 0)} ≥ 20):</strong> <strong>生食抵抗性</strong>（原発性アルドステロン症・Cushing・Bartter/Gitelman・利尿薬使用中・高度低K）を示唆。</div>`;
+          }
+
+          optBlocks.push(`<div class="step-block"><div class="step-head"><span class="step-name">尿電解質解析（腎臓内科）</span></div><div class="step-body">${uagJudge}${uagPitfall}${uogHtml}${uClHtml}</div></div>`);
+        } else if (uCl !== null && findings.metAlk) {
+          const uClText = uCl < 20 ? "生食反応性（嘔吐・NG排液・利尿薬既往等）" : "生食抵抗性（PA・Cushing・利尿薬使用中・高度低K等）";
+          optBlocks.push(`<div class="step-block"><div class="step-head"><span class="step-name">尿Cl評価（代謝性アルカローシス）</span></div><div class="step-body">尿Cl <span class="mono">${f(uCl, 0)}</span> mEq/L → <strong>${uClText}</strong></div></div>`);
+          optSummaryLines.push(`尿Cl ${f(uCl, 0)} (${uCl < 20 ? "生食反応性" : "生食抵抗性"})`);
+        }
+
+        // B. 浸透圧ギャップ
+        const sOsm = num(el.inSOsm), glu = num(el.inGlu), bun = num(el.inBun), etoh = num(el.inEtoh) || 0;
+        if (sOsm !== null && na !== null && glu !== null && bun !== null) {
+          const calcOsm = 2 * na + glu / 18 + bun / 2.8 + (etoh > 0 ? etoh / 4.6 : 0);
+          const og = sOsm - calcOsm;
+          const ogAlert = og > 10
+            ? `<div class="highlight-box hl-danger">⚠ 浸透圧ギャップ開大 (OG ${f(og)} > 10)：メタノール・エチレングリコール・イソプロパノール・マンニトール・グリセオール等の存在を疑います。</div>`
+            : `<span class="badge b-ok">OG正常 (${f(og)} ≤ 10)</span>`;
+          optBlocks.push(`<div class="step-block"><div class="step-head"><span class="step-name">浸透圧ギャップ (OG)</span></div><div class="step-body">実測Osm <span class="mono">${f(sOsm, 0)}</span> − 計算Osm <span class="mono">${f(calcOsm, 1)}</span> ＝ <strong>OG <span class="mono">${f(og, 1)}</span> mOsm/kg</strong> ${og <= 10 ? ogAlert : ""}${og > 10 ? ogAlert : ""}</div></div>`);
+          optSummaryLines.push(`OG ${f(og, 1)} mOsm/kg`);
+        }
+
+        // C. 酸素化評価（ABG時のみ）
+        const po2 = num(el.inPo2), fio2 = num(el.inFio2), age = num(el.inAge);
+        if (sampleType === "ABG" && po2 !== null && fio2 !== null && fio2 > 0) {
+          const pf = po2 / fio2;
+          let pfBadge = `<span class="badge b-ok">P/F > 300</span>`;
+          if (pf <= 100) pfBadge = `<span class="badge b-danger">重症低酸素 (P/F ≤ 100)</span>`;
+          else if (pf <= 200) pfBadge = `<span class="badge b-danger">中等症 (P/F 100〜200)</span>`;
+          else if (pf <= 300) pfBadge = `<span class="badge b-warn">軽症低酸素 (P/F 200〜300)</span>`;
+
+          const pao2 = fio2 * (760 - 47) - pco2 / 0.8;
+          const aado2 = pao2 - po2;
+          let aaNote = "";
+          if (age !== null) {
+            const aaUpper = age / 4 + 4;
+            aaNote = aado2 > aaUpper
+              ? `<span class="badge b-danger">開大 (> 上限 ${f(aaUpper, 1)})</span>`
+              : `<span class="badge b-ok">正常範囲 (≤ ${f(aaUpper, 1)})</span>`;
+          }
+          optBlocks.push(`
+            <div class="step-block">
+              <div class="step-head"><span class="step-name">酸素化評価 (ABG)</span>${pfBadge}</div>
+              <div class="metric-row">
+                <div class="metric-box">
+                  <div class="metric-label">P/F 比</div>
+                  <div class="metric-val">${f(pf, 0)}</div>
+                  <div class="metric-sub">PaO2 ${f(po2)} / FiO2 ${f(fio2, 2)}</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-label">A-aDO2</div>
+                  <div class="metric-val">${f(aado2, 1)} <span style="font-size:0.72rem;">mmHg</span></div>
+                  <div class="metric-sub">${aaNote || `PAO2 ${f(pao2, 1)} mmHg`}</div>
+                </div>
+              </div>
+            </div>`);
+          optSummaryLines.push(`P/F ${f(pf, 0)}, A-aDO2 ${f(aado2, 1)} mmHg`);
+        }
+
+        el.optionResultsCard.classList.toggle("hidden", optBlocks.length === 0);
+        el.optionResultsContent.innerHTML = optBlocks.join("");
+
+        // 6. 病態別 鑑別診断＆ピットフォール
+        const ddxBlocks = [];
+        if (findings.hagma) {
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">HAGMA 鑑別（GOLD MARK）</h3><p class="ddx-body"><strong>G</strong>lycols（エチレングリコール等）、<strong>O</strong>xoproline（アセトアミノフェン長期連用）、<strong>L</strong>-lactate（敗血症・ショック・腸管虚血）、<strong>D</strong>-lactate（短腸症候群）、<strong>M</strong>ethanol、<strong>A</strong>spirin（サリチル酸）、<strong>R</strong>enal failure（尿毒症）、<strong>K</strong>etoacidosis（DKA・アルコール性・飢餓性）。</p></div>`);
+        }
+        if (findings.nagma) {
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">NAGMA（高Cl性代謝性アシドーシス）鑑別</h3><p class="ddx-body">下痢・腸液/膵液喪失、尿細管性アシドーシス（1型 dRTA / 2型 pRTA / 4型 低アルドステロン症）、CKD早期、生理食塩水大量投与（高Cl性）、薬剤（アセタゾラミド・トピラマート・SGLT2阻害薬等）。尿AG/尿OGで腎性 vs 腎外性を鑑別。</p></div>`);
+        }
+        if (findings.metAlk) {
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">代謝性アルカローシス 鑑別・是正ポイント</h3><p class="ddx-body"><strong>生食反応性 (U-Cl &lt;20):</strong> 嘔吐・NG排液・利尿薬既往・高CO2後。<br/><strong>生食抵抗性 (U-Cl ≥20):</strong> 原発性アルドステロン症・Cushing・Bartter/Gitelman・利尿薬使用中・高度低K血症。<br/>※ 低K血症・低Mg血症が持続すると腎からのHCO3-排泄が阻害され是正困難になるため同時補正が必須。</p></div>`);
+        }
+        if (findings.respAcid) {
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">呼吸性アシドーシス 鑑別・注意点</h3><p class="ddx-body">COPD急性増悪、中枢性呼吸抑制（オピオイド・鎮静薬）、神経筋疾患、気道閉塞、重症喘息・肺水腫。<br/>※ 慢性CO2貯留例では過剰酸素投与によるCO2ナルコーシスや、急速な換気改善に伴う post-hypercapnic metabolic alkalosis に注意。</p></div>`);
+        }
+        if (findings.respAlk) {
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">呼吸性アルカローシス 鑑別</h3><p class="ddx-body">敗血症早期、肺塞栓症、肺炎・低酸素血症、疼痛・不安、肝不全・高アンモニア血症、妊娠、サリチル酸中毒早期、人工呼吸器の過換気設定。</p></div>`);
+        }
+        if (k !== null) {
+          let kMsg = `実測 K+ ${f(k)} mEq/L。`;
+          if (ph < 7.35) {
+            kMsg += " 無機酸アシドーシス（NAGMA等）では pH 0.1 低下あたり K+ が約 0.4〜0.6 mEq/L 上昇し得ます。DKA等の有機酸アシドーシスでもインスリン不足・高浸透圧で K+ 正常〜高値に見えても全身K欠乏がある点に注意。";
+          } else if (ph > 7.45) {
+            kMsg += " アルカレミアでは細胞内へのK移動により低K血症を助長するため不整脈監視・補充を検討してください。";
+          } else {
+            kMsg += " 酸塩基補正に伴うK移動に留意してフォローしてください。";
+          }
+          ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">血清 K+ と酸塩基平衡のピットフォール</h3><p class="ddx-body">${kMsg}</p></div>`);
+        }
+        if (ddxBlocks.length === 0) {
+          ddxBlocks.push(`<div class="ddx-group"><p class="ddx-body">現時点で特記すべき異常所見はありません。臨床経過と合わせてフォローしてください。</p></div>`);
+        }
+        el.ddxContent.innerHTML = ddxBlocks.join("");
+
+        // 7. カルテ記載用サマリー生成
+        const summaryLines = [
+          `【血液ガス・酸塩基平衡評価 (${sampleType})】`,
+          `■ 検査値: pH ${f(ph, 2)}, ${sampleType === "ABG" ? "PaCO2" : "PvCO2"} ${f(pco2)} mmHg, HCO3- ${f(hco3)} mEq/L` +
+            (hasElec ? `, Na ${f(na)}, Cl ${f(cl)}, Alb ${f(alb)}${albAssumed ? "(仮定)" : ""}` : "") +
+            (k !== null ? `, K ${f(k)}` : "") +
+            (lac !== null ? `, Lac ${f(lac)}` : ""),
+          `■ 統合診断: ${dxEntries.map((d) => `[${d.role}] ${d.title}`).join(" / ")}`,
+          hasElec ? `■ AG/補正: AG ${f(rawAG)}, cAG ${f(cAG)}, 補正HCO3- ${f(corrHco3)}, 簡易SID ${f(na - cl)}, 補正Cl ${f(cl * 140 / na)}` : null,
+          optSummaryLines.length > 0 ? `■ 専門指標: ${optSummaryLines.join(" / ")}` : null,
+          phDiff >= 0.04 ? `■ 警告: Henderson-Hasselbalch理論pH(${f(calcPh, 2)})と乖離あり` : null
+        ].filter(Boolean);
+
+        el.chartSummary.value = summaryLines.join("\n");
+      }
+
+      // --- イベント設定 ---
+      el.segABG.addEventListener("click", () => setSampleType("ABG"));
+      el.segVBG.addEventListener("click", () => setSampleType("VBG"));
+      el.btnReset.addEventListener("click", () => {
+        resetAll();
+        showToast("入力をリセットしました");
+      });
+
+      el.caseChips.forEach((chip) => {
+        chip.addEventListener("click", () => loadCase(chip.dataset.case));
+      });
+
+      document.querySelectorAll(".acc-trigger").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const acc = document.getElementById(btn.dataset.acc);
+          if (acc) acc.classList.toggle("open");
+        });
+      });
+
+      document.querySelectorAll("[data-fio2]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          el.inFio2.value = btn.dataset.fio2;
+          analyze();
+        });
+      });
+
+      document.querySelectorAll("input[type='number']").forEach((inp) => {
+        inp.addEventListener("input", analyze);
+      });
+
+      el.btnCopy.addEventListener("click", () => {
+        el.chartSummary.select();
+        el.chartSummary.setSelectionRange(0, 99999);
+        try {
+          document.execCommand("copy");
+          window.getSelection().removeAllRanges();
+          showToast("カルテ用テキストをコピーしました");
+        } catch (e) {
+          showToast("コピーに失敗しました");
+        }
+      });
+
+      analyze();
+    })();
+  </script>
+</body>
+</html>

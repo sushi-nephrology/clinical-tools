@@ -1,4 +1,4 @@
-const CACHE_NAME = "clinical-tools-v4";
+const CACHE_NAME = "clinical-tools-v5";
 
 const ASSETS_TO_CACHE = [
   "./",

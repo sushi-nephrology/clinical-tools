@@ -1,0 +1,80 @@
+name: Update APPS and Deploy Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/**/*.html"
+      - "index.html"
+      - "sw.js"
+      - "manifest.json"
+      - "icon.svg"
+      - "*.png"
+      - "scripts/update_apps.py"
+      - ".github/workflows/update-and-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update APPS in index.html
+        run: python3 scripts/update_apps.py
+
+      - name: Commit updated index.html if changed
+        run: |
+          if git diff --quiet index.html; then
+            echo "index.html に変更はありません。"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html
+            git commit -m "chore: auto-update APPS list in index.html"
+            git push
+          fi
+
+      - name: Prepare Pages artifact
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          if [ -d apps ]; then
+            cp -r apps _site/
+          fi
+          for f in *.html *.json *.js *.svg *.png *.ico *.webmanifest; do
+            if [ -e "$f" ]; then
+              cp "$f" _site/
+            fi
+          done
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

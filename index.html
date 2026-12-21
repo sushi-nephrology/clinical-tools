@@ -307,15 +307,31 @@
     renderApps();
     updateNetworkBadge();
 
-    if ("serviceWorker" in navigator) {
+if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" })
           .then(() => {
             swStatus.textContent = "オフライン利用：準備完了";
           })
           .catch(() => {
             swStatus.textContent = "オフライン機能：HTTPS環境で有効になります";
           });
+
+        // オンライン時に APPS 内の全ツールを自動でオフライン保存・更新
+        if (navigator.onLine && "caches" in window) {
+          caches.open("clinical-tools-auto").then((cache) => {
+            APPS.forEach((app) => {
+              const absUrl = new URL(app.url, window.location.href).href;
+              fetch(absUrl, { cache: "no-cache" })
+                .then((res) => {
+                  if (res && res.status === 200 && res.type === "basic" && !res.redirected) {
+                    return cache.put(absUrl, res);
+                  }
+                })
+                .catch(() => {});
+            });
+          });
+        }
       });
     }
   </script>

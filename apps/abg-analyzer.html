@@ -701,7 +701,35 @@
   </style>
 </head>
 <body>
-
+<!-- ▼ ポータルへ戻るバー（ここから） -->
+<style>
+  .portal-back-bar {
+    background: #0b3a63;
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .portal-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .portal-back-link:active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+</style>
+<nav class="portal-back-bar" aria-label="ポータルナビゲーション">
+  <a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
+</nav>
+<!-- ▲ ポータルへ戻るバー（ここまで） -->
   <!-- 固定ヘッダー -->
   <header>
     <div class="header-inner">

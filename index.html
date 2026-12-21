@@ -191,33 +191,44 @@
 
   <script>
     // ▼ アプリ一覧（categories に複数タグを [ ] で並べてください）
+   // APPS_START
     const APPS = [
       {
-        title: "ステロイドカバー計算ツール",
-        categories: ["内分泌", "周術期"],
-        description: "HPA軸抑制リスクとストレス度から周術期・ストレス時のステロイド補充レジメンと注意点を提示します。",
-        url: "./apps/steroid-cover.html",
-        keywords: "ステロイド カバー 周術期 コルチゾール 副腎不全 HPA PSL HC",
-        updated: "v1.0"
+        "title": "ステロイドカバー計算ツール",
+        "categories": [
+          "内分泌",
+          "周術期"
+        ],
+        "description": "HPA軸抑制リスクとストレス度から周術期・ストレス時のステロイド補充レジメンと注意点を提示します。",
+        "url": "./apps/steroid-cover.html",
+        "keywords": "ステロイド カバー 周術期 コルチゾール 副腎不全 HPA PSL HC",
+        "updated": "v1.0"
       },
       {
-        title: "循環作動薬 γ計算・投与ガイド",
-        categories: ["循環器", "ICU"],
-        description: "プレフィルド製剤に対応したγ⇔mL/h双方向計算、早見表、一般的な開始量・増減方法を確認できます。",
-        url: "./apps/gamma-calc.html",
-        keywords: "ガンマ γ カテコラミン ドブポン イノバン ノルアドレナリン 循環作動薬 昇圧薬",
-        updated: "v1.0"
+        "title": "循環作動薬 γ計算・投与ガイド",
+        "categories": [
+          "循環器",
+          "ICU"
+        ],
+        "description": "プレフィルド製剤に対応したγ⇔mL/h双方向計算、早見表、一般的な開始量・増減方法を確認できます。",
+        "url": "./apps/gamma-calc.html",
+        "keywords": "ガンマ γ カテコラミン ドブポン イノバン ノルアドレナリン 循環作動薬 昇圧薬",
+        "updated": "v1.0"
       },
       {
-        title: "血液ガス・酸塩基平衡 統合解釈",
-        categories: ["腎臓", "ICU", "電解質"],
-        description: "Boston法・Stewart法・補正AG・尿AG・浸透圧ギャップ・酸素化評価をリアルタイムに統合解析します。",
-        url: "./apps/abg-analyzer.html",
-        keywords: "血ガス ABG 酸塩基平衡 AG 代謝性アシドーシス Stewart Winter 浸透圧ギャップ",
-        updated: "v1.0"
+        "title": "血液ガス・酸塩基平衡 統合解釈",
+        "categories": [
+          "腎臓",
+          "ICU",
+          "電解質"
+        ],
+        "description": "Boston法・Stewart法・補正AG・尿AG・浸透圧ギャップ・酸素化評価をリアルタイムに統合解析します。",
+        "url": "./apps/abg-analyzer.html",
+        "keywords": "血ガス ABG 酸塩基平衡 AG 代謝性アシドーシス Stewart Winter 浸透圧ギャップ",
+        "updated": "v1.0"
       }
     ];
-
+    // APPS_END
     let activeCategory = "すべて";
     const searchInput = document.getElementById("searchInput");
     const categoryBar = document.getElementById("categoryBar");

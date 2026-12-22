@@ -810,8 +810,12 @@
               </div>
             </label>
             <label class="inline-flag-box" id="boxRvInfarct">
-              <input type="checkbox" id="chkRvInfarct">
-              <span class="inline-flag-text">右室梗塞の疑いあり（ONで硝酸薬禁忌アラートに自動連動）</span>
+              <span class="inline-flag-text">右室梗塞の疑い（硝酸薬の確認）</span>
+              <select id="chkRvInfarct" aria-label="右室梗塞の疑い" style="font-size:16px;padding:6px">
+                <option value="">未確認</option>
+                <option value="yes">あり</option>
+                <option value="no">なし</option>
+              </select>
             </label>
           </div>
 
@@ -953,10 +957,10 @@
               <div class="drug-name">硝酸薬（ニトログリセリン舌下・スプレー等）</div>
               <div class="drug-dose">胸痛持続・高血圧・肺うっ血合併時に検討</div>
             </div>
-            <span class="badge badge-success" id="nitrateStatusBadge">禁忌未検出</span>
+            <span class="badge badge-warning" id="nitrateStatusBadge">未確認</span>
           </div>
-          <div class="alert-box alert-success" id="nitrateSafetyPanel">
-            ✓ 明らかな禁忌項目は未検出（胸痛持続・高血圧・肺うっ血時に検討）
+          <div class="alert-box alert-warning" id="nitrateSafetyPanel">
+            硝酸薬の安全性評価は未完了です。
           </div>
           <label class="check-item">
             <input type="checkbox" class="task-check">
@@ -1054,8 +1058,12 @@
               </div>
             </label>
             <label class="inline-flag-box" id="boxPde5">
-              <input type="checkbox" id="chkPde5">
-              <span class="inline-flag-text">PDE5阻害薬の直近内服あり（ONで硝酸薬禁忌アラートに自動連動）</span>
+              <span class="inline-flag-text">PDE5阻害薬の直近内服（硝酸薬の確認）</span>
+              <select id="chkPde5" aria-label="PDE5阻害薬の直近内服" style="font-size:16px;padding:6px">
+                <option value="">未確認</option>
+                <option value="yes">あり</option>
+                <option value="no">なし</option>
+              </select>
             </label>
           </div>
         </div>
@@ -1181,7 +1189,7 @@
 
         // 左右血圧差
         let isBpDiffHigh = false;
-        if (!isNaN(rSys) && !isNaN(lSys)) {
+        if (rSys > 0 && lSys > 0) {
           const diff = Math.abs(rSys - lSys);
           if (diff >= 20) {
             isBpDiffHigh = true;
@@ -1226,7 +1234,9 @@
         el.sec3DissectionAlert.classList.toggle('alert-hidden', !isDissectionAlert);
 
         // 4. 未分画ヘパリン 体重換算 (60〜70 U/kg)
-        if (!isNaN(weight) && weight > 0) {
+        if (el.patientWeight.validity.badInput || weight < 1 || weight > 250) {
+          el.heparinCalcPanel.textContent = '体重は1〜250 kgの範囲で入力してください。';
+        } else if (Number.isFinite(weight)) {
           const u60 = Math.round(weight * 60);
           const u70 = Math.round(weight * 70);
           el.heparinCalcPanel.innerHTML =
@@ -1242,8 +1252,8 @@
         if (isHypotensive) nitrateContras.push('低血圧（SBP < 90 mmHg）');
         if (isBrady) nitrateContras.push('高度徐脈（HR < 50 /分）');
         if (isTachy) nitrateContras.push('頻脈（HR > 100 /分）');
-        if (el.chkRvInfarct.checked) nitrateContras.push('右室梗塞の疑いあり');
-        if (el.chkPde5.checked) nitrateContras.push('PDE5阻害薬の直近内服あり');
+        if (el.chkRvInfarct.value === 'yes') nitrateContras.push('右室梗塞の疑いあり');
+        if (el.chkPde5.value === 'yes') nitrateContras.push('PDE5阻害薬の直近内服あり');
 
         if (nitrateContras.length > 0) {
           el.nitrateStatusBadge.className = 'badge badge-danger';
@@ -1251,16 +1261,27 @@
           el.nitrateSafetyPanel.className = 'alert-box alert-danger';
           el.nitrateSafetyPanel.innerHTML =
             `🚨 <strong>【投与禁忌アラート】</strong>硝酸薬の投与は避けてください。<br>該当理由：${nitrateContras.join(' ／ ')}`;
+        } else if (!(rSys > 0 && lSys > 0 && hr > 0) ||
+                   el.chkRvInfarct.value !== 'no' || el.chkPde5.value !== 'no') {
+          el.nitrateStatusBadge.className = 'badge badge-warning';
+          el.nitrateStatusBadge.textContent = '未確認';
+          el.nitrateSafetyPanel.className = 'alert-box alert-warning';
+          el.nitrateSafetyPanel.textContent = '左右の収縮期血圧・心拍数・右室梗塞の疑い・PDE5阻害薬の直近内服を確認してください。';
         } else {
           el.nitrateStatusBadge.className = 'badge badge-success';
-          el.nitrateStatusBadge.textContent = '禁忌未検出';
+          el.nitrateStatusBadge.textContent = '確認項目に該当なし';
           el.nitrateSafetyPanel.className = 'alert-box alert-success';
           el.nitrateSafetyPanel.textContent =
-            '✓ 明らかな禁忌項目は未検出（胸痛持続・高血圧・肺うっ血時に検討）';
+            '確認した項目に該当なし。ほかの禁忌・適応は別途確認してください。';
         }
 
         // 6. 酸素投与 自動ガイド
-        if (!isNaN(spo2)) {
+        if (el.vitalSpo2.validity.badInput || spo2 < 0 || spo2 > 100) {
+          el.oxygenStatusBadge.className = 'badge badge-warning';
+          el.oxygenStatusBadge.textContent = '入力エラー';
+          el.oxygenGuidePanel.className = 'alert-box alert-warning';
+          el.oxygenGuidePanel.textContent = 'SpO₂は0〜100%の範囲で入力してください。';
+        } else if (!isNaN(spo2)) {
           if (spo2 < 90) {
             el.oxygenStatusBadge.className = 'badge badge-danger';
             el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：投与適応`;
@@ -1317,12 +1338,12 @@
 
       // 右室梗塞疑い・PDE5阻害薬 連動トグル
       el.chkRvInfarct.addEventListener('change', () => {
-        el.boxRvInfarct.classList.toggle('is-flagged', el.chkRvInfarct.checked);
+        el.boxRvInfarct.classList.toggle('is-flagged', el.chkRvInfarct.value === 'yes');
         evaluateAll();
       });
 
       el.chkPde5.addEventListener('change', () => {
-        el.boxPde5.classList.toggle('is-flagged', el.chkPde5.checked);
+        el.boxPde5.classList.toggle('is-flagged', el.chkPde5.value === 'yes');
         evaluateAll();
       });
 
@@ -1355,6 +1376,8 @@
             title.style.color = '';
           }
         });
+        el.chkRvInfarct.value = '';
+        el.chkPde5.value = '';
         el.boxRvInfarct.classList.remove('is-flagged');
         el.boxPde5.classList.remove('is-flagged');
 

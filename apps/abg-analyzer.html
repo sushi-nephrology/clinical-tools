@@ -908,6 +908,7 @@
     </div>
 
     <!-- 未入力時の初期案内 -->
+    <div id="inputError" role="alert" class="highlight-box hl-danger hidden"></div>
     <section id="emptyState" class="card empty-state">
       <strong>pH・PaCO2・HCO3- を入力するとリアルタイム解析を開始します</strong>
       上部の「代表症例プリセット」チップをタップすると、DKA＋嘔吐・低Alb隠れHAGMA・dRTA・COPD急性増悪・トリプル異常などの解析例をすぐに確認できます。
@@ -1178,7 +1179,20 @@
         const beRaw = num(el.inBe);
 
         // 必須3項目チェック
-        if (ph === null || pco2 === null || hco3 === null || pco2 <= 0 || hco3 <= 0) {
+        const positive = [el.inPh, el.inPco2, el.inHco3, el.inNa, el.inCl, el.inAlb, el.inK, el.inSOsm, el.inUOsm];
+        const invalid = Array.from(document.querySelectorAll('input[type="number"]')).find(field => {
+          if (sampleType !== "ABG" && field.closest("#accOxy")) return false;
+          if (field.validity.badInput || field.validity.rangeOverflow || field.validity.rangeUnderflow) return true;
+          if (!field.value || field === el.inBe) return false;
+          return positive.includes(field) ? field.valueAsNumber <= 0 : field.valueAsNumber < 0;
+        });
+        const error = document.getElementById("inputError");
+        error.classList.toggle("hidden", !invalid);
+        error.textContent = invalid === el.inFio2 ? "FiO2は0.21〜1.0で入力してください（40%なら0.40）。"
+          : invalid ? "入力範囲を確認してください：" + (invalid.labels[0]?.textContent || invalid.id) : "";
+        el.btnCopy.disabled = Boolean(invalid) || ph === null || pco2 === null || hco3 === null;
+        if (el.btnCopy.disabled) {
+          el.chartSummary.value = "";
           el.emptyState.classList.remove("hidden");
           el.outputArea.classList.add("hidden");
           return;
@@ -1247,10 +1261,11 @@
         if (lowHco3 && highPco2) {
           primaryType = "mixed_acid";
           findings.respAcid = true;
-          if (!isHAGMA) findings.nagma = true;
+          if (hasElec && !isHAGMA) findings.nagma = true;
           dxEntries.push({
             role: "主病態",
-            title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA) ＋ 呼吸性アシドーシス" : "非AG開大性代謝性アシドーシス (NAGMA) ＋ 呼吸性アシドーシス",
+            title: !hasElec ? "代謝性アシドーシス（AG分類不能）＋ 呼吸性アシドーシス" :
+              isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA) ＋ 呼吸性アシドーシス" : "非AG開大性代謝性アシドーシス (NAGMA) ＋ 呼吸性アシドーシス",
             detail: `HCO3-低下 (${f(hco3)} mEq/L) と PaCO2上昇 (${f(pco2)} mmHg) が同時存在（混合性アシドーシス）`
           });
           compHtml = `<div class="highlight-box hl-danger">HCO3-低値 (${f(hco3)}) と PaCO2高値 (${f(pco2)}) が逆方向かつ同時に存在 → <strong>混合性アシドーシス（代謝性＋呼吸性）</strong>。代償不全であり緊急評価が必要です。</div>`;
@@ -1319,6 +1334,8 @@
 
           if (isHAGMA) {
             dxEntries.push({ role: "主病態", title: "AG開大性代謝性アシドーシス (HAGMA)", detail: `Alb補正AG ${f(cAG)} mEq/L（基準 ≤14）` });
+          } else if (!hasElec) {
+            dxEntries.push({ role: "主病態", title: "代謝性アシドーシス（AG分類不能）", detail: "Na・Clを入力してください。" });
           } else {
             findings.nagma = true;
             dxEntries.push({ role: "主病態", title: "非AG開大性（高Cl性）代謝性アシドーシス (NAGMA)", detail: `HCO3- ${f(hco3)} mEq/L${cAG !== null ? ` / cAG ${f(cAG)} mEq/L` : ""}` });
@@ -1383,7 +1400,7 @@
 
           let judgeText = "";
           if (hco3 < acLow) {
-            if (!isHAGMA) findings.nagma = true;
+            if (hasElec && !isHAGMA) findings.nagma = true;
             judgeText = `<span class="badge b-danger">代謝性アシドーシス合併</span>（急性予測下限 ${f(acLow)} より低値）`;
             dxEntries.push({ role: "主病態", title: "急性呼吸性アシドーシス", detail: `PaCO2 ${f(pco2)} mmHg` });
             dxEntries.push({ role: "合併", title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA)" : "代謝性アシドーシス", detail: `実測 HCO3- ${f(hco3)} < 急性予測下限 ${f(acLow)} mEq/L` });
@@ -1451,7 +1468,7 @@
             judgeText = `<span class="badge b-ok">慢性呼吸性アルカローシス範囲</span>`;
             dxEntries.push({ role: "主病態", title: "慢性呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg / HCO3- ${f(hco3)} mEq/L` });
           } else {
-            if (!isHAGMA) findings.nagma = true;
+            if (hasElec && !isHAGMA) findings.nagma = true;
             judgeText = `<span class="badge b-danger">代謝性アシドーシス合併</span>（慢性予測下限 ${f(chLow)} より低値）`;
             dxEntries.push({ role: "主病態", title: "呼吸性アルカローシス", detail: `PaCO2 ${f(pco2)} mmHg` });
             dxEntries.push({ role: "合併", title: isHAGMA ? "AG開大性代謝性アシドーシス (HAGMA)" : "代謝性アシドーシス", detail: `実測 HCO3- ${f(hco3)} < 慢性予測下限 ${f(chLow)} mEq/L` });
@@ -1532,7 +1549,7 @@
         // 3. Boston法 Step-by-Step 描画
         let agHtml = "";
         if (!hasElec) {
-          agHtml = `<div style="color:var(--muted);">Na+・Cl- を入力すると AG・Alb補正AG・Δ-Δ解析を計算します。</div>`;
+          agHtml = '<div>AG分類不能（Na・Clの両方が必要です）</div>';
         } else {
           let agBadge = `<span class="badge b-ok">正常 (≤12)</span>`;
           if (isHAGMA) agBadge = `<span class="badge b-danger">明確なAG開大 (>14)</span>`;
@@ -1824,7 +1841,7 @@
             (k !== null ? `, K ${f(k)}` : "") +
             (lac !== null ? `, Lac ${f(lac)}` : ""),
           `■ 統合診断: ${dxEntries.map((d) => `[${d.role}] ${d.title}`).join(" / ")}`,
-          hasElec ? `■ AG/補正: AG ${f(rawAG)}, cAG ${f(cAG)}, 補正HCO3- ${f(corrHco3)}, 簡易SID ${f(na - cl)}, 補正Cl ${f(cl * 140 / na)}` : null,
+          hasElec ? `■ AG/補正: AG ${f(rawAG)}, cAG ${f(cAG)}, 補正HCO3- ${f(corrHco3)}, 簡易SID ${f(na - cl)}, 補正Cl ${f(cl * 140 / na)}` : "■ AG分類不能（Na・Cl不足）",
           optSummaryLines.length > 0 ? `■ 専門指標: ${optSummaryLines.join(" / ")}` : null,
           phDiff >= 0.04 ? `■ 警告: Henderson-Hasselbalch理論pH(${f(calcPh, 2)})と乖離あり` : null
         ].filter(Boolean);

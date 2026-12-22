@@ -1263,7 +1263,25 @@
 
         // 換算計算
         const drugInfo = DRUGS[state.drug];
-        const doseNum = Math.max(0, parseFloat(state.dose) || 0);
+        const doseNum = el.doseInput.valueAsNumber;
+        const external = state.indication === "exogenous";
+        const invalidDose = !Number.isFinite(doseNum) || doseNum < 0 ||
+          (doseNum === 0 && state.duration !== "stopped1y");
+        const invalidCortisol = el.cortisolInput.validity.badInput ||
+          el.cortisolInput.valueAsNumber < 0;
+        el.copyBtn.disabled = external && (invalidDose || invalidCortisol);
+        if (el.copyBtn.disabled) {
+          el.riskBanner.className = "risk-banner intermediate";
+          el.riskTitle.textContent = "判定保留";
+          el.riskReason.textContent = invalidDose
+            ? "服用中は正の1日量を入力してください。中止後は中止歴を選び、現在量は0と入力できます。"
+            : "早朝コルチゾールは0以上で入力してください。未測定なら空欄にしてください。";
+          for (const field of [el.pslEquiv, el.hcEquiv]) field.textContent = "—";
+          for (const field of [el.timelineContainer, el.pitfallAlerts, el.summaryPreview]) field.textContent = "";
+          el.maintenanceWarning.classList.add("hidden");
+          el.guidanceNotice.classList.add("hidden");
+          return;
+        }
         const pslEquiv = state.indication === "primary_ai" ? 0 : doseNum * drugInfo.pslFactor;
         const hcEquiv = state.indication === "primary_ai" ? 0 : doseNum * drugInfo.hcFactor;
 
@@ -1431,6 +1449,7 @@
 
       // カルテ用コピー（iFrame・オフライン対応）
       el.copyBtn.addEventListener("click", () => {
+        if (el.copyBtn.disabled) return;
         const text = el.summaryPreview.textContent;
         const ta = document.createElement("textarea");
         ta.value = text;

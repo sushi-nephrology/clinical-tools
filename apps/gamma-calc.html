@@ -789,7 +789,7 @@
 
       <select id="presetSelect" aria-label="製剤・希釈規格の選択"></select>
 
-      <!-- 薬剤量・総液量（カスタム時は自由編集、プリセット時は自動反映＋編集で自動カスタム化） -->
+      <!-- 薬剤量・調製後全量（カスタム時は自由編集、プリセット時は自動反映＋編集で自動カスタム化） -->
       <div class="conc-grid">
         <div>
           <label for="drugMgInput" class="field-label">総薬剤量 (mg)</label>
@@ -799,7 +799,7 @@
           </div>
         </div>
         <div>
-          <label for="volumeMlInput" class="field-label">総液量 (mL)</label>
+          <label for="volumeMlInput" class="field-label">調製後全量 (mL)</label>
           <div class="input-unit-wrap">
             <input type="number" id="volumeMlInput" min="1" step="any" inputmode="decimal" />
             <span class="input-unit">mL</span>
@@ -1013,7 +1013,6 @@
             { id: "doa-01s", label: "イノバン注 0.1% シリンジ", mg: 50, ml: 50, prefilled: true, std: false },
             { id: "doa-03b", label: "イノバン注 0.3% バッグ", mg: 600, ml: 200, prefilled: true, std: false },
             { id: "doa-01b", label: "イノバン注 0.1% バッグ", mg: 200, ml: 200, prefilled: true, std: false },
-            { id: "doa-06b", label: "カコージンD注 0.6% バッグ", mg: 1200, ml: 200, prefilled: true, std: false },
             { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 150, ml: 50, prefilled: false, custom: true }
           ]
         },
@@ -1038,7 +1037,6 @@
             { id: "dob-06s", label: "ドブポン注 0.6% シリンジ", mg: 300, ml: 50, prefilled: true, std: false },
             { id: "dob-03b", label: "ドブトレックスキット 0.3% バッグ", mg: 600, ml: 200, prefilled: true, std: false },
             { id: "dob-01b", label: "ドブトレックスキット 0.1% バッグ", mg: 200, ml: 200, prefilled: true, std: false },
-            { id: "dob-06b", label: "ドブトレックスキット 0.6% バッグ", mg: 1200, ml: 200, prefilled: true, std: false },
             { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 150, ml: 50, prefilled: false, custom: true }
           ]
         },
@@ -1104,8 +1102,8 @@
           rangeGuide: "0.1〜3 γ（最大5 γ）",
           cautionGuide: "PVC製ルートに吸着するため専用（非PVC）ルートを使用。24〜48時間で耐性が出現。PDE5阻害薬（シルデナフィル等）併用禁忌。右室梗塞では過度な降圧に注意。",
           presets: [
-            { id: "ntg-m50", label: "ミリスロール注 シリンジ/原液", mg: 25, ml: 50, prefilled: true, std: true },
-            { id: "ntg-m100", label: "ミリスロール注 バッグ", mg: 50, ml: 100, prefilled: true, std: false },
+            { id: "ntg-m50", label: "ミリスロール注 25mg/50mL", mg: 25, ml: 50, prefilled: false, std: true },
+            { id: "ntg-m100", label: "ミリスロール注 50mg/100mL", mg: 50, ml: 100, prefilled: false, std: false },
             { id: "ntg-mio", label: "ミオコール点滴静注 バッグ", mg: 50, ml: 100, prefilled: true, std: false },
             { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 25, ml: 50, prefilled: false, custom: true }
           ]
@@ -1124,12 +1122,12 @@
           startGuide: "0.025〜0.05 γ（低血圧リスクが高い場合は0.0125〜0.025 γから慎重開始）",
           titrateGuide: "血圧・尿量を監視しながら0.025〜0.05 γずつ調整。血圧低下時は速やかに減量・中止。",
           rangeGuide: "0.025〜0.1 γ（最大0.2 γ）",
-          cautionGuide: "注射用水で溶解し、希釈は5%ブドウ糖液等を使用（生食での直接溶解は白濁の恐れ）。過度な低血圧に注意。",
+          cautionGuide: "1バイアルを注射用水5mLで溶解。溶解液を含めて表示の全量になるよう、生食または5%ブドウ糖液で希釈。過度な低血圧に注意。",
           presets: [
-            { id: "hanp-1v20", label: "1V(1mg) + 5%Glu 20mL", mg: 1, ml: 20, prefilled: false, std: true },
-            { id: "hanp-2v40", label: "2V(2mg) + 5%Glu 40mL", mg: 2, ml: 40, prefilled: false, std: false },
-            { id: "hanp-1v50", label: "1V(1mg) + 5%Glu 50mL（低濃度）", mg: 1, ml: 50, prefilled: false, std: false },
-            { id: "hanp-3v50", label: "3V(3mg) + 5%Glu 50mL", mg: 3, ml: 50, prefilled: false, std: false },
+            { id: "hanp-1v20", label: "1V(1mg) 溶解後に希釈・全量20mL", mg: 1, ml: 20, prefilled: false, std: true },
+            { id: "hanp-2v40", label: "2V(2mg) 溶解後に希釈・全量40mL", mg: 2, ml: 40, prefilled: false, std: false },
+            { id: "hanp-1v50", label: "1V(1mg) 溶解後に希釈・全量50mL（低濃度）", mg: 1, ml: 50, prefilled: false, std: false },
+            { id: "hanp-3v50", label: "3V(3mg) 溶解後に希釈・全量50mL", mg: 3, ml: 50, prefilled: false, std: false },
             { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 1, ml: 20, prefilled: false, custom: true }
           ]
         },
@@ -1191,7 +1189,7 @@
           tableSteps: [0.05, 0.1, 0.25, 0.5, 1, 2, 5],
           startGuide: "使用する薬剤の添付文書・施設プロトコルに従ってください。",
           titrateGuide: "バイタルサインを継続的に監視しながら慎重に調整してください。",
-          rangeGuide: "任意の薬剤量(mg)・総液量(mL)で計算します。",
+          rangeGuide: "任意の薬剤量(mg)・調製後全量(mL)で計算します。",
           cautionGuide: "単位（mgとµg）の取り違えに十分注意し、必ずダブルチェックを行ってください。",
           presets: [
             { id: "custom", label: "任意希釈（mg / mL を入力）", mg: 50, ml: 50, prefilled: false, custom: true }
@@ -1324,9 +1322,8 @@
         state.ml = stdPreset.ml;
         state.gamma = drug.defaultGamma;
 
-        // 逆算モード用の流量も同期
-        const conc = state.mg / state.ml;
-        state.rate = conc > 0 ? Number(((state.gamma * state.weight * 0.06) / conc).toFixed(2)) : 0;
+        // 実測流量は薬剤ごとに再入力。順算からのモード変更時だけ換算値を引き継ぐ。
+        state.rate = null;
 
         renderDrugChips();
         renderPresets();
@@ -1353,7 +1350,7 @@
             <button type="button" class="preset-card ${p.id === state.presetId ? "active" : ""}" data-pid="${p.id}">
               <div class="preset-badges">${badges.join("") || '<span class="badge badge-custom">希釈</span>'}</div>
               <div class="preset-title">${p.label}</div>
-              <div class="preset-sub">${p.custom ? "mg / mL を下に直接入力" : `${p.mg}mg / ${p.ml}mL (${fmt(conc, 3)} mg/mL)`}</div>
+              <div class="preset-sub">${p.custom ? "薬剤量 / 調製後全量を直接入力" : `${p.mg}mg / 全量${p.ml}mL (${fmt(conc, 3)} mg/mL)`}</div>
             </button>
           `;
         }).join("");
@@ -1365,7 +1362,7 @@
         // 連動セレクトボックス
         el.presetSelect.innerHTML = drug.presets.map((p) => {
           const tag = p.prefilled ? "【プレフィルド】" : p.std ? "【標準】" : "";
-          const info = p.custom ? "" : ` (${p.mg}mg/${p.ml}mL)`;
+          const info = p.custom ? "" : ` (${p.mg}mg/全量${p.ml}mL)`;
           return `<option value="${p.id}" ${p.id === state.presetId ? "selected" : ""}>${tag}${p.label}${info}</option>`;
         }).join("");
       }
@@ -1394,7 +1391,7 @@
         el.volumeMlInput.value = state.ml;
         el.weightInput.value = state.weight;
         el.gammaInput.value = state.gamma;
-        el.rateInput.value = state.rate;
+        el.rateInput.value = state.rate ?? "";
 
         // スライダー範囲
         el.gammaSlider.min = 0;
@@ -1464,7 +1461,9 @@
             el.resultUnit.textContent = "γ";
           }
         } else {
-          el.resultLabel.textContent = "計算保留：薬剤量・総液量・体重・投与量を確認";
+          el.resultLabel.textContent = state.mode === "mlToGamma" && state.rate === null
+            ? "計算保留：" + drug.name + "の濃度を確認し、ポンプの実測流量を入力"
+            : "計算保留：薬剤量・調製後全量・体重・投与量を確認";
           el.resultUnit.textContent = "";
           el.resultBig.textContent = "—";
         }
@@ -1591,7 +1590,7 @@
         const text = [
           `【循環作動薬 γ計算】`,
           `薬剤: ${drug.name}（${drug.brand}）`,
-          `規格: ${preset.custom ? "カスタム希釈" : preset.label}（${state.mg}mg / ${state.ml}mL, ${fmt(conc, 3)}mg/mL）`,
+          `規格: ${preset.custom ? "カスタム希釈" : preset.label}（${state.mg}mg / 全量${state.ml}mL, ${fmt(conc, 3)}mg/mL）`,
           `体重: ${fmt(state.weight, 1)} kg`,
           `投与量: ${fmtGamma(g, drug)} γ ＝ 流量 ${fmtFixed(r, 2)} mL/h`,
           `交換目安: 約 ${hours > 0 ? fmtFixed(hours, 1) : "—"} 時間 / 本`
@@ -1701,12 +1700,14 @@
       });
 
       el.rateMinus.addEventListener("click", () => {
+        if (state.rate === null) return;
         state.rate = Math.max(0, Number((state.rate - 0.5).toFixed(2)));
         el.rateInput.value = state.rate;
         recalculate();
       });
 
       el.ratePlus.addEventListener("click", () => {
+        if (state.rate === null) return;
         state.rate = Number((state.rate + 0.5).toFixed(2));
         el.rateInput.value = state.rate;
         recalculate();

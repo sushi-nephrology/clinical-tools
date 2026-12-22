@@ -673,6 +673,7 @@
               <span class="input-unit">mg/日</span>
             </div>
           </div>
+          <p id="stoppedNote" hidden>中止後のため維持量は0です。服用中に戻す場合は現在量を再入力してください。</p>
           <div class="equiv-bar" aria-live="polite">
             <span class="equiv-item">PSL換算: <span id="pslEquiv" class="equiv-val">10.0</span> mg/日</span>
             <span class="equiv-sep">|</span>
@@ -973,7 +974,7 @@
         if (hasCortisol && cortVal >= 18) {
           return {
             level: "low",
-            label: "低リスク（原則カバー不要・通常量継続）",
+            label: state.duration === "stopped1y" ? "低リスク（原則カバー不要）" : "低リスク（原則カバー不要・通常量継続）",
             reason: `早朝血清コルチゾール ${fmt(cortVal)} μg/dL（≥ 18 μg/dL）であり、HPA軸は保たれています。`
           };
         }
@@ -1031,6 +1032,8 @@
       function buildRegimen(risk, pslEquiv, hcEquiv) {
         const isCoverNeeded = risk.level === "high" || risk.level === "intermediate";
         const isPrimaryAI = state.indication === "primary_ai";
+        const stopped = !isPrimaryAI && state.duration === "stopped1y";
+        const afterStress = "中止薬の自動再開はしない。補充の終了・継続は副腎機能と経過から個別に判断";
         const isIV = state.oral === "iv";
         const aiaNote = state.aia
           ? "（※アスピリン喘息：コハク酸製剤を避け、リン酸エステル製剤［ハイドロコートン®・デカドロン®等］を30分以上かけて緩徐静注）"
@@ -1056,7 +1059,7 @@
             steps = [
               {
                 phase: "術前 / 当日",
-                main: "追加のステロイドカバーは原則不要",
+                main: "中止後：追加カバーは原則不要。中止薬の自動再開なし",
                 detail: "HPA軸は保たれていると判断されます。バイタル変動（原因不明の低血圧など）がないかのみ通常通り観察してください。"
               },
               {
@@ -1079,11 +1082,11 @@
               }
             ];
           } else {
-            const mpslIv = Math.max(4, Math.round((hcEquiv / 5) * 2) / 2);
+            const mpslIv = hcEquiv / DRUGS.mPSL.hcFactor;
             steps = [
               {
                 phase: "術前 / 当日（絶食・経口不可）",
-                main: `通常量相当を静注で代替：HC ${fmt(hcEquiv)} mg/日（または mPSL ${fmt(mpslIv)} mg/日）`,
+                main: `維持量の理論換算（単回量ではありません）：HC ${fmt(hcEquiv)} mg/日 または mPSL ${fmt(mpslIv)} mg/日`,
                 detail: `追加カバーは原則不要ですが、絶食中のステロイド中断を防ぐため維持量相当を静注投与します。${aiaNote}`
               },
               {
@@ -1134,7 +1137,13 @@
             }
           } else {
             // 外因性＋軽度ストレス
-            if (!isIV) {
+            if (stopped) {
+              steps = [{
+                phase: "処置前 / 当日",
+                main: "中止後で維持量なし。HPA軸の回復状況・侵襲度・投与経路を確認し、一時補充の要否と用量を決定",
+                detail: "中止前の処方を維持量として使用しない。" + aiaNote
+              }, { phase: "処置後", main: afterStress, detail: "循環動態と経口摂取の可否を再評価。" }];
+            } else if (!isIV) {
               steps = [
                 {
                   phase: "術前 / 当日",
@@ -1148,12 +1157,11 @@
                 }
               ];
             } else {
-              const targetHc = Math.max(25, Math.round(hcEquiv));
               steps = [
                 {
                   phase: "処置前 / 当日（経口不可）",
-                  main: `HC ${targetHc} mg 静注（処置前または麻酔導入時）`,
-                  detail: `経口不可のため静注で補充します（通常はHC 25 mg、維持量が多い場合は維持量相当を下回らないこと）。${aiaNote}`
+                  main: `維持量の理論換算：HC ${fmt(hcEquiv)} mg/日（単回量ではありません）。静注代替の投与間隔と追加補充の要否を個別に確認`,
+                  detail: `すでに投与した分を含めて1日総量を確認し、維持量と処置時の補充を重複させないでください。${aiaNote}`
                 },
                 {
                   phase: "術後 Day 1 以降",
@@ -1168,8 +1176,8 @@
           steps = [
             {
               phase: "術前 / 麻酔導入時（当日）",
-              main: "HC 50 mg 静注（導入時）＋ 術後8時間毎に HC 25 mg 静注（当日計 75〜100 mg）",
-              detail: `標準的な中等度ストレス用レジメンです。${isIV ? "絶食中のため全量静注で管理します。" : "当日朝の内服は通常通り行うか、静注レジメンに統合します。"}${aiaNote}`
+              main: "導入時 HC 50 mg 静注。その後は術後8時間ごとに HC 25 mg 静注（当日総量は投与時刻から集計）",
+              detail: `${stopped ? "中止薬の維持投与はありません。" : isIV ? "絶食中のため全量静注で管理します。" : "維持薬の投与状況を確認し、静注分との重複を避けます。"}${aiaNote}`
             },
             {
               phase: "術後 Day 1",
@@ -1178,8 +1186,8 @@
             },
             {
               phase: "術後 Day 2 以降 / 漸減",
-              main: isPrimaryAI ? "経口再開後、通常の維持量へ戻す" : `経口再開後、通常の維持量（${DRUGS[state.drug].name} ${fmt(state.dose)} mg/日）へ戻す`,
-              detail: "経過良好であればDay 2〜3で元の維持量へ戻します。発熱・感染合併時は減量を遅らせてください。"
+              main: stopped ? afterStress : isPrimaryAI ? "経口再開後、通常の維持量へ戻す" : `経口再開後、通常の維持量（${DRUGS[state.drug].name} ${fmt(state.dose)} mg/日）へ戻す`,
+              detail: stopped ? "症状や副腎機能に応じて再評価します。" : "経過良好であればDay 2〜3で元の維持量へ戻します。発熱・感染合併時は減量を遅らせてください。"
             }
           ];
         } else {
@@ -1187,8 +1195,8 @@
           steps = [
             {
               phase: "術前 / 麻酔導入時（当日）",
-              main: "HC 100 mg 静注（導入時）→ 以降 HC 50 mg 6時間毎 静注（または 200 mg/24h 持続静注）",
-              detail: `大手術・重症敗血症・ICU管理における標準レジメン（計 200 mg/日）です。${aiaNote}`
+              main: "初回 HC 100 mg 静注。初回とは別に HC 200 mg/24h 持続静注（代替は HC 50 mg 6時間ごと、両者は併用しない）",
+              detail: `持続投与を直ちに開始した場合、初回100 mgと24時間分200 mgの合計は300 mg。翌日分と重複しないよう投与時刻を確認。${aiaNote}`
             },
             {
               phase: "術後 Day 1",
@@ -1197,7 +1205,7 @@
             },
             {
               phase: "術後 Day 2〜3 以降 / 漸減",
-              main: "HC 50 mg/日（25 mg 12時間毎）→ 安定・経口再開後に通常の維持量へ戻す",
+              main: "HC 50 mg/日（25 mg 12時間毎）→ " + (stopped ? afterStress : "安定・経口再開後に通常の維持量へ戻す"),
               detail: "敗血症性ショックや重篤な合併症が遷延する場合は、全身状態が安定するまで高用量を維持してください。"
             }
           ];
@@ -1265,8 +1273,10 @@
         const drugInfo = DRUGS[state.drug];
         const doseNum = el.doseInput.valueAsNumber;
         const external = state.indication === "exogenous";
-        const invalidDose = !Number.isFinite(doseNum) || doseNum < 0 ||
-          (doseNum === 0 && state.duration !== "stopped1y");
+        const stopped = external && state.duration === "stopped1y";
+        el.doseInput.disabled = stopped;
+        document.getElementById("stoppedNote").hidden = !stopped;
+        const invalidDose = !Number.isFinite(doseNum) || doseNum < 0 || (doseNum === 0 && !stopped);
         const invalidCortisol = el.cortisolInput.validity.badInput ||
           el.cortisolInput.valueAsNumber < 0;
         el.copyBtn.disabled = external && (invalidDose || invalidCortisol);
@@ -1274,7 +1284,7 @@
           el.riskBanner.className = "risk-banner intermediate";
           el.riskTitle.textContent = "判定保留";
           el.riskReason.textContent = invalidDose
-            ? "服用中は正の1日量を入力してください。中止後は中止歴を選び、現在量は0と入力できます。"
+            ? "服用中は正の1日量を入力してください。中止後は中止歴を選んでください。"
             : "早朝コルチゾールは0以上で入力してください。未測定なら空欄にしてください。";
           for (const field of [el.pslEquiv, el.hcEquiv]) field.textContent = "—";
           for (const field of [el.timelineContainer, el.pitfallAlerts, el.summaryPreview]) field.textContent = "";
@@ -1350,6 +1360,8 @@
         lines.push("【ステロイドカバー評価】");
         if (state.indication === "primary_ai") {
           lines.push("・背景：既知の原発性・中枢性副腎不全");
+        } else if (stopped) {
+          lines.push("・背景：ステロイド中止後1年以内。現在の維持量なし");
         } else {
           lines.push(`・背景：${drugInfo.name} ${fmt(doseNum)} mg/日（PSL換算 ${fmt(pslEquiv)} mg/日、HC換算 ${fmt(hcEquiv)} mg/日）`);
           lines.push(`・期間/方法：${DURATION_LABELS[state.duration]} / ${TIMING_LABELS[state.timing]}`);
@@ -1384,6 +1396,11 @@
         btn.addEventListener("click", () => {
           const group = btn.dataset.group;
           const val = btn.dataset.val;
+          if (group === "duration" && val !== state.duration &&
+              (val === "stopped1y" || state.duration === "stopped1y")) {
+            state.dose = val === "stopped1y" ? "0" : "";
+            el.doseInput.value = state.dose;
+          }
           state[group] = val;
           document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach((b) => {
             b.classList.toggle("active", b === btn);

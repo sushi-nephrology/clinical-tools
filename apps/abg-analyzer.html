@@ -835,7 +835,7 @@
             </div>
             <div class="field">
               <label for="inUGlu">尿糖 <span class="unit">mg/dL</span></label>
-              <input type="number" id="inUGlu" step="1" inputmode="decimal" placeholder="0" />
+              <input type="number" id="inUGlu" step="1" inputmode="decimal" placeholder="未測定は空欄" />
             </div>
           </div>
         </div>
@@ -1524,14 +1524,16 @@
         }
 
         // pH正常範囲内の混合性障害ノート
-        const isNormalPhHidden = ph >= 7.35 && ph <= 7.45 && primaryType !== "normal";
+        const hasMixedEvidence = primaryType.startsWith("mixed_") ||
+          dxEntries.some(entry => entry.role === "合併");
+        const isNormalPhHidden = ph >= 7.35 && ph <= 7.45 && hasMixedEvidence;
 
         // 2. 統合診断サマリーの描画
         el.dxList.innerHTML =
           (isNormalPhHidden
             ? `<div class="dx-item" style="background:rgba(254,243,199,0.22);border-color:rgba(252,211,77,0.6);">
                  <span class="dx-tag tag-sub">注目</span>
-                 <div><div class="dx-text">pH正常範囲内（${f(ph, 2)}）の混合性障害（隠れ異常）を検出</div></div>
+                 <div><div class="dx-text">pH正常範囲内（${f(ph, 2)}）の混合性障害を疑う所見があります</div></div>
                </div>`
             : "") +
           dxEntries.map((d) => {
@@ -1706,33 +1708,34 @@
 
         // A. 尿電解質
         const uNa = num(el.inUNa), uK = num(el.inUK), uCl = num(el.inUCl);
-        const uOsm = num(el.inUOsm), uUn = num(el.inUUn), uGlu = num(el.inUGlu) || 0;
+        const uOsm = num(el.inUOsm), uUn = num(el.inUUn), uGlu = num(el.inUGlu);
         if (uNa !== null && uK !== null && uCl !== null) {
           const uag = uNa + uK - uCl;
-          let uagJudge = uag < 0
-            ? `<span class="badge b-ok">UAG < 0 (${f(uag, 0)})</span>：腎のNH4+排泄は保たれている → <strong>下痢など消化管からのHCO3-喪失</strong>を示唆`
-            : `<span class="badge b-danger">UAG ≥ 0 (${fSign(uag, 0)})</span>：腎のNH4+排泄障害 → <strong>dRTA (1型)・Type 4 RTA・CKD</strong>を示唆`;
-          let uagPitfall = uNa < 25
-            ? `<div class="highlight-box hl-warn">⚠ 尿Na < 25 mEq/L（${f(uNa, 0)}）：遠位尿細管へのNa到達不足によりUAGが偽陽性（≥0）になり得ます。尿浸透圧ギャップ(UOG)での評価を推奨します。</div>`
-            : `<div style="font-size:0.75rem; color:var(--muted); margin-top:4px;">※ ケトン尿・馬尿酸・ペニシリン等の尿中未測定陰イオン存在時はUAG偽陽性となるためUOGを併用してください。</div>`;
-
+          const uagJudge = `<strong>尿AG（UAG）</strong> ${fSign(uag, 1)} mEq/L`;
+          const uagPitfall = `<div>尿中NH4+の間接指標です。CKD、尿Na低値、ケトン尿などでは解釈に注意。尿糖は実測値を入力してください。</div>`;
+          const notes = [];
+          if (!findings.nagma) notes.push("NAGMA未確認のため病因判定を保留");
+          if (uNa < 25) notes.push("尿Na低値のためUAGの解釈に注意");
+          let result = "";
           let uogHtml = "";
-          if (uOsm !== null && uUn !== null) {
-            const calcUOsm = 2 * (uNa + uK) + uUn / 2.8 + uGlu / 18;
-            const uog = uOsm - calcUOsm;
-            const estNh4 = Math.max(0, uog / 2);
-            const uogBadge = uog > 100
-              ? `<span class="badge b-ok">UOG > 100（NH4+排泄正常）</span>`
-              : uog < 40
-                ? `<span class="badge b-danger">UOG < 40（NH4+排泄低下）</span>`
-                : `<span class="badge b-warn">UOG 40〜100（境界〜低下）</span>`;
-            uogHtml = `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);">
-              <strong>尿浸透圧ギャップ (UOG):</strong> <span class="mono">${f(uog, 0)}</span> mOsm/kg（推定尿NH4+ ≈ <span class="mono">${f(estNh4, 0)}</span> mEq/L） ${uogBadge}
-            </div>`;
-            optSummaryLines.push(`尿AG ${fSign(uag, 0)}, 尿OG ${f(uog, 0)} (推定NH4+ ${f(estNh4, 0)})`);
-          } else {
-            optSummaryLines.push(`尿AG ${fSign(uag, 0)}`);
+          if (uOsm !== null && uUn !== null && uGlu !== null) {
+            const uog = uOsm - (2 * (uNa + uK) + uUn / 2.8 + uGlu / 18);
+            result = `尿OG ${f(uog, 1)} mOsm/kg`;
+            if (uog < 0) {
+              notes.push("負のUOG：単位・測定値を再確認。NH4+推定を保留");
+            } else if ((uag >= 0 && uog > 100) || (uag < 0 && uog < 40)) {
+              notes.push("UAGとUOGの不一致：NH4+の判定を保留。尿中未測定物質や直接測定値を確認");
+            } else if (notes.length === 0) {
+              result += `（推定NH4+濃度 約${f(uog / 2, 1)} mEq/L、1日排泄量とは異なる）`;
+              notes.push(uog > 100 ? "尿中NH4+濃度は高めの可能性" :
+                uog < 40 ? "尿中NH4+濃度は低めの可能性" : "UOG境界域。単独での判定は困難");
+            }
+            uogHtml = `<div>尿浸透圧ギャップ（UOG）　${result}</div>`;
+          } else if (uOsm !== null || uUn !== null || uGlu !== null) {
+            notes.push(uGlu === null ? "尿糖未入力：UOG算出保留" : "尿浸透圧または尿UN未入力：UOG算出保留");
           }
+          if (notes.length) uogHtml += `<div class="highlight-box hl-warn">${notes.join("。")}</div>`;
+          optSummaryLines.push([`尿AG ${fSign(uag, 1)}`, result, ...notes].filter(Boolean).join(" ／ "));
 
           let uClHtml = "";
           if (findings.metAlk) {

@@ -183,3 +183,104 @@ check('gamma-calc', async function regression(p, text, fill) {
     assert.ok(Number(await text('resultBig')) > 0);
   }
 });
+
+check('steroid-cover', async function equivalents(p, text, fill) {
+  await p.click('[data-val="iv"]');
+  for (const [psl, mp] of [[2.5,'2.0'],[1,'0.8'],[3,'2.4'],[5,'4.0']]) {
+    await fill('doseInput', psl);
+    assert.ok((await text('summaryPreview')).includes('mPSL ' + mp + ' mg/日'));
+  }
+  await fill('doseInput', 40);
+  await p.click('[data-stress="minor"]');
+  assert.doesNotMatch(await text('timelineContainer'), /160 mg 静注/);
+  assert.match(await text('summaryPreview'), /単回量ではありません/);
+  await p.click('[data-stress="major"]');
+  assert.match(await text('summaryPreview'), /初回.*100 mg.*別.*200 mg/);
+  assert.doesNotMatch(await text('timelineContainer'), /標準レジメン（計 200/);
+});
+
+check('steroid-cover', async function discontinued(p, text) {
+  await p.click('[data-val="stopped1y"]');
+  for (const stress of ['minor','moderate','major']) {
+    await p.click('[data-stress="' + stress + '"]');
+    for (const mode of ['po','iv']) {
+      await p.click('[data-val="' + mode + '"]');
+      for (const id of ['summaryPreview','timelineContainer']) {
+        const s = await text(id);
+        assert.match(s, /中止/);
+        assert.doesNotMatch(s, /戻す|0\.0 mg）を当日|通常量を継続/);
+      }
+    }
+  }
+  await p.click('[data-val="ge3w"]');
+  assert.equal(await p.inputValue('#doseInput'), '');
+  assert.ok(await p.isDisabled('#copyBtn'));
+});
+
+check('gamma-calc', async function reverseSwitch(p, text, fill) {
+  await p.click('#tabMlToGamma');
+  await fill('rateInput', 15);
+  await p.click('[data-id="dob"]');
+  assert.equal(await p.inputValue('#rateInput'), '');
+  assert.equal(await p.inputValue('#weightInput'), '50');
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  assert.equal(await text('resultBig'), '—');
+  await fill('rateInput', 3);
+  assert.equal(Number(await text('resultBig')), 3);
+  assert.ok(await p.isEnabled('#btnCopyMemo'));
+});
+
+check('gamma-calc', async function preparation(p, text) {
+  for (const drug of ['dob','doa','ntg']) {
+    await p.click('[data-id="' + drug + '"]');
+    assert.doesNotMatch(await text('presetSelect'), /1200mg|ミリスロール注 (バッグ|シリンジ)/);
+  }
+  await p.click('[data-id="hanp"]');
+  assert.match(await text('presetSelect'), /全量20mL/);
+  assert.equal(await p.inputValue('#volumeMlInput'), '20');
+});
+
+check('abg-analyzer', async function compensation(p, text, fill) {
+  for (const [id,v] of Object.entries({inPh:7.37,inPco2:55,inHco3:31,inNa:140,inCl:99,inAlb:4})) await fill(id,v);
+  assert.match(await text('dxList'), /慢性呼吸性/);
+  assert.doesNotMatch(await text('dxList'), /混合性障害/);
+  for (const [id,v] of Object.entries({inPh:7.40,inPco2:25,inHco3:15,inCl:113})) await fill(id,v);
+  assert.match(await text('dxList'), /混合性障害/);
+});
+
+check('abg-analyzer', async function urine(p, text, fill) {
+  await p.click('[data-acc="accUrine"]');
+  for (const [id,v] of Object.entries({inPh:7.29,inPco2:26,inHco3:12,inNa:140,inCl:116,inUNa:40,inUK:25,inUCl:45,inUOsm:460,inUUn:280})) await fill(id,v);
+  const memo = () => p.inputValue('#chartSummary');
+  assert.match(await memo(), /尿糖未入力/);
+  assert.doesNotMatch(await memo(), /推定NH4/);
+  await fill('inUGlu', 0);
+  assert.match(await memo(), /尿OG 230.*不一致/);
+  assert.doesNotMatch(await text('optionResultsContent'), /排泄正常|排泄障害/);
+  await fill('inUGlu', 1800);
+  assert.match(await memo(), /尿OG 130/);
+  await fill('inUCl', 80);
+  assert.doesNotMatch(await memo(), /不一致/);
+  await fill('inUOsm', 350);
+  assert.match(await memo(), /尿OG 20.*不一致/);
+  await fill('inUGlu', '');
+  assert.doesNotMatch(await memo(), /尿OG 20/);
+});
+
+check('acs-checklist', async function hold(p, text, fill) {
+  await fill('patientWeight', 100);
+  await fill('bpRight', 120);
+  await fill('bpLeft', 100);
+  const panel = () => text('heparinCalcPanel');
+  assert.match(await panel(), /保留/);
+  assert.doesNotMatch(await p.locator('body').innerText(), /6,000|162〜325|60〜70 U/);
+  await fill('bpLeft', 101);
+  assert.match(await panel(), /6,000/);
+  await p.locator('.dissection-flag').first().check();
+  assert.match(await panel(), /保留/);
+  await fill('patientWeight', 50);
+  assert.doesNotMatch(await panel(), /3,000/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  assert.doesNotMatch(await panel(), /保留/);
+});

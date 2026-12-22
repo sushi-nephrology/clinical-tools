@@ -8,7 +8,7 @@ after(async () => { await browser?.close(); });
 
 function check(app, run) {
   for (const width of [390, 1280]) {
-    test(app + ' at ' + width, async t => {
+    test(app + ' at ' + width + ' / ' + run.name, async t => {
       const p = await browser.newPage({ viewport: {width, height: 844} });
       t.after(() => p.close());
       p.setDefaultTimeout(4000);
@@ -23,7 +23,7 @@ function check(app, run) {
   }
 }
 
-check('steroid-cover', async (p, text, fill) => {
+check('steroid-cover', async function safety(p, text, fill) {
   assert.match(await text('riskTitle'), /中間/);
   for (const v of ['', -1, 0]) {
     await fill('doseInput', v);
@@ -44,7 +44,7 @@ check('steroid-cover', async (p, text, fill) => {
   assert.ok(await p.isDisabled('#copyBtn'));
 });
 
-check('abg-analyzer', async (p, text, fill) => {
+check('abg-analyzer', async function safety(p, text, fill) {
   const memo = () => p.inputValue('#chartSummary');
   await fill('inPh', 7.29);
   await fill('inPco2', 26);
@@ -77,7 +77,7 @@ check('abg-analyzer', async (p, text, fill) => {
   assert.ok(await p.isDisabled('#btnCopy'));
 });
 
-check('acs-checklist', async (p, text, fill) => {
+check('acs-checklist', async function safety(p, text, fill) {
   const badge = () => text('nitrateStatusBadge');
   assert.match(await badge(), /未確認/);
   await fill('bpRight', 89);
@@ -104,7 +104,7 @@ check('acs-checklist', async (p, text, fill) => {
   assert.match(await badge(), /未確認/);
 });
 
-check('gamma-calc', async (p, text, fill) => {
+check('gamma-calc', async function safety(p, text, fill) {
   assert.equal(await text('resultBig'), '2.50');
   for (const [id, good] of [['drugMgInput',3],['volumeMlInput',50],['weightInput',50],['gammaInput',0.1]]) {
     for (const v of ['',-1,...(id === 'gammaInput' ? [] : [0])]) {
@@ -122,13 +122,64 @@ check('gamma-calc', async (p, text, fill) => {
     };
   });
   await p.click('#btnCopyMemo');
-  assert.match(await p.evaluate(() => window.memo), /0.1 γ ＝ 流量 5.00 mL/);
+  assert.match(await p.evaluate(() => window.memo), /0\.1000 γ ＝ 流量 5\.00 mL/);
   await p.click('#tabMlToGamma');
-  assert.equal(await text('resultBig'), '0.1');
+  assert.equal(await text('resultBig'), '0.1000');
   await fill('rateInput', '');
   assert.ok(await p.isDisabled('#btnCopyMemo'));
   await p.click('#tabGammaToMl');
   assert.equal(await p.inputValue('#gammaInput'), '');
   await fill('gammaInput', 0);
   assert.equal(await text('resultBig'), '0.00');
+});
+
+check('abg-analyzer', async function regression(p, text, fill) {
+  for (const key of ['dka_vomit','sepsis_lowalb','drta','copd_ae','triple']) {
+    await p.click('[data-case="' + key + '"]');
+    assert.ok(await p.isEnabled('#btnCopy'));
+    assert.doesNotMatch(await p.inputValue('#chartSummary'), /NaN|Infinity/);
+    await p.click('#btnReset');
+    assert.equal(await p.inputValue('#chartSummary'), '');
+  }
+});
+
+check('acs-checklist', async function regression(p, text, fill) {
+  for (const [v, label] of [[89,/投与適応/],[90,/投与検討/],[93,/投与検討/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
+    await fill('vitalSpo2', v);
+    assert.match(await text('oxygenStatusBadge'), label);
+  }
+  await fill('patientWeight', 50);
+  assert.match(await text('heparinCalcPanel'), /3,000 〜 3,500/);
+  await fill('patientWeight', 251);
+  assert.match(await text('heparinCalcPanel'), /範囲/);
+  await fill('bpRight', 120);
+  await fill('bpLeft', 100);
+  assert.match(await text('badgeBpDiff'), /解離警戒/);
+});
+
+check('steroid-cover', async function regression(p, text, fill) {
+  await fill('doseInput', 0);
+  await p.click('[data-val="stopped1y"]');
+  assert.match(await text('riskTitle'), /中間/);
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#doseInput'), '10');
+  for (const [v, label] of [[4.9,/高リスク/],[5,/中間/],[17.9,/中間/],[18,/低リスク/]]) {
+    await fill('cortisolInput', v);
+    assert.match(await text('riskTitle'), label);
+  }
+});
+
+check('gamma-calc', async function regression(p, text, fill) {
+  for (const [g, rate] of [[0.01,'0.50'],[0.05,'2.50'],[0.2,'10.00'],[0.3,'15.00']]) {
+    await fill('gammaInput', g);
+    assert.equal(await text('resultBig'), rate);
+  }
+  await fill('weightInput', 251);
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  await fill('weightInput', 50);
+  for (const chip of await p.locator('.drug-chip').all()) {
+    await chip.click();
+    assert.ok(await p.isEnabled('#btnCopyMemo'));
+    assert.ok(Number(await text('resultBig')) > 0);
+  }
 });

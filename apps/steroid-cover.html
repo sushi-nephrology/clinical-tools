@@ -886,7 +886,6 @@
       const state = {
         indication: "exogenous", // exogenous | primary_ai
         drug: "PSL",
-        dose: 10,
         duration: "ge3w",        // lt3w | ge3w | stopped1y
         timing: "morning",       // morning | evening_split | alternate
         cushing: false,
@@ -931,7 +930,7 @@
       };
 
       function fmt(num) {
-        return Number.isFinite(num) ? (Math.round(num * 10) / 10).toFixed(1) : "0.0";
+        return Number.isFinite(num) ? (Math.round(num * 10) / 10).toFixed(1) : "—";
       }
 
       // HPA軸抑制リスク判定
@@ -1029,7 +1028,7 @@
       }
 
       // レジメン生成
-      function buildRegimen(risk, pslEquiv, hcEquiv) {
+      function buildRegimen(risk, doseNum, hcEquiv) {
         const isCoverNeeded = risk.level === "high" || risk.level === "intermediate";
         const isPrimaryAI = state.indication === "primary_ai";
         const stopped = !isPrimaryAI && state.duration === "stopped1y";
@@ -1072,7 +1071,7 @@
             steps = [
               {
                 phase: "術前 / 当日",
-                main: `通常の維持量（${DRUGS[state.drug].name} ${fmt(state.dose)} mg/日）をそのまま内服継続`,
+                main: `通常の維持量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg/日）をそのまま内服継続`,
                 detail: "追加のストレス用量（カバー）は原則不要です。手術当日の朝も通常通り内服させてください。"
               },
               {
@@ -1147,7 +1146,7 @@
               steps = [
                 {
                   phase: "術前 / 当日",
-                  main: `通常量（${DRUGS[state.drug].name} ${fmt(state.dose)} mg）を当日朝に内服（必要に応じて HC 25 mg 相当を上乗せ）`,
+                  main: `通常量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg）を当日朝に内服（必要に応じて HC 25 mg 相当を上乗せ）`,
                   detail: "軽度処置では通常量継続のみで対応可能なことも多いですが、侵襲や発熱を伴う場合は当日のみ通常量の2倍量またはHC 25 mg追加を検討します。"
                 },
                 {
@@ -1186,7 +1185,7 @@
             },
             {
               phase: "術後 Day 2 以降 / 漸減",
-              main: stopped ? afterStress : isPrimaryAI ? "経口再開後、通常の維持量へ戻す" : `経口再開後、通常の維持量（${DRUGS[state.drug].name} ${fmt(state.dose)} mg/日）へ戻す`,
+              main: stopped ? afterStress : isPrimaryAI ? "経口再開後、通常の維持量へ戻す" : `経口再開後、通常の維持量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg/日）へ戻す`,
               detail: stopped ? "症状や副腎機能に応じて再評価します。" : "経過良好であればDay 2〜3で元の維持量へ戻します。発熱・感染合併時は減量を遅らせてください。"
             }
           ];
@@ -1305,7 +1304,7 @@
         el.riskReason.textContent = risk.reason;
 
         // レジメン構築
-        const { steps, standardDailyHc, isCoverNeeded } = buildRegimen(risk, pslEquiv, hcEquiv);
+        const { steps, standardDailyHc, isCoverNeeded } = buildRegimen(risk, doseNum, hcEquiv);
 
         // 維持量上回り安全チェック
         if (state.indication === "exogenous" && isCoverNeeded && hcEquiv > standardDailyHc) {
@@ -1398,8 +1397,7 @@
           const val = btn.dataset.val;
           if (group === "duration" && val !== state.duration &&
               (val === "stopped1y" || state.duration === "stopped1y")) {
-            state.dose = val === "stopped1y" ? "0" : "";
-            el.doseInput.value = state.dose;
+            el.doseInput.value = val === "stopped1y" ? "0" : "";
           }
           state[group] = val;
           document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach((b) => {
@@ -1425,10 +1423,7 @@
         state.drug = e.target.value;
         render();
       });
-      el.doseInput.addEventListener("input", (e) => {
-        state.dose = e.target.value;
-        render();
-      });
+      el.doseInput.addEventListener("input", render);
       el.cortisolInput.addEventListener("input", (e) => {
         state.cortisol = e.target.value.trim();
         render();
@@ -1500,7 +1495,6 @@
       el.resetBtn.addEventListener("click", () => {
         state.indication = "exogenous";
         state.drug = "PSL";
-        state.dose = 10;
         state.duration = "ge3w";
         state.timing = "morning";
         state.cushing = false;

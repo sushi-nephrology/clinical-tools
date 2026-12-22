@@ -1,0 +1,185 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+let browser;
+before(async () => { browser = await chromium.launch({channel:'chrome'}); });
+after(async () => { await browser?.close(); });
+
+function check(app, run) {
+  for (const width of [390, 1280]) {
+    test(app + ' at ' + width + ' / ' + run.name, async t => {
+      const p = await browser.newPage({ viewport: {width, height: 844} });
+      t.after(() => p.close());
+      p.setDefaultTimeout(4000);
+      const errors = [];
+      p.on('pageerror', e => errors.push(e.message));
+      await p.goto(pathToFileURL('apps/' + app + '.html').href);
+      const text = id => p.textContent('#' + id);
+      const fill = (id, value) => p.fill('#' + id, String(value));
+      await run(p, text, fill);
+      assert.deepEqual(errors, []);
+    });
+  }
+}
+
+check('steroid-cover', async function safety(p, text, fill) {
+  assert.match(await text('riskTitle'), /中間/);
+  for (const v of ['', -1, 0]) {
+    await fill('doseInput', v);
+    assert.match(await text('riskTitle'), /保留/);
+    assert.equal(await text('timelineContainer'), '');
+    assert.equal(await text('summaryPreview'), '');
+    assert.ok(await p.isDisabled('#copyBtn'));
+  }
+  await p.click('[data-val="primary_ai"]');
+  assert.match(await text('riskTitle'), /高リスク/);
+  await p.click('[data-val="exogenous"]');
+  for (const [v, risk] of [[5,/低リスク/],[10,/中間/],[20,/高リスク/]]) {
+    await fill('doseInput', v);
+    assert.match(await text('riskTitle'), risk);
+    assert.ok(await p.isEnabled('#copyBtn'));
+  }
+  await fill('cortisolInput', -1);
+  assert.ok(await p.isDisabled('#copyBtn'));
+});
+
+check('abg-analyzer', async function safety(p, text, fill) {
+  const memo = () => p.inputValue('#chartSummary');
+  await fill('inPh', 7.29);
+  await fill('inPco2', 26);
+  await fill('inHco3', 12);
+  assert.match(await memo(), /AG分類不能/);
+  assert.doesNotMatch(await text('dxList'), /NAGMA/);
+  await fill('inNa', 140);
+  assert.match(await memo(), /AG分類不能/);
+  await fill('inCl', 100);
+  assert.match(await memo(), /HAGMA/);
+  await fill('inCl', 116);
+  assert.match(await memo(), /NAGMA/);
+  await fill('inAlb', 2);
+  assert.match(await memo(), /cAG 17/);
+  await p.click('[data-acc="accOxy"]');
+  await fill('inPo2', 80);
+  for (const v of [40, 0, 0.2, 1.1]) {
+    await fill('inFio2', v);
+    assert.ok(await p.isDisabled('#btnCopy'));
+    assert.equal(await memo(), '');
+  }
+  for (const [v, pf] of [[0.21,381],[1,80],[0.4,200]]) {
+    await fill('inFio2', v);
+    assert.ok((await memo()).includes('P/F ' + pf));
+  }
+  await fill('inCl', '');
+  await fill('inPco2', 55);
+  assert.doesNotMatch(await memo(), /NAGMA/);
+  await fill('inPh', '');
+  assert.ok(await p.isDisabled('#btnCopy'));
+});
+
+check('acs-checklist', async function safety(p, text, fill) {
+  const badge = () => text('nitrateStatusBadge');
+  assert.match(await badge(), /未確認/);
+  await fill('bpRight', 89);
+  assert.match(await badge(), /投与禁忌/);
+  await fill('bpRight', 120);
+  await fill('bpLeft', 120);
+  await fill('vitalHr', 80);
+  assert.match(await badge(), /未確認/);
+  for (const id of ['chkRvInfarct','chkPde5']) {
+    await p.selectOption('#' + id, 'yes');
+    assert.match(await badge(), /投与禁忌/);
+    await p.selectOption('#' + id, 'no');
+  }
+  assert.match(await badge(), /該当なし/);
+  for (const v of [49,101]) {
+    await fill('vitalHr', v);
+    assert.match(await badge(), /投与禁忌/);
+  }
+  await fill('vitalHr', '');
+  assert.match(await badge(), /未確認/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  assert.equal(await p.inputValue('#chkPde5'), '');
+  assert.match(await badge(), /未確認/);
+});
+
+check('gamma-calc', async function safety(p, text, fill) {
+  assert.equal(await text('resultBig'), '2.50');
+  for (const [id, good] of [['drugMgInput',3],['volumeMlInput',50],['weightInput',50],['gammaInput',0.1]]) {
+    for (const v of ['',-1,...(id === 'gammaInput' ? [] : [0])]) {
+      await fill(id, v);
+      assert.equal(await text('resultBig'), '—');
+      assert.ok(await p.isDisabled('#btnCopyMemo'));
+    }
+    await fill(id, good);
+  }
+  assert.equal(await text('resultBig'), '5.00');
+  await p.evaluate(() => {
+    document.execCommand = () => {
+      window.memo = document.activeElement.value;
+      return true;
+    };
+  });
+  await p.click('#btnCopyMemo');
+  assert.match(await p.evaluate(() => window.memo), /0\.1000 γ ＝ 流量 5\.00 mL/);
+  await p.click('#tabMlToGamma');
+  assert.equal(await text('resultBig'), '0.1000');
+  await fill('rateInput', '');
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  await p.click('#tabGammaToMl');
+  assert.equal(await p.inputValue('#gammaInput'), '');
+  await fill('gammaInput', 0);
+  assert.equal(await text('resultBig'), '0.00');
+});
+
+check('abg-analyzer', async function regression(p, text, fill) {
+  for (const key of ['dka_vomit','sepsis_lowalb','drta','copd_ae','triple']) {
+    await p.click('[data-case="' + key + '"]');
+    assert.ok(await p.isEnabled('#btnCopy'));
+    assert.doesNotMatch(await p.inputValue('#chartSummary'), /NaN|Infinity/);
+    await p.click('#btnReset');
+    assert.equal(await p.inputValue('#chartSummary'), '');
+  }
+});
+
+check('acs-checklist', async function regression(p, text, fill) {
+  for (const [v, label] of [[89,/投与適応/],[90,/投与検討/],[93,/投与検討/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
+    await fill('vitalSpo2', v);
+    assert.match(await text('oxygenStatusBadge'), label);
+  }
+  await fill('patientWeight', 50);
+  assert.match(await text('heparinCalcPanel'), /3,000 〜 3,500/);
+  await fill('patientWeight', 251);
+  assert.match(await text('heparinCalcPanel'), /範囲/);
+  await fill('bpRight', 120);
+  await fill('bpLeft', 100);
+  assert.match(await text('badgeBpDiff'), /解離警戒/);
+});
+
+check('steroid-cover', async function regression(p, text, fill) {
+  await fill('doseInput', 0);
+  await p.click('[data-val="stopped1y"]');
+  assert.match(await text('riskTitle'), /中間/);
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#doseInput'), '10');
+  for (const [v, label] of [[4.9,/高リスク/],[5,/中間/],[17.9,/中間/],[18,/低リスク/]]) {
+    await fill('cortisolInput', v);
+    assert.match(await text('riskTitle'), label);
+  }
+});
+
+check('gamma-calc', async function regression(p, text, fill) {
+  for (const [g, rate] of [[0.01,'0.50'],[0.05,'2.50'],[0.2,'10.00'],[0.3,'15.00']]) {
+    await fill('gammaInput', g);
+    assert.equal(await text('resultBig'), rate);
+  }
+  await fill('weightInput', 251);
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  await fill('weightInput', 50);
+  for (const chip of await p.locator('.drug-chip').all()) {
+    await chip.click();
+    assert.ok(await p.isEnabled('#btnCopyMemo'));
+    assert.ok(Number(await text('resultBig')) > 0);
+  }
+});

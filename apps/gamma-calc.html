@@ -1422,40 +1422,50 @@
       /**
        * メイン計算＆出力更新
        */
+      function calculateDose() {
+        const { mg, ml, weight } = state;
+        const forward = state.mode === "gammaToMl";
+        const input = forward ? state.gamma : state.rate;
+        if (![mg, ml, weight, input].every(Number.isFinite) ||
+            mg < 0.01 || ml < 1 || weight < 1 || weight > 250 || input < 0) return null;
+        const conc = mg / ml;
+        const g = forward ? input : input * conc / (weight * 0.06);
+        const r = forward ? input * weight * 0.06 / conc : input;
+        if (!(conc > 0) || ![r, g, conc * 1000, r * conc * 1000].every(Number.isFinite)) return null;
+        return { conc, g, r };
+      }
+
       function recalculate() {
         const drug = getCurrentDrug();
-        const mg = parseFloat(state.mg);
-        const ml = parseFloat(state.ml);
-        const weight = parseFloat(state.weight);
-
-        const validBase = Number.isFinite(mg) && mg > 0 && Number.isFinite(ml) && ml > 0 && Number.isFinite(weight) && weight > 0;
-        const concMgMl = validBase ? mg / ml : 0;
+        const { ml, weight } = state;
+        const dose = calculateDose();
+        const validBase = dose !== null;
+        el.btnCopyMemo.disabled = !validBase;
+        const concMgMl = dose?.conc ?? 0;
         const concUgMl = concMgMl * 1000;
 
         el.concMgMl.textContent = validBase ? fmt(concMgMl, 4) : "—";
         el.concUgMl.textContent = validBase ? fmt(concUgMl, 1) : "—";
         el.subVolMl.textContent = validBase ? fmt(ml, 1) : "—";
 
-        let calcGamma = 0;
-        let calcRate = 0;
+        const calcGamma = dose?.g;
+        const calcRate = dose?.r;
 
         if (validBase) {
           if (state.mode === "gammaToMl") {
-            calcGamma = Number.isFinite(state.gamma) && state.gamma >= 0 ? state.gamma : 0;
-            // 流量(mL/h) = γ × 体重(kg) × 0.06 / 濃度(mg/mL)
-            calcRate = (calcGamma * weight * 0.06) / concMgMl;
+
             el.resultLabel.textContent = "設定するポンプ流量";
             el.resultBig.textContent = fmtFixed(calcRate, 2);
             el.resultUnit.textContent = "mL/h";
           } else {
-            calcRate = Number.isFinite(state.rate) && state.rate >= 0 ? state.rate : 0;
-            // γ = 流量(mL/h) × 濃度(mg/mL) / (体重(kg) × 0.06)
-            calcGamma = (calcRate * concMgMl) / (weight * 0.06);
+
             el.resultLabel.textContent = "現在の投与量 (γ)";
             el.resultBig.textContent = fmtGamma(calcGamma, drug);
             el.resultUnit.textContent = "γ";
           }
         } else {
+          el.resultLabel.textContent = "計算保留：薬剤量・総液量・体重・投与量を確認";
+          el.resultUnit.textContent = "";
           el.resultBig.textContent = "—";
         }
 
@@ -1468,7 +1478,7 @@
           el.subHourlyDose.textContent = `${fmt(ugPerH, 1)} µg/h (${fmt(mgPerH, 3)} mg/h)`;
         } else {
           el.subDuration.textContent = "—";
-          el.subHourlyDose.textContent = "0 µg/h";
+          el.subHourlyDose.textContent = validBase ? "0 µg/h" : "—";
         }
 
         // 常用域・上限超過アラート
@@ -1544,24 +1554,16 @@
        */
       function setMode(newMode) {
         if (state.mode === newMode) return;
-        const mg = parseFloat(state.mg);
-        const ml = parseFloat(state.ml);
-        const weight = parseFloat(state.weight);
-        const conc = mg > 0 && ml > 0 ? mg / ml : 0;
-
-        // 切替時に現在値をシームレスに引き継ぐ
-        if (conc > 0 && weight > 0) {
-          if (newMode === "mlToGamma") {
-            const r = (state.gamma * weight * 0.06) / conc;
-            state.rate = Number(r.toFixed(2));
-            el.rateInput.value = state.rate;
-          } else {
-            const g = (state.rate * conc) / (weight * 0.06);
-            const drug = getCurrentDrug();
-            state.gamma = Number(g.toFixed(drug.step < 0.05 ? 4 : 2));
-            el.gammaInput.value = state.gamma;
-            el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
-          }
+        // 無効な入力から反対側の前回値を復元しない
+        const dose = calculateDose();
+        if (newMode === "mlToGamma") {
+          state.rate = dose ? Number(dose.r.toFixed(2)) : null;
+          el.rateInput.value = state.rate ?? "";
+        } else {
+          const drug = getCurrentDrug();
+          state.gamma = dose ? Number(dose.g.toFixed(drug.step < 0.05 ? 4 : 2)) : null;
+          el.gammaInput.value = state.gamma ?? "";
+          el.gammaSlider.value = Math.min(state.gamma ?? 0, drug.sliderMax);
         }
 
         state.mode = newMode;
@@ -1581,14 +1583,9 @@
       function copyMemo() {
         const drug = getCurrentDrug();
         const preset = getCurrentPreset();
-        const conc = state.mg / state.ml;
-        let g = state.gamma;
-        let r = state.rate;
-        if (state.mode === "gammaToMl") {
-          r = (g * state.weight * 0.06) / conc;
-        } else {
-          g = (r * conc) / (state.weight * 0.06);
-        }
+        const dose = calculateDose();
+        if (!dose) return;
+        const { conc, g, r } = dose;
         const hours = r > 0 ? state.ml / r : 0;
 
         const text = [
@@ -1608,7 +1605,7 @@
         ta.select();
         ta.setSelectionRange(0, 99999);
         try {
-          document.execCommand("copy");
+          if (!document.execCommand("copy")) throw new Error("copy failed");
           showToast("カルテ・指示メモをコピーしました");
         } catch (e) {
           showToast("コピーに失敗しました");
@@ -1663,7 +1660,7 @@
 
       el.gammaInput.addEventListener("input", () => {
         const drug = getCurrentDrug();
-        state.gamma = parseFloat(el.gammaInput.value) || 0;
+        state.gamma = el.gammaInput.value === "" ? null : el.gammaInput.valueAsNumber;
         el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
         recalculate();
       });
@@ -1699,7 +1696,7 @@
       });
 
       el.rateInput.addEventListener("input", () => {
-        state.rate = parseFloat(el.rateInput.value) || 0;
+        state.rate = el.rateInput.value === "" ? null : el.rateInput.valueAsNumber;
         recalculate();
       });
 

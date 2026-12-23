@@ -1053,7 +1053,7 @@
           sliderMax: 0.5,
           tableSteps: [0.01, 0.02, 0.05, 0.1, 0.2, 0.3],
           context: "ショック・持続静注",
-          startGuide: "0.01〜0.05 γは換算例。徐脈には適応を切り替えてください。",
+          startGuide: "0.02〜0.05 γは換算例。徐脈には適応を切り替えてください。",
           titrateGuide: "循環動態を連続監視し院内手順に従う。",
           rangeGuide: "0.3・0.5 γは本ツールの注意点。絶対上限ではありません。",
           cautionGuide: "心停止時のボーラスには使用不可。不整脈・乳酸上昇・低K血症に注意。",
@@ -1301,6 +1301,12 @@
         return drug.fixed ? "µg/min" : "γ";
       }
 
+      function doseFactor(drug) {
+        // µg/min → mg/h。γのときだけ体重を掛ける。
+        if (drug.fixed) return 0.06;
+        return state.weight >= 1 && state.weight <= 250 ? state.weight * 0.06 : NaN;
+      }
+
       function warnings(drug, dose) {
         const notes = [];
         const { g, conc } = dose;
@@ -1318,6 +1324,8 @@
         if (drug.id === "nic" && indication.value === "surgery" && g > 0 && (g < 2 - 1e-10 || g > 10 + 1e-10))
           notes.push("点滴開始時の目安は2〜10 γ。維持時は血圧で調節。");
         if (drug.id === "ntg" || drug.id === "mil" || indication.value === "sepsis" || indication.value === "anaphylaxis") notes.push(drug.cautionGuide);
+        if (drug.id === "mil" && g > 0.5 + 1e-10) notes.push("0.5 γ超。血圧・心電図・腎機能を再確認。");
+        if (drug.id === "hanp" && g > 0.1 + 1e-10) notes.push("通常量0.1 γを超過。");
         if (drug.id === "ntg" && g > 3) notes.push("高用量。適応・血圧・単位を再確認。");
         if (drug.id === "hanp" && g > 0.2 + 1e-10) notes.push("最大0.2 γを超過。");
         if (drug.id === "hanp") notes.push("ルーチン使用は推奨されません。通常量0.1 γ、最大0.2 γ。低用量例と区別。");
@@ -1517,14 +1525,14 @@
        */
       function calculateDose() {
         const { mg, ml } = state;
-        const weight = getCurrentDrug().fixed ? 1 : state.weight;
+        const factor = doseFactor(getCurrentDrug());
         const forward = state.mode === "gammaToMl";
         const input = forward ? state.gamma : state.rate;
-        if (![mg, ml, weight, input].every(Number.isFinite) ||
-            mg < 0.01 || ml < 1 || weight < 1 || weight > 250 || input < 0) return null;
+        if (![mg, ml, factor, input].every(Number.isFinite) ||
+            mg < 0.01 || ml < 1 || input < 0) return null;
         const conc = mg / ml;
-        const g = forward ? input : input * conc / (weight * 0.06);
-        const r = forward ? input * weight * 0.06 / conc : input;
+        const g = forward ? input : input * conc / factor;
+        const r = forward ? input * factor / conc : input;
         if (!(conc > 0) || ![r, g, conc * 1000, r * conc * 1000].every(Number.isFinite)) return null;
         return { conc, g, r };
       }
@@ -1612,7 +1620,7 @@
         });
 
         el.quickTableBody.innerHTML = drug.tableSteps.map((g, idx) => {
-          const r = (g * (drug.fixed ? 1 : weight) * 0.06) / concMgMl;
+          const r = g * doseFactor(drug) / concMgMl;
           const h = r > 0 ? ml / r : 0;
           const isHighlight = idx === closestIdx && currentGamma > 0;
           return `

@@ -409,3 +409,31 @@ check('gamma-calc', async function clinicalWarnings(p, text, fill) {
   await p.click('[data-id="custom_drug"]');
   assert.doesNotMatch(await text('limitAlert'), /透析/);
 });
+
+check('gamma-calc', async function fixedUnitRoundTrip(p, text, fill) {
+  await p.click('[data-id="ad"]');
+  await p.selectOption('#indication','brady');
+  await p.selectOption('#presetSelect','ad-5a');
+  await fill('weightInput', '');
+  await fill('gammaInput', 4);
+  assert.equal(await text('resultBig'), '2.40');
+  await p.click('[data-gamma="6"]');
+  assert.equal(await text('resultBig'), '3.60');
+  await p.click('#tabMlToGamma');
+  assert.equal(Number(await text('resultBig')), 6);
+  await p.selectOption('#indication','base');
+  assert.equal(await text('resultBig'), '—');
+  await fill('rateInput', 3.6);
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  await fill('weightInput', 60);
+  assert.equal(Number(await text('resultBig')), 0.1);
+  await p.selectOption('#indication','anaphylaxis');
+  await p.click('#tabGammaToMl');
+  assert.ok(await p.isHidden('#btnResetStartGamma'));
+  assert.ok(await p.isHidden('#gammaSlider'));
+  assert.ok(await p.isDisabled('#btnCopyMemo'));
+  await p.click('[data-id="ntg"]');
+  await p.selectOption('#indication','angina');
+  assert.match(await text('guideStart'), /0\.1〜0\.2/);
+  assert.ok(await p.isVisible('#btnResetStartGamma'));
+});

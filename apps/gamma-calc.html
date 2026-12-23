@@ -728,7 +728,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    .hidden {
+    [hidden], .hidden {
       display: none !important;
     }
   </style>
@@ -767,7 +767,7 @@
   <header>
     <div class="header-inner">
       <a href="../index.html" class="back-link">← 一覧</a>
-      <h1 class="header-title">循環作動薬 γ計算</h1>
+      <h1 class="header-title">循環作動薬 持続投与換算</h1>
       <div class="header-spacer"></div>
     </div>
   </header>
@@ -781,10 +781,13 @@
     <!-- 2. 製剤・希釈規格選択（スナップカード＋セレクト連動） -->
     <section class="card">
       <div class="section-label">
-        <span>製剤・希釈規格（横スクロールで選択）</span>
+        <span>適応・製剤・希釈規格</span>
         <span id="drugCategoryTag" class="badge badge-prefilled">昇圧</span>
       </div>
 
+      <label class="field-label" for="indication">成人・持続静注の適応（変更時は投与量を再入力）</label>
+      <select id="indication"></select>
+      <p id="clinicalNote" class="guide-box-body" style="margin:8px 0 14px;color:#854d0e"></p>
       <div id="presetPicker" class="preset-picker"></div>
 
       <select id="presetSelect" aria-label="製剤・希釈規格の選択"></select>
@@ -817,7 +820,7 @@
     <section class="card">
       <div class="section-label">
         <span>患者体重</span>
-        <span style="font-size:0.72rem; font-weight:600;">1 γ = 1 µg/kg/min</span>
+        <span style="font-size:0.72rem; font-weight:600;"><span id="weightHint">1 γ = 1 µg/kg/min</span></span>
       </div>
 
       <div class="weight-row">
@@ -917,11 +920,11 @@
       </div>
       <div class="guide-grid">
         <div class="guide-box guide-start">
-          <div class="guide-box-title">一般的な開始量</div>
+          <div class="guide-box-title">開始時の確認</div>
           <p id="guideStart" class="guide-box-body"></p>
         </div>
         <div class="guide-box guide-range">
-          <div class="guide-box-title">常用域・上限目安</div>
+          <div class="guide-box-title">用量と適用範囲</div>
           <p id="guideRange" class="guide-box-body"></p>
         </div>
         <div class="guide-box guide-titrate guide-full">
@@ -938,14 +941,14 @@
     <!-- 6. 早見表（γ ⇔ mL/h） -->
     <section class="card">
       <div class="section-label">
-        <span>γ ⇔ mL/h 早見表（行タップで反映）</span>
+        <span id="tableTitle">γ ⇔ mL/h 早見表（行タップで反映）</span>
         <span id="tableMeta" style="font-size:0.72rem; font-weight:600;"></span>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>投与量 (γ)</th>
+              <th id="tableUnit">投与量 (γ)</th>
               <th>流量 (mL/h)</th>
               <th>交換目安 (時間)</th>
             </tr>
@@ -958,7 +961,7 @@
 
   <footer>
     ※ 計算結果は必ずダブルチェックし、施設プロトコル・添付文書と照合してください。<br />
-    計算式：流量(mL/h) = γ × 体重(kg) × 0.06 ÷ 濃度(mg/mL)
+    <span id="formula"></span>
   </footer>
 
   <!-- トースト -->
@@ -978,13 +981,13 @@
           defaultGamma: 0.05,
           step: 0.02,
           sliderMax: 0.6,
-          warnLimit: 0.3,
-          maxLimit: 0.5,
           tableSteps: [0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5],
-          startGuide: "0.02〜0.05 γ（敗血症性ショック等では0.05 γ開始が多い）",
-          titrateGuide: "MAP ≥ 65 mmHg等を目安に5〜15分ごとに0.02〜0.05 γずつ増減。漸減時は急激な中止を避け0.02〜0.05 γずつ減量。",
-          rangeGuide: "0.02〜0.3 γ（上限目安 0.5〜1.0 γ。0.25〜0.5 γ以上でバソプレシン併用やステロイド検討）",
-          cautionGuide: "原則中心静脈（CV）から投与。緊急末梢投与時は太い静脈で短時間とし血管外漏出を厳重監視。",
+          context: "敗血症性ショック",
+          startGuide: "0.02〜0.05 γは実務例。初期表示は0.05 γ。",
+          titrateGuide: "初期MAP 65 mmHgを目安に灌流・病態で個別化。増量が続く場合はバソプレシン併用を検討。",
+          rangeGuide: "0.3・0.5 γは本ツールの高用量注意点。絶対上限ではありません。",
+          cautionGuide: "末梢開始時は投与部位と漏出を頻回に確認。長期化・増量時は中心静脈路を検討。",
+          limits: null,
           presets: [
             { id: "nad-3a", label: "3A(3mg) / 50mL", mg: 3, ml: 50, prefilled: false, std: true },
             { id: "nad-5a", label: "5A(5mg) / 50mL（高濃度）", mg: 5, ml: 50, prefilled: false, std: false },
@@ -1001,13 +1004,13 @@
           defaultGamma: 3,
           step: 1,
           sliderMax: 20,
-          warnLimit: 10,
-          maxLimit: 20,
           tableSteps: [1, 2, 3, 5, 7, 10, 15],
-          startGuide: "1〜5 γ（徐脈・低血圧では3〜5 γ開始が多い）",
-          titrateGuide: "血圧・心拍数を見ながら5〜15分ごとに1〜2 γずつ増減。",
-          rangeGuide: "1〜20 γ（1〜3 γ: DA作用、3〜10 γ: β1優位、>10 γ: α1優位）",
-          cautionGuide: "頻脈性不整脈に注意。敗血症性ショックの第一選択はノルアドレナリンであり、主に症候性徐脈などで使用。0.3%製剤は体重50kgで「1 mL/h = 1 γ」。",
+          context: "急性循環不全",
+          startGuide: "国内添付文書では通常1〜5 γ。",
+          titrateGuide: "血圧・心拍数・末梢灌流を確認して調節。",
+          rangeGuide: "国内添付文書では必要時20 γまで。",
+          cautionGuide: "頻脈性不整脈に注意。敗血症性ショックではノルアドレナリンが第一選択。",
+          limits: [1,20],
           presets: [
             { id: "doa-03s", label: "イノバン注 0.3% シリンジ", mg: 150, ml: 50, prefilled: true, std: true },
             { id: "doa-01s", label: "イノバン注 0.1% シリンジ", mg: 50, ml: 50, prefilled: true, std: false },
@@ -1024,13 +1027,13 @@
           defaultGamma: 2,
           step: 1,
           sliderMax: 20,
-          warnLimit: 10,
-          maxLimit: 20,
           tableSteps: [1, 2, 3, 5, 7, 10, 15],
-          startGuide: "1〜3 γ（低心拍出量症候群・心原性ショック）",
-          titrateGuide: "血行動態・尿量・心拍数を確認しながら10〜15分ごとに1〜2 γずつ増減。",
-          rangeGuide: "1〜10 γ（最大20 γ）",
-          cautionGuide: "β2作用による末梢血管拡張で血圧低下することがあり、低血圧合併時はノルアドレナリン併用を検討。頻脈・心室性不整脈・心筋酸素消費量増大に注意。β遮断薬内服中では効果減弱。",
+          context: "急性循環不全・心収縮力増強",
+          startGuide: "通常1〜5 γ。初期表示は2 γ。",
+          titrateGuide: "血行動態・尿量・心拍数で調節。",
+          rangeGuide: "国内添付文書では必要時20 γまで。",
+          cautionGuide: "血圧低下、頻脈性不整脈、心筋酸素消費量増加に注意。",
+          limits: [1,20],
           presets: [
             { id: "dob-03s", label: "ドブポン注 0.3% シリンジ", mg: 150, ml: 50, prefilled: true, std: true },
             { id: "dob-01s", label: "ドブポン注 0.1% シリンジ", mg: 50, ml: 50, prefilled: true, std: false },
@@ -1048,13 +1051,13 @@
           defaultGamma: 0.02,
           step: 0.01,
           sliderMax: 0.5,
-          warnLimit: 0.3,
-          maxLimit: 0.5,
           tableSteps: [0.01, 0.02, 0.05, 0.1, 0.2, 0.3],
-          startGuide: "0.01〜0.05 γ（アナフィラキシー遷延・難治性ショック・症候性徐脈）",
-          titrateGuide: "5〜15分ごとに0.01〜0.05 γずつ調整。",
-          rangeGuide: "0.01〜0.3 γ（上限目安 0.5 γ）",
-          cautionGuide: "頻脈、不整脈、高血糖、乳酸値上昇（β2刺激による好気性解糖亢進）、低K血症に注意。原則CV投与。",
+          context: "ショック・持続静注",
+          startGuide: "0.02〜0.05 γは換算例。徐脈には適応を切り替えてください。",
+          titrateGuide: "循環動態を連続監視し院内手順に従う。",
+          rangeGuide: "0.3・0.5 γは本ツールの注意点。絶対上限ではありません。",
+          cautionGuide: "心停止時のボーラスには使用不可。不整脈・乳酸上昇・低K血症に注意。",
+          limits: null,
           presets: [
             { id: "ad-3a", label: "3A(3mg) / 50mL", mg: 3, ml: 50, prefilled: false, std: true },
             { id: "ad-5a", label: "5A(5mg) / 50mL（高濃度）", mg: 5, ml: 50, prefilled: false, std: false },
@@ -1070,19 +1073,19 @@
           defaultGamma: 0.5,
           step: 0.5,
           sliderMax: 10,
-          warnLimit: 6,
-          maxLimit: 10,
-          tableSteps: [0.5, 1, 2, 3, 4, 6, 8],
-          startGuide: "0.5〜1.0 γ（高血圧緊急症・脳出血など）",
-          titrateGuide: "血圧を5〜15分ごとに確認しながら0.5〜1.0 γずつ増減。目標血圧到達後は速やかに維持量へ減量。",
-          rangeGuide: "0.5〜6 γ（最大10 γ）",
-          cautionGuide: "高濃度での末梢投与は静脈炎・血管痛を起こしやすいため0.1〜0.2 mg/mL希釈またはCV投与が安全。反射性頻脈・頭蓋内圧上昇に注意。",
+          tableSteps: [0.5, 1, 2, 3, 4, 6],
+          context: "高血圧性緊急症",
+          startGuide: "0.5 γから開始。",
+          titrateGuide: "目標血圧と降圧速度は原疾患ごとに確認。",
+          rangeGuide: "国内添付文書の点滴範囲は0.5〜6 γ。",
+          cautionGuide: "点滴濃度は0.1〜0.2 mg/mL。末梢投与では静脈炎・漏出に注意。反射性頻脈も監視。",
+          limits: [0.5,6],
           presets: [
-            { id: "nic-5x", label: "5倍希釈 10mg / 50mL（末梢標準）", mg: 10, ml: 50, prefilled: false, std: true },
-            { id: "nic-10x", label: "10倍希釈 10mg / 100mL（末梢安全）", mg: 10, ml: 100, prefilled: false, std: false },
-            { id: "nic-2x", label: "2倍希釈 25mg / 50mL", mg: 25, ml: 50, prefilled: false, std: false },
-            { id: "nic-50", label: "原液 50mg / 50mL（CV推奨）", mg: 50, ml: 50, prefilled: false, std: false },
-            { id: "nic-25", label: "原液 25mg / 25mL（CV推奨）", mg: 25, ml: 25, prefilled: false, std: false },
+            { id: "nic-5x", label: "5倍希釈 10mg / 50mL", mg: 10, ml: 50, prefilled: false, std: true },
+            { id: "nic-10x", label: "10倍希釈 10mg / 100mL", mg: 10, ml: 100, prefilled: false, std: false },
+            { id: "nic-2x", label: "2倍希釈 25mg / 50mL（点滴濃度は添付文書外）", mg: 25, ml: 50, prefilled: false, std: false },
+            { id: "nic-50", label: "原液 50mg / 50mL（点滴濃度は添付文書外）", mg: 50, ml: 50, prefilled: false, std: false },
+            { id: "nic-25", label: "原液 25mg / 25mL（点滴濃度は添付文書外）", mg: 25, ml: 25, prefilled: false, std: false },
             { id: "custom", label: "カスタム希釈（任意mg / mL）", mg: 10, ml: 50, prefilled: false, custom: true }
           ]
         },
@@ -1094,13 +1097,13 @@
           defaultGamma: 0.2,
           step: 0.1,
           sliderMax: 5,
-          warnLimit: 3,
-          maxLimit: 5,
-          tableSteps: [0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0],
-          startGuide: "0.1〜0.3 γ（急性心不全・急性冠症候群）",
-          titrateGuide: "血圧低下に注意しながら5〜10分ごとに0.1〜0.5 γずつ増減。",
-          rangeGuide: "0.1〜3 γ（最大5 γ）",
-          cautionGuide: "PVC製ルートに吸着するため専用（非PVC）ルートを使用。24〜48時間で耐性が出現。PDE5阻害薬（シルデナフィル等）併用禁忌。右室梗塞では過度な降圧に注意。",
+          tableSteps: [0.05, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0],
+          context: "急性心不全",
+          startGuide: "国内添付文書の開始量は0.05〜0.1 γ。初期表示0.2 γは換算例で開始量ではありません。",
+          titrateGuide: "血圧・充満圧を監視し5〜15分ごとに0.1〜0.2 γずつ増量。",
+          rangeGuide: "循環動態に応じて維持。手術時の開始量を一律の上限にしない。",
+          cautionGuide: "PDE5阻害薬・リオシグアト併用禁忌。右室梗塞疑い・低血圧では投与を避ける。吸着の少ないルートを確認。",
+          limits: null,
           presets: [
             { id: "ntg-m50", label: "ミリスロール注 25mg/50mL", mg: 25, ml: 50, prefilled: false, std: true },
             { id: "ntg-m100", label: "ミリスロール注 50mg/100mL", mg: 50, ml: 100, prefilled: false, std: false },
@@ -1116,13 +1119,13 @@
           defaultGamma: 0.025,
           step: 0.025,
           sliderMax: 0.2,
-          warnLimit: 0.1,
-          maxLimit: 0.2,
           tableSteps: [0.0125, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2],
-          startGuide: "0.025〜0.05 γ（低血圧リスクが高い場合は0.0125〜0.025 γから慎重開始）",
-          titrateGuide: "血圧・尿量を監視しながら0.025〜0.05 γずつ調整。血圧低下時は速やかに減量・中止。",
-          rangeGuide: "0.025〜0.1 γ（最大0.2 γ）",
-          cautionGuide: "1バイアルを注射用水5mLで溶解。溶解液を含めて表示の全量になるよう、生食または5%ブドウ糖液で希釈。過度な低血圧に注意。",
+          context: "急性心不全",
+          startGuide: "0.025 γは国内の低用量開始例。添付文書の通常量は0.1 γ。",
+          titrateGuide: "血圧・尿量・循環動態で調節。重篤な低血圧・心原性ショックでは禁忌。",
+          rangeGuide: "添付文書では最大0.2 γ。JCS/JHFS 2025ではルーチン使用を推奨しない。",
+          cautionGuide: "1バイアルを注射用水5mLで溶解。溶解液を含めて表示の全量になるよう、生食または5%ブドウ糖液で希釈。",
+          limits: null,
           presets: [
             { id: "hanp-1v20", label: "1V(1mg) 溶解後に希釈・全量20mL", mg: 1, ml: 20, prefilled: false, std: true },
             { id: "hanp-2v40", label: "2V(2mg) 溶解後に希釈・全量40mL", mg: 2, ml: 40, prefilled: false, std: false },
@@ -1139,13 +1142,13 @@
           defaultGamma: 1,
           step: 1,
           sliderMax: 10,
-          warnLimit: 10,
-          maxLimit: 10,
           tableSteps: [1, 2, 3, 5, 7, 10],
-          startGuide: "1 γ（心機能低下例のAF/AFL・敗血症性頻脈は負荷なし1 γ開始）",
-          titrateGuide: "心拍数・血圧を監視しながら5〜10分ごとに1〜2 γずつ増減。徐脈・低血圧時は速やかに減量または中止（半減期約4分）。",
-          rangeGuide: "1〜10 γ（心機能低下例のAF/AFLでは最大10 γ）",
-          cautionGuide: "心機能低下例では急速負荷（ローディング）を避け1 γから慎重に漸増。喘息・高度房室ブロック・洞不全症候群に注意。",
+          context: "心機能低下例のAF・AFL",
+          startGuide: "負荷なしで1 γから開始。",
+          titrateGuide: "心拍数・血圧・心電図を監視し慎重に調節。徐脈・低血圧に注意。",
+          rangeGuide: "この適応では1〜10 γ。周術期の用法とは異なります。",
+          cautionGuide: "心機能、伝導障害、気管支攣縮リスクを確認。",
+          limits: [1,10],
           presets: [
             { id: "land-50", label: "50mg / 50mL", mg: 50, ml: 50, prefilled: false, std: true },
             { id: "land-150", label: "150mg / 50mL（高濃度）", mg: 150, ml: 50, prefilled: false, std: false },
@@ -1161,13 +1164,13 @@
           defaultGamma: 0.25,
           step: 0.125,
           sliderMax: 0.75,
-          warnLimit: 0.5,
-          maxLimit: 0.75,
           tableSteps: [0.125, 0.25, 0.375, 0.5, 0.625, 0.75],
-          startGuide: "0.25 γ（低血圧リスクがあるため負荷投与せず0.125〜0.25 γ開始が一般的）",
-          titrateGuide: "血行動態・血圧をみながら0.125 γずつ増減。",
-          rangeGuide: "0.25〜0.5 γ（最大0.75 γ）",
-          cautionGuide: "主に腎排泄型のため腎機能低下（CKD/AKI）では蓄積による遷延性低血圧・不整脈に要注意（減量検討）。β遮断薬内服中でも強心作用を発揮。",
+          context: "急性心不全・持続投与",
+          startGuide: "状態によって負荷を省略可能。腎機能低下時は0.25 γ開始など慎重に。",
+          titrateGuide: "血圧・心電図・尿量・腎機能・電解質を監視して調節。",
+          rangeGuide: "国内添付文書の持続量は0.25〜0.75 γ。0.125 γは範囲外。",
+          cautionGuide: "CKD・AKI・透析では蓄積による低血圧・不整脈に注意。透析条件・残腎機能を確認し個別に判断。",
+          limits: [0.25,0.75],
           presets: [
             { id: "mil-k", label: "ミルリーラK点滴静注 バッグ", mg: 22.5, ml: 150, prefilled: true, std: false },
             { id: "mil-1a", label: "1A(10mg) / 50mL（標準希釈）", mg: 10, ml: 50, prefilled: false, std: true },
@@ -1178,14 +1181,13 @@
         },
         {
           id: "custom_drug",
+          context: "任意換算",
           name: "カスタム薬剤",
           brand: "任意のγ計算",
           category: "自由設定",
           defaultGamma: 1,
           step: 0.5,
           sliderMax: 10,
-          warnLimit: null,
-          maxLimit: null,
           tableSteps: [0.05, 0.1, 0.25, 0.5, 1, 2, 5],
           startGuide: "使用する薬剤の添付文書・施設プロトコルに従ってください。",
           titrateGuide: "バイタルサインを継続的に監視しながら慎重に調整してください。",
@@ -1256,8 +1258,79 @@
         toast: document.getElementById("toast")
       };
 
+      // 適応を変更したときだけ上書きする項目。単位は換算・逆算・早見表・コピーで共有。
+      const variants = {
+        doa: {
+          brady: { context: "症候性徐脈（AHA 2025）", defaultGamma: 5, limits: [5,20],
+            startGuide: "循環不全を伴いアトロピン無効時の選択肢。経皮ペーシング等も検討。",
+            rangeGuide: "AHA成人徐脈手順で5〜20 γ。体重を用いる。", tableSteps: [5,7,10,15,20] }
+        },
+        ad: {
+          brady: { context: "症候性徐脈（AHA 2025）", fixed: true, defaultGamma: 2, limits: [2,10],
+            sliderMax: 10, step: 1, tableSteps: [2,4,6,8,10],
+            startGuide: "循環不全を伴いアトロピン無効時の選択肢。経皮ペーシング等も検討。",
+            rangeGuide: "2〜10 µg/min。体重を掛けない固定単位で入力。", cautionGuide: "心電図・血圧を監視。心停止時のボーラス量とは異なります。" },
+          anaphylaxis: { context: "難治性アナフィラキシー", defaultGamma: null, tableSteps: [],
+            startGuide: "初期対応は筋注。適切な筋注2回後も呼吸・循環障害が続く場合は専門家へ応援要請。",
+            rangeGuide: "院内の難治例プロトコルで濃度・投与速度を確認。", cautionGuide: "初期の筋注には使用不可。持続静注は経験のある医師が専用ライン・ポンプで心電図、血圧、SpO₂を連続監視。" }
+        },
+        nic: {
+          surgery: { context: "手術時の異常高血圧", defaultGamma: 2, limits: null,
+            startGuide: "点滴開始時2〜10 γ。", rangeGuide: "開始量の範囲。維持量は血圧で調節。", tableSteps: [2,4,6,8,10] },
+          hf: { context: "急性心不全", defaultGamma: 1, limits: [0.5,2], sliderMax: 2,
+            startGuide: "1 γで点滴。", rangeGuide: "国内添付文書では0.5〜2 γ。", tableSteps: [0.5,1,1.5,2] }
+        },
+        ntg: {
+          angina: { context: "不安定狭心症", startGuide: "国内添付文書の開始量は0.1〜0.2 γ。",
+            titrateGuide: "発作・血圧を確認し約5分ごとに0.1〜0.2 γずつ増量。", rangeGuide: "維持量は1〜2 γ。" }
+        },
+        land: {
+          sepsis: { context: "敗血症に伴う頻脈性不整脈", limits: [1,20], sliderMax: 20, tableSteps: [1,2,3,5,10,15,20],
+            startGuide: "感染・呼吸・循環管理後、MAP 65 mmHg以上を維持しても持続する場合を目安に心機能を確認。1 γから。",
+            rangeGuide: "国内添付文書では最大20 γ。敗血症性ショック自体の治療には推奨されない（SSC 2026）。",
+            cautionGuide: "代償性頻脈を除外。ICU等で心電図・心拍数・血圧を監視。循環不全悪化時は直ちに中止し循環管理。" }
+        }
+      };
+      const indication = document.getElementById("indication");
       function getCurrentDrug() {
-        return DRUGS.find((d) => d.id === state.drugId) || DRUGS[0];
+        const base = DRUGS.find(d => d.id === state.drugId) || DRUGS[0];
+        return { ...base, ...variants[base.id]?.[indication.value] };
+      }
+
+      function doseUnit(drug) {
+        return drug.fixed ? "µg/min" : "γ";
+      }
+
+      function doseFactor(drug) {
+        // µg/min → mg/h。γのときだけ体重を掛ける。
+        if (drug.fixed) return 0.06;
+        return state.weight >= 1 && state.weight <= 250 ? state.weight * 0.06 : NaN;
+      }
+
+      function warnings(drug, dose) {
+        const notes = [];
+        const { g, conc } = dose;
+        const unit = doseUnit(drug);
+        if (drug.limits && g > 0) {
+          const [lo, hi] = drug.limits;
+          if (g < lo - 1e-10 || g > hi + 1e-10)
+            notes.push("適応別の範囲外（" + lo + "〜" + hi + " " + unit + "）。用量・単位を再確認。");
+        }
+        if (["nad","ad"].includes(drug.id) && !drug.fixed && g >= 0.3 - 1e-10)
+          notes.push("高用量（" + (g >= 0.5 - 1e-10 ? "0.5" : "0.3") + " γ以上）。絶対上限ではありません。循環動態・併用薬を再評価。");
+        if (["doa","dob"].includes(drug.id) && g > 10 + 1e-10) notes.push("高用量。頻脈・不整脈を監視。");
+        if (drug.id === "nic" && (conc < 0.1 - 1e-10 || conc > 0.2 + 1e-10))
+          notes.push("点滴濃度が添付文書の0.1〜0.2 mg/mLから外れます。中心静脈でも院内手順を確認。");
+        if (drug.id === "nic" && indication.value === "surgery" && g > 0 && (g < 2 - 1e-10 || g > 10 + 1e-10))
+          notes.push("点滴開始時の目安は2〜10 γ。維持時は血圧で調節。");
+        if (drug.id === "ntg" || drug.id === "mil" || indication.value === "sepsis" || indication.value === "anaphylaxis") notes.push(drug.cautionGuide);
+        if (drug.id === "mil" && g > 0.5 + 1e-10) notes.push("0.5 γ超。血圧・心電図・腎機能を再確認。");
+        if (drug.id === "hanp" && g > 0.1 + 1e-10) notes.push("通常量0.1 γを超過。");
+        if (drug.id === "ntg" && g > 3) notes.push("高用量。適応・血圧・単位を再確認。");
+        if (drug.id === "hanp" && g > 0.2 + 1e-10) notes.push("最大0.2 γを超過。");
+        if (drug.id === "hanp") notes.push("ルーチン使用は推奨されません。通常量0.1 γ、最大0.2 γ。低用量例と区別。");
+        if (drug.fixed) notes.push("固定単位 µg/min。体重を掛けません。");
+        return notes;
       }
 
       function getCurrentPreset() {
@@ -1315,6 +1388,11 @@
        */
       function selectDrug(drugId) {
         state.drugId = drugId;
+        const base = DRUGS.find(d => d.id === drugId);
+        indication.replaceChildren(new Option(base.context, "base"));
+        for (const [key, item] of Object.entries(variants[drugId] || {}))
+          indication.add(new Option(item.context, key));
+        indication.disabled = indication.options.length === 1;
         const drug = getCurrentDrug();
         const stdPreset = drug.presets.find((p) => p.std) || drug.presets[0];
         state.presetId = stdPreset.id;
@@ -1344,7 +1422,7 @@
           const conc = p.mg / p.ml;
           const badges = [];
           if (p.prefilled) badges.push('<span class="badge badge-prefilled">プレフィルド</span>');
-          if (p.std) badges.push('<span class="badge badge-std">標準</span>');
+          if (p.std) badges.push('<span class="badge badge-std">初期選択</span>');
           if (p.custom) badges.push('<span class="badge badge-custom">自由入力</span>');
           return `
             <button type="button" class="preset-card ${p.id === state.presetId ? "active" : ""}" data-pid="${p.id}">
@@ -1361,7 +1439,7 @@
 
         // 連動セレクトボックス
         el.presetSelect.innerHTML = drug.presets.map((p) => {
-          const tag = p.prefilled ? "【プレフィルド】" : p.std ? "【標準】" : "";
+          const tag = p.prefilled ? "【プレフィルド】" : p.std ? "【初期選択】" : "";
           const info = p.custom ? "" : ` (${p.mg}mg/全量${p.ml}mL)`;
           return `<option value="${p.id}" ${p.id === state.presetId ? "selected" : ""}>${tag}${p.label}${info}</option>`;
         }).join("");
@@ -1390,7 +1468,7 @@
         el.drugMgInput.value = state.mg;
         el.volumeMlInput.value = state.ml;
         el.weightInput.value = state.weight;
-        el.gammaInput.value = state.gamma;
+        el.gammaInput.value = state.gamma ?? "";
         el.rateInput.value = state.rate ?? "";
 
         // スライダー範囲
@@ -1398,18 +1476,44 @@
         el.gammaSlider.max = drug.sliderMax;
         el.gammaSlider.step = drug.step / 2 >= 0.005 ? drug.step / 2 : drug.step;
         el.gammaSlider.value = Math.min(state.gamma, drug.sliderMax);
-        el.sliderMinLabel.textContent = "0 γ";
-        el.sliderMidLabel.textContent = `${fmt(drug.sliderMax / 2, 3)} γ`;
-        el.sliderMaxLabel.textContent = `${fmt(drug.sliderMax, 3)} γ`;
-        el.btnResetStartGamma.textContent = `↺ 開始量目安 (${drug.defaultGamma} γ) に戻す`;
+        el.sliderMinLabel.textContent = "0 " + doseUnit(drug);
+        el.sliderMidLabel.textContent = `${fmt(drug.sliderMax / 2, 3)} ${doseUnit(drug)}`;
+        el.sliderMaxLabel.textContent = `${fmt(drug.sliderMax, 3)} ${doseUnit(drug)}`;
+        el.btnResetStartGamma.textContent = drug.defaultGamma === null ? "" : `↺ 換算例 (${drug.defaultGamma} ${doseUnit(drug)}) に戻す`;
       }
 
       /**
        * ガイドカードの描画
        */
+      indication.addEventListener("change", () => {
+        state.gamma = null;
+        state.rate = null;
+        syncInputsFromState();
+        renderGuide();
+        recalculate();
+      });
+
       function renderGuide() {
         const drug = getCurrentDrug();
-        el.guideHeaderTitle.textContent = `${drug.name}（${drug.brand}）投与ガイド`;
+        const unit = doseUnit(drug);
+        const byId = id => document.getElementById(id);
+        el.guideHeaderTitle.textContent = drug.name + " · " + drug.context;
+        byId("clinicalNote").textContent = drug.startGuide + " " + drug.rangeGuide;
+        byId("weightHint").textContent = drug.fixed ? "固定単位・体重は計算に不使用" : "1 γ = 1 µg/kg/min";
+        byId("formula").textContent = "流量(mL/h) = " + (drug.fixed ? "投与量(µg/min)" : "γ × 体重(kg)") + " × 0.06 ÷ 濃度(mg/mL)";
+        el.tabGammaToMl.textContent = unit + " → mL/h";
+        el.tabMlToGamma.textContent = "mL/h → " + unit;
+        document.querySelector('label[for="gammaInput"]').textContent = drug.fixed ? "目標投与量（µg/min・体重換算なし）" : "目標投与量 (γ = µg/kg/min)";
+        el.gammaInput.nextElementSibling.textContent = unit;
+        el.gammaInput.style.paddingRight = drug.fixed ? "70px" : "";
+        el.gammaInput.parentElement.style.minWidth = "0";
+        el.gammaPlus.setAttribute("aria-label", unit + " を増やす");
+        el.gammaMinus.setAttribute("aria-label", unit + " を減らす");
+        byId("tableTitle").textContent = unit + " ⇔ mL/h 換算例（行タップで反映）";
+        byId("tableUnit").textContent = "投与量 (" + unit + ")";
+        byId("tableTitle").closest("section").hidden = !drug.tableSteps.length;
+        el.gammaSlider.closest(".range-wrap").hidden = drug.defaultGamma === null;
+        el.btnResetStartGamma.hidden = drug.defaultGamma === null;
         el.guideStart.textContent = drug.startGuide;
         el.guideRange.textContent = drug.rangeGuide;
         el.guideTitrate.textContent = drug.titrateGuide;
@@ -1420,14 +1524,15 @@
        * メイン計算＆出力更新
        */
       function calculateDose() {
-        const { mg, ml, weight } = state;
+        const { mg, ml } = state;
+        const factor = doseFactor(getCurrentDrug());
         const forward = state.mode === "gammaToMl";
         const input = forward ? state.gamma : state.rate;
-        if (![mg, ml, weight, input].every(Number.isFinite) ||
-            mg < 0.01 || ml < 1 || weight < 1 || weight > 250 || input < 0) return null;
+        if (![mg, ml, factor, input].every(Number.isFinite) ||
+            mg < 0.01 || ml < 1 || input < 0) return null;
         const conc = mg / ml;
-        const g = forward ? input : input * conc / (weight * 0.06);
-        const r = forward ? input * weight * 0.06 / conc : input;
+        const g = forward ? input : input * conc / factor;
+        const r = forward ? input * factor / conc : input;
         if (!(conc > 0) || ![r, g, conc * 1000, r * conc * 1000].every(Number.isFinite)) return null;
         return { conc, g, r };
       }
@@ -1451,19 +1556,19 @@
         if (validBase) {
           if (state.mode === "gammaToMl") {
 
-            el.resultLabel.textContent = "設定するポンプ流量";
+            el.resultLabel.textContent = drug.name + " · 流量換算 (" + doseUnit(drug) + " → mL/h)";
             el.resultBig.textContent = fmtFixed(calcRate, 2);
             el.resultUnit.textContent = "mL/h";
           } else {
 
-            el.resultLabel.textContent = "現在の投与量 (γ)";
+            el.resultLabel.textContent = drug.name + " · 現在の投与量";
             el.resultBig.textContent = fmtGamma(calcGamma, drug);
-            el.resultUnit.textContent = "γ";
+            el.resultUnit.textContent = doseUnit(drug);
           }
         } else {
           el.resultLabel.textContent = state.mode === "mlToGamma" && state.rate === null
             ? "計算保留：" + drug.name + "の濃度を確認し、ポンプの実測流量を入力"
-            : "計算保留：薬剤量・調製後全量・体重・投与量を確認";
+            : "計算保留：薬剤量・調製後全量・" + (drug.fixed ? "" : "体重・") + "投与量を確認";
           el.resultUnit.textContent = "";
           el.resultBig.textContent = "—";
         }
@@ -1480,16 +1585,9 @@
           el.subHourlyDose.textContent = validBase ? "0 µg/h" : "—";
         }
 
-        // 常用域・上限超過アラート
-        if (validBase && drug.maxLimit !== null && calcGamma > drug.maxLimit) {
-          el.limitAlert.textContent = `⚠ 上限目安 (${drug.maxLimit} γ) を超過しています（現在 ${fmtGamma(calcGamma, drug)} γ）。希釈濃度・体重・投与量を必ず再確認してください。`;
-          el.limitAlert.classList.add("show");
-        } else if (validBase && drug.warnLimit !== null && calcGamma > drug.warnLimit) {
-          el.limitAlert.textContent = `⚠ 常用域 (${drug.warnLimit} γ) を超える高用量域です（現在 ${fmtGamma(calcGamma, drug)} γ）。血行動態・併用薬・血管外漏出に厳重注意してください。`;
-          el.limitAlert.classList.add("show");
-        } else {
-          el.limitAlert.classList.remove("show");
-        }
+        const notes = dose ? warnings(drug, dose) : [];
+        el.limitAlert.textContent = notes.join(" ");
+        el.limitAlert.classList.toggle("show", notes.length > 0);
 
         // 体重プリセットのアクティブ表示更新
         el.weightPills.forEach((btn) => {
@@ -1504,7 +1602,7 @@
        * 早見表（γ ⇔ mL/h）の描画
        */
       function renderQuickTable(drug, validBase, concMgMl, ml, weight, currentGamma) {
-        el.tableMeta.textContent = validBase ? `体重 ${fmt(weight, 1)}kg / ${fmt(concMgMl, 3)}mg/mL` : "";
+        el.tableMeta.textContent = validBase ? (drug.fixed ? "固定単位" : "体重 " + fmt(weight, 1) + "kg") + " / " + fmt(concMgMl, 3) + "mg/mL" : "";
         if (!validBase) {
           el.quickTableBody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;">数値を入力してください</td></tr>';
           return;
@@ -1522,12 +1620,12 @@
         });
 
         el.quickTableBody.innerHTML = drug.tableSteps.map((g, idx) => {
-          const r = (g * weight * 0.06) / concMgMl;
+          const r = g * doseFactor(drug) / concMgMl;
           const h = r > 0 ? ml / r : 0;
           const isHighlight = idx === closestIdx && currentGamma > 0;
           return `
             <tr class="clickable-row ${isHighlight ? "highlight-row" : ""}" data-gamma="${g}">
-              <td>${g} γ</td>
+              <td>${g} ${doseUnit(drug)}</td>
               <td>${fmtFixed(r, 2)} mL/h</td>
               <td>${h >= 100 ? fmt(h, 0) : fmtFixed(h, 1)} h</td>
             </tr>
@@ -1543,7 +1641,7 @@
             el.gammaInput.value = g;
             el.gammaSlider.value = Math.min(g, drug.sliderMax);
             recalculate();
-            showToast(`${g} γ を反映しました`);
+            showToast(`${g} ${doseUnit(drug)} を反映しました`);
           });
         });
       }
@@ -1560,7 +1658,7 @@
           el.rateInput.value = state.rate ?? "";
         } else {
           const drug = getCurrentDrug();
-          state.gamma = dose ? Number(dose.g.toFixed(drug.step < 0.05 ? 4 : 2)) : null;
+          state.gamma = dose ? Number(fmtGamma(dose.g, drug)) : null;
           el.gammaInput.value = state.gamma ?? "";
           el.gammaSlider.value = Math.min(state.gamma ?? 0, drug.sliderMax);
         }
@@ -1588,12 +1686,13 @@
         const hours = r > 0 ? state.ml / r : 0;
 
         const text = [
-          `【循環作動薬 γ計算】`,
+          `【循環作動薬 持続投与換算】${drug.context}`,
           `薬剤: ${drug.name}（${drug.brand}）`,
           `規格: ${preset.custom ? "カスタム希釈" : preset.label}（${state.mg}mg / 全量${state.ml}mL, ${fmt(conc, 3)}mg/mL）`,
-          `体重: ${fmt(state.weight, 1)} kg`,
-          `投与量: ${fmtGamma(g, drug)} γ ＝ 流量 ${fmtFixed(r, 2)} mL/h`,
-          `交換目安: 約 ${hours > 0 ? fmtFixed(hours, 1) : "—"} 時間 / 本`
+          drug.fixed ? "固定単位（体重換算なし）" : `体重: ${fmt(state.weight, 1)} kg`,
+          `投与量: ${fmtGamma(g, drug)} ${doseUnit(drug)} ＝ 流量 ${fmtFixed(r, 2)} mL/h`,
+          `交換目安: 約 ${hours > 0 ? fmtFixed(hours, 1) : "—"} 時間 / 本`,
+          ...warnings(drug, dose)
         ].join("\n");
 
         const ta = document.createElement("textarea");
@@ -1665,6 +1764,7 @@
       });
 
       el.gammaMinus.addEventListener("click", () => {
+        if (state.gamma === null) return;
         const drug = getCurrentDrug();
         state.gamma = Math.max(0, Number((state.gamma - drug.step).toFixed(4)));
         el.gammaInput.value = state.gamma;
@@ -1673,6 +1773,7 @@
       });
 
       el.gammaPlus.addEventListener("click", () => {
+        if (state.gamma === null) return;
         const drug = getCurrentDrug();
         state.gamma = Number((state.gamma + drug.step).toFixed(4));
         el.gammaInput.value = state.gamma;

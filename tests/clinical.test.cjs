@@ -284,3 +284,40 @@ check('acs-checklist', async function hold(p, text, fill) {
   await p.click('#btnConfirmReset');
   assert.doesNotMatch(await panel(), /保留/);
 });
+
+check('steroid-cover', async function usualDose(p, text, fill) {
+  await p.click('[data-stress="minor"]');
+  await p.click('[data-val="po"]');
+  await fill('doseInput', 40);
+  assert.equal(await text('pslEquiv'), '40.0');
+  assert.equal(await text('hcEquiv'), '160.0');
+  assert.match(await text('riskTitle'), /高リスク/);
+  async function verify(expected) {
+    for (const id of ['timelineContainer', 'summaryPreview']) {
+      assert.ok((await text(id)).includes(expected), await text(id));
+    }
+  }
+  await verify('通常量（プレドニゾロン (PSL) 40.0 mg）');
+  await p.evaluate(() => {
+    document.execCommand = cmd => {
+      if (cmd !== 'copy') return false;
+      window.copied = document.querySelector('textarea').value;
+      return true;
+    };
+  });
+  await p.click('#copyBtn');
+  assert.equal(await p.evaluate(() => window.copied), await text('summaryPreview'));
+  await p.click('[data-stress="moderate"]');
+  await verify('通常の維持量（プレドニゾロン (PSL) 40.0 mg/日）');
+  await fill('doseInput', '');
+  assert.equal(await text('summaryPreview'), '');
+  await fill('doseInput', 2.5);
+  await verify('通常の維持量（プレドニゾロン (PSL) 2.5 mg/日）');
+  await p.selectOption('#drugSelect', 'mPSL');
+  await fill('doseInput', 32);
+  await p.click('[data-stress="minor"]');
+  await verify('通常量（メチルプレドニゾロン (mPSL) 32.0 mg）');
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#doseInput'), '10');
+  await verify('通常の維持量（プレドニゾロン (PSL) 10.0 mg/日）');
+});

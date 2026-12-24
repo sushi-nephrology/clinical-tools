@@ -91,10 +91,13 @@ check('acs-checklist', async function safety(p, text, fill) {
     assert.match(await badge(), /投与禁忌/);
     await p.selectOption('#' + id, 'no');
   }
+  await fill('baselineSbp',120);
+  await p.selectOption('#rio','no');
+  await p.selectOption('#severeAS','no');
   assert.match(await badge(), /該当なし/);
   for (const v of [49,101]) {
     await fill('vitalHr', v);
-    assert.match(await badge(), /投与禁忌/);
+    assert.match(await badge(), /投与保留/);
   }
   await fill('vitalHr', '');
   assert.match(await badge(), /未確認/);
@@ -144,12 +147,16 @@ check('abg-analyzer', async function regression(p, text, fill) {
 });
 
 check('acs-checklist', async function regression(p, text, fill) {
-  for (const [v, label] of [[89,/投与適応/],[90,/投与検討/],[93,/投与検討/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
+  for (const [v, label] of [[89,/投与適応/],[90,/ルーチン不要/],[93,/ルーチン不要/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
     await fill('vitalSpo2', v);
     assert.match(await text('oxygenStatusBadge'), label);
   }
   await fill('patientWeight', 50);
-  assert.match(await text('heparinCalcPanel'), /3,000 〜 3,500/);
+  assert.doesNotMatch(await text('heparinCalcPanel'), /3,000/);
+  await p.selectOption('#ufhStrategy','initial');
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','clear');
+  assert.match(await text('heparinCalcPanel'), /3,000.*600/);
   await fill('patientWeight', 251);
   assert.match(await text('heparinCalcPanel'), /範囲/);
   await fill('bpRight', 120);
@@ -275,11 +282,21 @@ check('acs-checklist', async function hold(p, text, fill) {
   assert.match(await panel(), /保留/);
   assert.doesNotMatch(await p.locator('body').innerText(), /6,000|162〜325|60〜70 U/);
   await fill('bpLeft', 101);
-  assert.match(await panel(), /6,000/);
+  assert.doesNotMatch(await panel(), /6,000/);
+  await p.selectOption('#ufhStrategy','pci');
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','clear');
+  await p.check('#asaSafety');
+  assert.match(await panel(), /7,000/);
+  assert.match(await p.locator('body').innerText(), /162〜325/);
   await p.locator('.dissection-flag').first().check();
   assert.match(await panel(), /保留/);
   await fill('patientWeight', 50);
-  assert.doesNotMatch(await panel(), /3,000/);
+  assert.doesNotMatch(await panel(), /3,000|3,500/);
+  assert.doesNotMatch(await p.locator('body').innerText(), /162〜325/);
+  await p.locator('.dissection-flag').first().uncheck();
+  assert.equal(await p.inputValue('#ufhSafety'), '');
+  assert.ok(!await p.isChecked('#asaSafety'));
   await p.click('#btnOpenReset');
   await p.click('#btnConfirmReset');
   assert.doesNotMatch(await panel(), /保留/);
@@ -554,4 +571,91 @@ check('steroid-cover', async function emergencyOverride(p, text, fill) {
   await p.click('[data-val="central_ai"]');
   await p.check('#chkFludro');
   assert.doesNotMatch(await text('summaryPreview'), /休薬可能/);
+});
+
+check('abg-analyzer', async function venous(p, text, fill) {
+  await p.click('[data-case="sepsis_lowalb"]');
+  const memo = () => p.inputValue('#chartSummary');
+  assert.match(await memo(), /P\/F 180/);
+  await p.click('#segVBG');
+  assert.match(await memo(), /PvCO2/);
+  assert.match(await memo(), /代償判定を保留/);
+  assert.match(await memo(), /cAG 16\.5/);
+  assert.doesNotMatch(await memo(), /P\/F|A-aDO2|呼吸性|混合性|PaCO2/);
+  assert.doesNotMatch(await text('bostonContent'), /Winter|PaCO2/);
+  assert.equal(await p.inputValue('#inPo2'), '');
+  await p.click('#segABG');
+  assert.equal(await p.inputValue('#inPco2'), '');
+  assert.equal(await memo(), '');
+  assert.ok(await p.isDisabled('#btnCopy'));
+  await fill('inPco2', 26);
+  assert.doesNotMatch(await memo(), /P\/F/);
+});
+
+check('abg-analyzer', async function oxygenContext(p, text, fill) {
+  await p.click('[data-case="sepsis_lowalb"]');
+  const memo = () => p.inputValue('#chartSummary');
+  assert.match(await memo(), /室内気の年齢/);
+  assert.doesNotMatch(await text('optionResultsContent'), /中等症|重症低酸素|正常範囲/);
+  if (!await p.isVisible('#inFio2')) await p.click('[data-acc="accOxy"]');
+  await fill('inFio2', 0.21);
+  await fill('inPo2', 180);
+  assert.match(await memo(), /負のA-a/);
+  await fill('inPo2', 0);
+  assert.ok(await p.isDisabled('#btnCopy'));
+  await fill('inPo2', 80);
+  await fill('inPh', 7.1);
+  assert.match(await text('consistencyAlert'), /再確認/);
+  assert.ok(await p.isDisabled('#btnCopy'));
+  assert.equal(await memo(), '');
+  await fill('inPh', 7.42);
+  assert.ok(await p.isEnabled('#btnCopy'));
+});
+
+check('acs-checklist', async function strategy(p, text, fill) {
+  const panel = () => text('heparinCalcPanel');
+  await fill('patientWeight', 100);
+  assert.doesNotMatch(await panel(), /6,000|7,000/);
+  await p.selectOption('#ufhStrategy', 'initial');
+  await p.selectOption('#priorAC', 'none');
+  assert.doesNotMatch(await panel(), /4,000/);
+  await p.selectOption('#ufhSafety', 'clear');
+  assert.match(await panel(), /4,000.*1,000/);
+  await fill('patientWeight', 50);
+  assert.match(await panel(), /3,000.*600/);
+  await p.selectOption('#ufhStrategy', 'pci');
+  assert.match(await panel(), /3,500.*5,000/);
+  await p.selectOption('#priorAC', 'yes');
+  assert.match(await panel(), /ACT/);
+  assert.doesNotMatch(await panel(), /3,500/);
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','risk');
+  assert.doesNotMatch(await panel(), /3,500/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  for (const id of ['ufhSafety','priorAC','ufhStrategy']) assert.equal(await p.inputValue('#'+id),'');
+});
+
+check('acs-checklist', async function safetyContext(p, text, fill) {
+  const badge = () => text('nitrateStatusBadge');
+  for (const id of ['bpRight','bpLeft']) await fill(id,100);
+  await fill('vitalHr',75);
+  for (const id of ['chkPde5','chkRvInfarct']) await p.selectOption('#'+id,'no');
+  assert.match(await badge(), /未確認/);
+  await p.selectOption('#rio','yes');
+  assert.match(await text('nitrateSafetyPanel'), /リオシグアト/);
+  assert.match(await badge(), /禁忌/);
+  await p.selectOption('#rio','no');
+  await p.selectOption('#severeAS','yes');
+  assert.match(await text('nitrateSafetyPanel'), /大動脈弁/);
+  await p.selectOption('#severeAS','no');
+  await fill('baselineSbp',130);
+  assert.match(await badge(), /該当なし/);
+  await fill('baselineSbp',131);
+  assert.match(await text('nitrateSafetyPanel'), /30 mmHg/);
+  await fill('vitalSpo2',90);
+  assert.match(await text('oxygenStatusBadge'), /ルーチン不要/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  for (const id of ['rio','baselineSbp','severeAS']) assert.equal(await p.inputValue('#'+id),'');
 });

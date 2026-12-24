@@ -642,6 +642,10 @@
       margin: 0 auto;
     }
     [data-antithrombotic-dose][hidden] { display: none !important; }
+    .clinical-field {display:block;font-weight:600;margin:10px 0;font-size:0.9rem}
+    .clinical-field select,.clinical-field input {display:block;margin-top:5px;width:100%;max-width:100%;min-width:0;padding:10px 8px;background:#fff;color:#142a42;border:1px solid #94a3b8;border-radius:8px;font-size:16px}
+    .drug-card {min-width:0;overflow-wrap:anywhere}
+    #heparinCalcPanel {white-space:pre-line}
   </style>
 </head>
 <body>
@@ -894,15 +898,15 @@
           <div class="drug-header">
             <div>
               <div class="drug-name">アスピリン（咀嚼内服）</div>
-              <div class="drug-dose" data-antithrombotic-dose>用量目安：162〜325 mg（100 mg錠×2錠＝200 mgなど）を噛み砕き内服</div>
+              <div class="drug-dose" data-antithrombotic-dose hidden>用量目安：162〜325 mg（100 mg錠×2錠＝200 mgなど）を噛み砕き内服</div>
             </div>
             <span class="badge badge-primary">解離除外後に早期投与</span>
           </div>
           <div class="check-list">
             <label class="check-item">
-              <input type="checkbox" class="task-check">
+              <input type="checkbox" class="task-check" id="asaSafety">
               <div class="check-content">
-                <div class="check-title">投与前確認：大動脈解離除外、活動性出血なし、アスピリン喘息・重篤アレルギーなし</div>
+                <div class="check-title">投与前確認：大動脈解離除外、活動性出血なし、アスピリン喘息・重篤アレルギーなし、既投与量を確認（チェックで用量例を表示）</div>
               </div>
             </label>
             <label class="check-item">
@@ -919,17 +923,18 @@
           <div class="drug-header">
             <div>
               <div class="drug-name">未分画ヘパリン（静注）</div>
-              <div class="drug-dose" data-antithrombotic-dose>一般的目安：3,000〜5,000単位（または 60〜70 U/kg）</div>
+              <div class="drug-dose">成人の参考換算（ACC/AHA 2025）。循環器の指示と院内手順を優先。血栓溶解療法は対象外。</div>
             </div>
-            <span class="badge badge-warning">施設方針差あり：到着が近ければACT管理のため先打ち可否を電話確認推奨</span>
+            <span class="badge badge-warning">初期治療・PCIの二重投与に注意</span>
           </div>
-          <div class="calc-panel" id="heparinCalcPanel">
-            体重を入力すると 60〜70 U/kg を自動計算します（一般的目安：3,000〜5,000単位）
-          </div>
+          <label class="clinical-field">未分画ヘパリンの使用場面<select id="ufhStrategy"><option value="">未確認</option><option value="initial">ACS初期治療（非血栓溶解）</option><option value="pci">PCI時（カテ室・ACT管理）</option><option value="other">その他・血栓溶解療法</option></select></label>
+          <label class="clinical-field">先行抗凝固（透析時のヘパリン・他院投与・DOAC・ワルファリン等を含む）<select id="priorAC"><option value="">未確認</option><option value="none">なしと確認</option><option value="yes">あり・残存効果の可能性</option></select></label>
+          <label class="clinical-field">解離疑い・活動性出血・HIT既往／疑い・重度血小板減少等<select id="ufhSafety"><option value="">未確認</option><option value="clear">評価済み・該当なし</option><option value="risk">該当または懸念あり</option></select></label>
+          <div class="calc-panel" id="heparinCalcPanel" role="status">投与条件を確認してください。</div>
           <label class="check-item">
             <input type="checkbox" class="task-check">
             <div class="check-content">
-              <div class="check-title">未分画ヘパリン：循環器確認／投与完了</div>
+              <div class="check-title">未分画ヘパリン：循環器と方針・実投与量・時刻を確認（見送りを含む）</div>
             </div>
           </label>
         </div>
@@ -960,7 +965,11 @@
             </div>
             <span class="badge badge-warning" id="nitrateStatusBadge">未確認</span>
           </div>
-          <div class="alert-box alert-warning" id="nitrateSafetyPanel">
+          <label class="clinical-field">リオシグアト（アデムパス）使用<select id="rio"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
+          <label class="clinical-field">重症大動脈弁狭窄の既往・疑い<select id="severeAS"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
+          <label class="clinical-field">平時の収縮期血圧（mmHg）<input id="baselineSbp" type="number" min="1" inputmode="numeric" placeholder="不明なら空欄"></label>
+          <div class="check-sub">PDE5阻害薬の最終服用を確認。シルデナフィル・バルデナフィル24時間、タダラフィル48時間、アバナフィル12時間以内は回避。時間だけで安全とは判定できません。</div>
+          <div class="alert-box alert-warning" id="nitrateSafetyPanel" role="status">
             硝酸薬の安全性評価は未完了です。
           </div>
           <label class="check-item">
@@ -1167,6 +1176,8 @@
         btnConfirmReset: document.getElementById('btnConfirmReset')
       };
 
+      const extra = Object.fromEntries(['ufhStrategy','priorAC','ufhSafety','rio','severeAS','baselineSbp','asaSafety']
+        .map(id => [id, document.getElementById(id)]));
       const taskChecks = Array.from(document.querySelectorAll('.task-check'));
       const dissectionFlags = Array.from(document.querySelectorAll('.dissection-flag'));
 
@@ -1174,13 +1185,6 @@
          進捗・安全判定の一括評価
          ======================================================================== */
       function evaluateAll() {
-        // 1. 進捗バー更新
-        const total = taskChecks.length;
-        const done = taskChecks.filter(cb => cb.checked).length;
-        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-        el.progressText.textContent = `${done} / ${total} 完了 (${pct}%)`;
-        el.progressFill.style.width = `${pct}%`;
-
         // 2. バイタル値の取得と評価
         const rSys = parseFloat(el.bpRight.value);
         const lSys = parseFloat(el.bpLeft.value);
@@ -1222,8 +1226,8 @@
           el.badgeHr.style.display = 'inline-flex';
           el.badgeHr.className = 'badge badge-warning';
           el.badgeHr.textContent = isBrady
-            ? `⚠ 高度徐脈 (HR ${hr}/分 <50：硝酸薬禁忌)`
-            : `⚠ 頻脈 (HR ${hr}/分 >100：ショック警戒・硝酸薬禁忌)`;
+            ? `⚠ 高度徐脈 (HR ${hr}/分 <50：循環評価を優先)`
+            : `⚠ 頻脈 (HR ${hr}/分 >100：ショック警戒・循環評価を優先)`;
         } else {
           el.badgeHr.style.display = 'none';
         }
@@ -1234,52 +1238,68 @@
         el.globalDissectionBanner.classList.toggle('active', isDissectionAlert);
         el.sec3DissectionAlert.classList.toggle('alert-hidden', !isDissectionAlert);
 
-        // 4. 未分画ヘパリン 体重換算 (60〜70 U/kg)
-        document.querySelectorAll('[data-antithrombotic-dose]').forEach(node => {
-          node.hidden = isDissectionAlert;
-        });
+        // 4. 解離警告の解除だけでは投与前確認を復元しない。
         if (isDissectionAlert) {
-          el.heparinCalcPanel.textContent = '解離警告中：抗血栓薬の投与量表示を保留。速やかに担当医と評価してください。';
-        } else if (el.patientWeight.validity.badInput || weight < 1 || weight > 250) {
-          el.heparinCalcPanel.textContent = '体重は1〜250 kgの範囲で入力してください。';
-        } else if (Number.isFinite(weight)) {
-          const u60 = Math.round(weight * 60);
-          const u70 = Math.round(weight * 70);
-          el.heparinCalcPanel.innerHTML =
-            `体重 <strong>${weight} kg</strong> の算出目安（60〜70 U/kg）：<strong>${u60.toLocaleString()} 〜 ${u70.toLocaleString()} 単位</strong>` +
-            `<br><span style="font-size:0.8rem;color:#475569;">※一般的目安：3,000〜5,000単位 静注（施設プロトコル・上限を確認）</span>`;
-        } else {
-          el.heparinCalcPanel.textContent =
-            '体重を入力すると 60〜70 U/kg を自動計算します（一般的目安：3,000〜5,000単位）';
+          extra.ufhSafety.value = '';
+          if (extra.asaSafety.checked) {
+            extra.asaSafety.checked = false;
+            extra.asaSafety.closest('.check-item').classList.remove('is-done');
+          }
         }
+        // 1. 進捗バー更新
+        const total = taskChecks.length;
+        const done = taskChecks.filter(cb => cb.checked).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        el.progressText.textContent = `${done} / ${total} 完了 (${pct}%)`;
+        el.progressFill.style.width = `${pct}%`;
 
-        // 5. 硝酸薬（ニトログリセリン）自動安全判定
-        const nitrateContras = [];
-        if (isHypotensive) nitrateContras.push('低血圧（SBP < 90 mmHg）');
-        if (isBrady) nitrateContras.push('高度徐脈（HR < 50 /分）');
-        if (isTachy) nitrateContras.push('頻脈（HR > 100 /分）');
-        if (el.chkRvInfarct.value === 'yes') nitrateContras.push('右室梗塞の疑いあり');
-        if (el.chkPde5.value === 'yes') nitrateContras.push('PDE5阻害薬の直近内服あり');
-
-        if (nitrateContras.length > 0) {
-          el.nitrateStatusBadge.className = 'badge badge-danger';
-          el.nitrateStatusBadge.textContent = '投与禁忌';
-          el.nitrateSafetyPanel.className = 'alert-box alert-danger';
-          el.nitrateSafetyPanel.innerHTML =
-            `🚨 <strong>【投与禁忌アラート】</strong>硝酸薬の投与は避けてください。<br>該当理由：${nitrateContras.join(' ／ ')}`;
-        } else if (!(rSys > 0 && lSys > 0 && hr > 0) ||
-                   el.chkRvInfarct.value !== 'no' || el.chkPde5.value !== 'no') {
-          el.nitrateStatusBadge.className = 'badge badge-warning';
-          el.nitrateStatusBadge.textContent = '未確認';
-          el.nitrateSafetyPanel.className = 'alert-box alert-warning';
-          el.nitrateSafetyPanel.textContent = '左右の収縮期血圧・心拍数・右室梗塞の疑い・PDE5阻害薬の直近内服を確認してください。';
-        } else {
-          el.nitrateStatusBadge.className = 'badge badge-success';
-          el.nitrateStatusBadge.textContent = '確認項目に該当なし';
-          el.nitrateSafetyPanel.className = 'alert-box alert-success';
-          el.nitrateSafetyPanel.textContent =
-            '確認した項目に該当なし。ほかの禁忌・適応は別途確認してください。';
+        extra.asaSafety.disabled = isDissectionAlert;
+        extra.ufhSafety.disabled = isDissectionAlert;
+        document.querySelectorAll('[data-antithrombotic-dose]').forEach(node => {
+          node.hidden = isDissectionAlert || !extra.asaSafety.checked;
+        });
+        const {ufhStrategy, priorAC, ufhSafety, rio, severeAS, baselineSbp} = extra;
+        const units = n => Math.round(n).toLocaleString('ja-JP');
+        function ufhText() {
+          if (isDissectionAlert) return '解離警告中：抗血栓薬の投与量表示を保留。至急評価。';
+          if (ufhSafety.value === 'risk') return '出血・HIT等の懸念あり。投与を保留し循環器へ至急確認。';
+          if (priorAC.value === 'yes') return '先行抗凝固あり。初回量は表示しません。薬剤・投与時刻・腎機能・凝固検査とPCI時のACTを確認し追加の要否を個別判断。';
+          if (ufhStrategy.value === 'other') return '対象外。個別の治療手順を確認してください。';
+          if (el.patientWeight.validity.badInput || weight < 1 || weight > 250) return '体重は1〜250 kgの範囲で入力してください。';
+          if (!Number.isFinite(weight) || !ufhStrategy.value || priorAC.value !== 'none' || ufhSafety.value !== 'clear')
+            return '体重・治療方針・先行抗凝固・投与前の安全確認がそろうまで用量は表示しません。';
+          if (ufhStrategy.value === 'initial')
+            return '初期治療の参考換算（' + weight + ' kg）\n初回静注 ' + units(Math.min(weight * 60,4000)) +
+              ' 単位、持続開始 ' + units(Math.min(weight * 12,1000)) +
+              ' 単位/時。\n60単位/kg（上限4,000）、12単位/kg/時（上限1,000）。aPTT等で調整。PCI時に重ねて初回投与しない。';
+          return 'PCI時の初回静注例（' + weight + ' kg）\n' + units(weight * 70) + ' 〜 ' + units(weight * 100) +
+            ' 単位（70〜100単位/kg）。カテ室でACT・併用薬に応じ調整。救急外来での先行投与指示ではありません。';
         }
+        el.heparinCalcPanel.textContent = ufhText();
+
+        // 5. 薬剤禁忌・投与回避と、追加確認が必要な所見を区別。
+        const avoid = [];
+        const baseline = baselineSbp.valueAsNumber;
+        if (isDissectionAlert) avoid.push('大動脈解離疑い。ACS手順を保留');
+        if (isHypotensive) avoid.push('収縮期血圧90 mmHg未満');
+        if ([rSys,lSys].some(v => v > 0 && baseline - v > 30)) avoid.push('平時から30 mmHgを超える低下');
+        if (el.chkRvInfarct.value === 'yes') avoid.push('右室梗塞疑い');
+        if (el.chkPde5.value === 'yes') avoid.push('PDE5阻害薬の直近内服');
+        if (rio.value === 'yes') avoid.push('リオシグアト併用');
+        if (severeAS.value === 'yes') avoid.push('重症大動脈弁狭窄の既往・疑い');
+        const unknown = !(rSys > 0 && lSys > 0 && hr > 0 && baseline > 0) ||
+          [el.chkRvInfarct, el.chkPde5, rio, severeAS].some(field => field.value !== 'no');
+        const style = avoid.length ? 'danger' : (unknown || isBrady || isTachy) ? 'warning' : 'neutral';
+        el.nitrateStatusBadge.className = 'badge badge-' + style;
+        el.nitrateSafetyPanel.className = 'alert-box alert-' + (style === 'neutral' ? 'warning' : style);
+        el.nitrateStatusBadge.textContent = avoid.length ? '投与禁忌・回避所見' :
+          isBrady || isTachy ? '投与保留・循環評価' : unknown ? '未確認' : '確認項目に該当なし';
+        el.nitrateSafetyPanel.textContent = [
+          avoid.length ? '投与を避けてください。' + avoid.join(' ／ ') : '',
+          isBrady || isTachy ? '心拍数が注意域。著明な徐脈・頻脈、ショック時は回避。' : '',
+          unknown ? '左右・平時の収縮期血圧、心拍数、右室梗塞、重症AS、PDE5阻害薬・リオシグアトの確認を完了してください。' : '',
+          style === 'neutral' ? '投与可否は確定しません。循環動態・他の禁忌を確認。' : ''
+        ].filter(Boolean).join(' ');
 
         // 6. 酸素投与 自動ガイド
         if (el.vitalSpo2.validity.badInput || spo2 < 0 || spo2 > 100) {
@@ -1293,16 +1313,11 @@
             el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：投与適応`;
             el.oxygenGuidePanel.className = 'alert-box alert-danger';
             el.oxygenGuidePanel.textContent = `🚨 SpO₂ ${spo2}%（90%未満）：酸素投与の適応あり。速やかに開始してください。`;
-          } else if (spo2 <= 93) {
-            el.oxygenStatusBadge.className = 'badge badge-warning';
-            el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：投与検討`;
-            el.oxygenGuidePanel.className = 'alert-box alert-warning';
-            el.oxygenGuidePanel.textContent = `⚠ SpO₂ ${spo2}%（90〜93%）：呼吸困難・心不全徴候があれば投与を検討してください。`;
           } else {
             el.oxygenStatusBadge.className = 'badge badge-success';
             el.oxygenStatusBadge.textContent = `SpO₂ ${spo2}%：ルーチン不要`;
             el.oxygenGuidePanel.className = 'alert-box alert-success';
-            el.oxygenGuidePanel.textContent = `✓ SpO₂ ${spo2}%（94%以上）：ルーチン投与不要（高濃度酸素による冠動脈収縮リスク）。`;
+            el.oxygenGuidePanel.textContent = `✓ SpO₂ ${spo2}%（90%以上）：ACSのみを理由とするルーチン投与は不要。呼吸不全、測定の信頼性、既存の酸素療法は別に評価。`;
           }
         } else {
           el.oxygenStatusBadge.className = 'badge badge-neutral';
@@ -1315,6 +1330,9 @@
       /* ========================================================================
          イベントリスナー設定
          ======================================================================== */
+      for (const field of Object.values(extra)) {
+        if (field !== extra.asaSafety) field.addEventListener(field.tagName === 'SELECT' ? 'change' : 'input', evaluateAll);
+      }
       // 通常チェック項目（完了時のスタイル切替）
       taskChecks.forEach(cb => {
         cb.addEventListener('change', () => {
@@ -1384,6 +1402,7 @@
         });
         el.chkRvInfarct.value = '';
         el.chkPde5.value = '';
+        for (const field of Object.values(extra)) if (field !== extra.asaSafety) field.value = '';
         el.boxRvInfarct.classList.remove('is-flagged');
         el.boxPde5.classList.remove('is-flagged');
 

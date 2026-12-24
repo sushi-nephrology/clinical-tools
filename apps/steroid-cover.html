@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <!-- Release: usual-dose fix (PR #3, 7e57c9c) -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
@@ -10,7 +9,7 @@
   <meta name="app-categories" content="内分泌,周術期" />
   <meta name="app-description" content="HPA軸抑制リスクとストレス度から周術期・ストレス時のステロイド補充レジメンと注意点を提示します。" />
   <meta name="app-keywords" content="ステロイド カバー 周術期 コルチゾール 副腎不全 HPA PSL HC" />
-  <meta name="app-updated" content="v2.0" />
+  <meta name="app-updated" content="第3C弾" />
   <title>ステロイドカバー計算ツール</title>
   <style>
     :root {
@@ -617,6 +616,12 @@
       color: var(--muted);
       line-height: 1.6;
     }
+    .clinical-help {font-size:.88rem;line-height:1.65;color:#475569;margin:8px 0 14px}
+    .chip-label:has(input:checked) {border-color:#145580;background:#edf6fc}
+    .danger-chip:has(input:checked) {border-color:#b91c1c;background:#fef2f2}
+    #emergency {margin:12px 0}
+    #exposure {width:100%;max-width:100%}
+    .seg-btn {min-width:0;overflow-wrap:anywhere}
   </style>
 </head>
 <body>
@@ -647,12 +652,16 @@
         患者背景・HPA軸抑制リスク評価
       </h2>
 
+      <p class="clinical-help">成人用。既知の副腎不全は病型を選択。個別の緊急時指示と院内手順を優先してください。</p>
+      <label class="chip-label danger-chip"><input type="checkbox" id="crisis" />副腎クリーゼ疑い（循環不安定、持続する嘔吐・下痢など）</label>
+      <div id="emergency" class="alert-box danger hidden" role="alert"></div>
       <!-- 適応区分 -->
       <div class="field">
         <label class="field-label">適応区分</label>
-        <div class="segment-group cols-2" role="radiogroup" aria-label="適応区分">
+        <div class="segment-group cols-3" role="radiogroup" aria-label="適応区分">
           <button type="button" class="seg-btn active" data-group="indication" data-val="exogenous">外因性ステロイド<br>投与中 / 中止後</button>
-          <button type="button" class="seg-btn" data-group="indication" data-val="primary_ai">既知の副腎不全<br>（原発性・中枢性）</button>
+          <button type="button" class="seg-btn" data-group="indication" data-val="primary_ai">原発性<br>副腎不全</button>
+          <button type="button" class="seg-btn" data-group="indication" data-val="central_ai">中枢性<br>副腎不全</button>
         </div>
       </div>
 
@@ -670,7 +679,7 @@
               <option value="TRM">トリアムシノロン (TRM)</option>
             </select>
             <div class="input-with-unit">
-              <input type="number" id="doseInput" min="0" step="0.5" value="10" inputmode="decimal" aria-label="1日量" />
+              <input type="number" id="doseInput" min="0" step="any" value="10" inputmode="decimal" aria-label="1日量" />
               <span class="input-unit">mg/日</span>
             </div>
           </div>
@@ -683,7 +692,7 @@
         </div>
 
         <div class="field">
-          <label class="field-label">投与期間</label>
+          <label class="field-label">投与期間（減量前を含む）</label>
           <div class="segment-group cols-3" role="radiogroup" aria-label="投与期間">
             <button type="button" class="seg-btn" data-group="duration" data-val="lt3w">3週間未満</button>
             <button type="button" class="seg-btn active" data-group="duration" data-val="ge3w">3週間以上</button>
@@ -701,6 +710,16 @@
         </div>
 
         <div class="field">
+          <label class="field-label" for="exposure">長期投与からの減量・反復投与歴</label>
+          <select id="exposure">
+            <option value="unknown">未確認</option>
+            <option value="none">該当歴なしと確認</option>
+            <option value="taper">長期投与から減量中・減量後</option>
+            <option value="repeat">最近の反復・パルス投与あり</option>
+          </select>
+          <p class="clinical-help">現在量だけで判断せず、過去の量・期間、最終投与日を確認。隔日は投与日量を入力し、非投与日と区別します。</p>
+        </div>
+        <div class="field">
           <label class="field-label">追加臨床因子</label>
           <div class="chip-group">
             <label class="chip-label" id="chipCushing">
@@ -709,21 +728,22 @@
             </label>
             <label class="chip-label" id="chipTopical">
               <input type="checkbox" id="chkTopical" />
-              高用量の吸入・外用・関節内注射ステロイド併用
+              高用量吸入・外用、直近2か月の関節内注射、複数経路併用・強いCYP3A4阻害薬併用など
             </label>
           </div>
         </div>
       </div>
 
-      <!-- 早朝血清コルチゾール（任意） -->
-      <div class="field">
+      <div class="field" id="sampleFields">
         <label class="field-label" for="cortisolInput">
           早朝血清コルチゾール値<span class="field-sub">（任意・空欄可）</span>
         </label>
         <div class="input-with-unit" style="max-width: 240px;">
-          <input type="number" id="cortisolInput" min="0" step="0.1" placeholder="未測定" inputmode="decimal" />
+          <input type="number" id="cortisolInput" min="0" step="any" placeholder="未測定" inputmode="decimal" />
           <span class="input-unit">μg/dL</span>
         </div>
+        <label class="chip-label"><input id="sampleOk" type="checkbox" />回復評価の採血条件をすべて確認済み</label>
+        <p class="clinical-help">中止を検討できる安定期・生理量まで減量後、朝8〜9時、医師の指示下で最終投与から24時間以上。長時間作用薬・交差反応、睡眠リズム、低Alb・ネフローゼ、エストロゲン等による影響も確認。自己判断で休薬しないでください。自動評価は3週間以上の朝単回でPSL 4〜6、HC 15〜25、mPSL 3〜5 mg/日に限定。</p>
       </div>
     </section>
 
@@ -742,30 +762,32 @@
               <span class="stress-name">軽度</span>
               <span class="stress-tag">Minor</span>
             </div>
-            <div class="stress-ex">局所麻酔の小手術、抜歯、内視鏡、軽症発熱・感冒</div>
+            <div class="stress-ex">局所麻酔の小手術・抜歯、外来での発熱</div>
           </button>
           <button type="button" class="stress-card active" data-stress="moderate">
             <div class="stress-head">
               <span class="stress-name">中等度</span>
               <span class="stress-tag">Moderate</span>
             </div>
-            <div class="stress-ex">腹腔鏡手術、人工関節置換、鼠径ヘルニア、中等症肺炎・感染症</div>
+            <div class="stress-ex">中等度の手術。麻酔方法は下で確認</div>
           </button>
           <button type="button" class="stress-card" data-stress="major">
             <div class="stress-head">
               <span class="stress-name">高度</span>
               <span class="stress-tag">Major</span>
             </div>
-            <div class="stress-ex">開腹・開胸・心臓手術、大腸切除、敗血症性ショック、ICU管理</div>
+            <div class="stress-ex">大手術、入院・静注抗菌薬を要する重症感染など</div>
           </button>
         </div>
       </div>
 
       <div class="field">
+        <label class="chip-label"><input type="checkbox" id="anesthesia" />全身麻酔・区域麻酔あり（軽度処置でも選択）</label>
+        <p class="clinical-help">全身・区域麻酔のない消化管内視鏡は別手順。前処置、絶食時間と吸収を確認してください。</p>
         <label class="field-label">経口摂取の可否</label>
         <div class="segment-group cols-2" role="radiogroup" aria-label="経口摂取の可否">
           <button type="button" class="seg-btn active" data-group="oral" data-val="po">経口可能</button>
-          <button type="button" class="seg-btn" data-group="oral" data-val="iv">絶食・経口不可（静注のみ）</button>
+          <button type="button" class="seg-btn" data-group="oral" data-val="iv">絶食・経口不可・吸収不良</button>
         </div>
       </div>
     </section>
@@ -804,7 +826,7 @@
     <section class="card" aria-labelledby="sec4-title">
       <h2 class="card-title" id="sec4-title">
         <span class="step-badge">4</span>
-        判定結果・推奨レジメン
+        HPA軸評価とストレス時の対応
       </h2>
 
       <!-- リスク判定バナー -->
@@ -814,12 +836,6 @@
         </div>
         <div id="riskReason" class="risk-reason"></div>
       </div>
-
-      <!-- 維持量上回り安全チェック警告 -->
-      <div id="maintenanceWarning" class="alert-box danger hidden"></div>
-
-      <!-- 中間リスク・シックデイ等の補足ガイド -->
-      <div id="guidanceNotice" class="alert-box info hidden"></div>
 
       <!-- タイムライン形式レジメン -->
       <div id="timelineContainer" class="timeline"></div>
@@ -846,7 +862,7 @@
 
   <footer>
     <div>※ 臨床判断の補助ツールです。最終判断はガイドラインおよび主治医・指導医と確認してください。</div>
-    <div>ステロイドカバー計算ツール v2.0（完全オフライン対応）</div>
+    <div>ステロイドカバー計算ツール 第3C弾（成人用）</div>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
@@ -885,13 +901,12 @@
 
       // アプリ状態
       const state = {
-        indication: "exogenous", // exogenous | primary_ai
+        indication: "exogenous", // exogenous | primary_ai | central_ai
         drug: "PSL",
         duration: "ge3w",        // lt3w | ge3w | stopped1y
         timing: "morning",       // morning | evening_split | alternate
         cushing: false,
         topical: false,
-        cortisol: "",
         stress: "moderate",      // minor | moderate | major
         oral: "po",              // po | iv
         aia: false,
@@ -919,8 +934,6 @@
         riskBanner: document.getElementById("riskBanner"),
         riskTitle: document.getElementById("riskTitle"),
         riskReason: document.getElementById("riskReason"),
-        maintenanceWarning: document.getElementById("maintenanceWarning"),
-        guidanceNotice: document.getElementById("guidanceNotice"),
         timelineContainer: document.getElementById("timelineContainer"),
         pitfallAlerts: document.getElementById("pitfallAlerts"),
         summaryPreview: document.getElementById("summaryPreview"),
@@ -931,465 +944,214 @@
       };
 
       function fmt(num) {
+        if (num > 0 && num < 0.05) return "0.05未満";
         return Number.isFinite(num) ? (Math.round(num * 10) / 10).toFixed(1) : "—";
       }
 
-      // HPA軸抑制リスク判定
-      function evaluateRisk(pslEquiv) {
-        if (state.indication === "primary_ai") {
-          return {
-            level: "high",
-            label: "高リスク（カバー必須）",
-            reason: "既知の原発性・中枢性副腎不全のため、ストレス時は確実な補充が必要です。"
-          };
+      const byId = id => document.getElementById(id);
+      const historyField = byId("exposure");
+      const sample = byId("sampleOk");
+      const anesthesia = byId("anesthesia");
+      const crisis = byId("crisis");
+      const emergencyText = "副腎クリーゼ疑い。検査結果を待たず救急対応。成人例はHC初回100 mgを直ちに静注または筋注、初回とは別に200 mg/24時間を持続静注。等張晶質液で蘇生し血糖・電解質・循環を監視。心腎機能に応じて補液を調整。";
+      const exact = n => Number.isInteger(n) ? n.toFixed(1) : String(n);
+      const results = {
+        high: "高リスク", intermediate: "中間リスク・抑制を除外できず", low: "低リスク"
+      };
+      function evaluateRisk(psl, dose, stopped) {
+        const result = (level, reason) => ({level, label: results[level], reason});
+        if (state.indication !== "exogenous")
+          return result("high", state.indication === "primary_ai"
+            ? "既知の原発性副腎不全。糖質・鉱質コルチコイド補充と緊急時指示を確認。"
+            : "既知の中枢性副腎不全。糖質コルチコイド補充を確認。通常、鉱質コルチコイド補充は不要。");
+        const history = historyField.value;
+        const longActing = ["BET","DEX"].includes(state.drug);
+        const chronic = state.duration === "ge3w";
+        let risk;
+        if (state.cushing) risk = result("high", "クッシング様徴候があり、抑制を想定。");
+        else if (stopped) risk = result("intermediate", "中止後の回復時期には個人差があります。過去の曝露と回復評価を確認。");
+        else if (chronic && psl >= 20 && state.timing !== "alternate")
+          risk = result("high", "PSL換算 " + fmt(psl) + " mg/日を3週間以上の区分。抑制リスクが高くても追加量は別に評価。");
+        else if (state.topical || history !== "none" || state.timing !== "morning" || longActing)
+          risk = result("intermediate", "減量・反復歴、投与時刻、剤形、併用経路を確認。現在量だけでは除外できません。");
+        else if (!chronic || psl < 5)
+          risk = result("low", "追加曝露歴なし。単独短期または朝単回PSL換算5 mg/日未満の実務上の目安。症状や既往を優先。");
+        else risk = result("intermediate", "3週間以上の投与。境界量も含め過去の用量と症状を確認。");
+
+        if (el.cortisolInput.value === "") return risk;
+        const c = el.cortisolInput.valueAsNumber;
+        const physiologic = state.drug === "HC" ? dose >= 15 && dose <= 25 :
+          state.drug === "PSL" ? dose >= 4 && dose <= 6 :
+          state.drug === "mPSL" && dose >= 3 && dose <= 5;
+        if (!sample.checked || !physiologic || !chronic || state.cushing || state.topical ||
+            history === "repeat" || state.timing !== "morning") {
+          if (risk.level === "low" && c <= 10) risk = result("intermediate", "曝露歴と検査所見を再確認。");
+          risk.reason += " 採血条件未確認または自動評価対象外。コルチゾールは判定に使用せず。";
+          return risk;
         }
-
-        const hasCortisol = state.cortisol !== "" && !Number.isNaN(parseFloat(state.cortisol));
-        const cortVal = hasCortisol ? parseFloat(state.cortisol) : null;
-
-        // 臨床的高リスク条件
-        const isHighDoseLong = state.duration === "ge3w" && pslEquiv >= 20;
-        const isHighClinical = isHighDoseLong || state.cushing;
-
-        if (hasCortisol && cortVal < 5) {
-          return {
-            level: "high",
-            label: "高リスク（カバー必須）",
-            reason: `早朝血清コルチゾール ${fmt(cortVal)} μg/dL（< 5 μg/dL）であり、HPA軸抑制が強く示唆されます。`
-          };
-        }
-
-        if (isHighClinical) {
-          const reasons = [];
-          if (isHighDoseLong) reasons.push(`PSL換算 ${fmt(pslEquiv)} mg/日（≥20 mg）を3週間以上投与`);
-          if (state.cushing) reasons.push("クッシング様徴候あり");
-          return {
-            level: "high",
-            label: "高リスク（カバー必須）",
-            reason: reasons.join("・") + "のため、HPA軸抑制リスクが高い状態です。"
-          };
-        }
-
-        // 早朝コルチゾール >= 18 なら中間リスクを低リスクへ下方修正
-        if (hasCortisol && cortVal >= 18) {
-          return {
-            level: "low",
-            label: state.duration === "stopped1y" ? "低リスク（原則カバー不要）" : "低リスク（原則カバー不要・通常量継続）",
-            reason: `早朝血清コルチゾール ${fmt(cortVal)} μg/dL（≥ 18 μg/dL）であり、HPA軸は保たれています。`
-          };
-        }
-
-        // 早朝コルチゾール 5〜17.9 は判定保留（中間リスク）
-        if (hasCortisol && cortVal >= 5 && cortVal < 18) {
-          return {
-            level: "intermediate",
-            label: "中間リスク（判定保留・未評価ならカバー推奨）",
-            reason: `早朝血清コルチゾール ${fmt(cortVal)} μg/dL（5〜17.9 μg/dL）のため判定保留です。ACTH負荷試験を検討するか、未評価時はカバーを推奨します。`
-          };
-        }
-
-        // 臨床的低リスク条件（高リスク所見なし・高用量外用/吸入なし）
-        if (!state.topical) {
-          if (state.duration === "lt3w") {
-            return {
-              level: "low",
-              label: "低リスク（原則カバー不要・通常量継続）",
-              reason: "投与期間が3週間未満であり、通常はHPA軸抑制をきたしません。"
-            };
-          }
-          if (state.duration === "ge3w" && pslEquiv <= 5 && state.timing === "morning") {
-            return {
-              level: "low",
-              label: "低リスク（原則カバー不要・通常量継続）",
-              reason: `PSL換算 ${fmt(pslEquiv)} mg/日（≤5 mg）の朝単回投与であり、HPA軸抑制リスクは低いです。`
-            };
-          }
-          if (state.duration === "ge3w" && state.timing === "alternate" && pslEquiv <= 10) {
-            return {
-              level: "low",
-              label: "低リスク（原則カバー不要・通常量継続）",
-              reason: `隔日投与かつPSL換算 ${fmt(pslEquiv)} mg/日相当（≤10 mg）であり、HPA軸抑制リスクは低いです。`
-            };
-          }
-        }
-
-        // 上記以外は中間リスク
-        const midReasons = [];
-        if (state.duration === "stopped1y") midReasons.push("ステロイド中止後1年以内");
-        if (state.duration === "ge3w" && pslEquiv > 5 && pslEquiv < 20) midReasons.push(`PSL換算 ${fmt(pslEquiv)} mg/日を3週間以上投与`);
-        if (state.timing === "evening_split") midReasons.push("夕方・就寝前・分割投与");
-        if (state.topical) midReasons.push("高用量の吸入・外用・関節内注射併用");
-        if (midReasons.length === 0) midReasons.push("HPA軸抑制の可能性を否定できない背景");
-
-        return {
-          level: "intermediate",
-          label: "中間リスク（評価未実施ならカバー推奨）",
-          reason: midReasons.join("・") + "のため、HPA軸抑制が否定できません。"
-        };
+        if (c < 5) return result("high", "回復不十分を示唆。生理量を維持し数か月後に再評価。");
+        if (c <= 10) return result("intermediate", "回復未確定。生理量を維持し数週〜数か月後に再評価。");
+        return result("low", "HPA軸の回復を示唆。測定法・臨床像と照合。原疾患の治療中止は別に判断。");
       }
 
-      // レジメン生成
-      function buildRegimen(risk, doseNum, hcEquiv) {
-        const isCoverNeeded = risk.level === "high" || risk.level === "intermediate";
-        const isPrimaryAI = state.indication === "primary_ai";
-        const stopped = !isPrimaryAI && state.duration === "stopped1y";
-        const afterStress = "中止薬の自動再開はしない。補充の終了・継続は副腎機能と経過から個別に判断";
-        const isIV = state.oral === "iv";
-        const aiaNote = state.aia
-          ? "（※アスピリン喘息：コハク酸製剤を避け、リン酸エステル製剤［ハイドロコートン®・デカドロン®等］を30分以上かけて緩徐静注）"
-          : "";
-
-        // 標準カバー1日総量（HC換算 mg/日）の目安（維持量上回りチェック用）
-        let standardDailyHc = 0;
-        if (!isCoverNeeded) {
-          standardDailyHc = hcEquiv; // 通常量継続なので上回り警告は不要
-        } else if (state.stress === "minor") {
-          standardDailyHc = isPrimaryAI ? 50 : Math.max(hcEquiv, 25);
-        } else if (state.stress === "moderate") {
-          standardDailyHc = 100;
-        } else {
-          standardDailyHc = 200;
+      function buildRegimen(risk, dose, hc, stopped) {
+        const known = state.indication !== "exogenous";
+        const current = !known && !stopped;
+        const stablePO = state.oral === "po";
+        const minor = state.stress === "minor" && !anesthesia.checked;
+        const regular = current && state.timing === "morning";
+        const drug = DRUGS[state.drug].name;
+        const steps = [];
+        const add = (phase, main, detail = "") => steps.push({phase, main, detail});
+        if (crisis.checked) {
+          add("緊急対応", emergencyText);
+          return steps;
         }
-
-        let steps = [];
-
-        // 低リスク（カバー不要）
-        if (!isCoverNeeded) {
-          if (state.duration === "stopped1y") {
-            steps = [
-              {
-                phase: "術前 / 当日",
-                main: "中止後：追加カバーは原則不要。中止薬の自動再開なし",
-                detail: "HPA軸は保たれていると判断されます。バイタル変動（原因不明の低血圧など）がないかのみ通常通り観察してください。"
-              },
-              {
-                phase: "術後 Day 1 以降",
-                main: "補充不要・通常管理",
-                detail: "万一、輸液不応性の低血圧や低Na血症が出現した場合は副腎不全を念頭に評価してください。"
-              }
-            ];
-          } else if (!isIV) {
-            steps = [
-              {
-                phase: "術前 / 当日",
-                main: `通常の維持量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg/日）をそのまま内服継続`,
-                detail: "追加のストレス用量（カバー）は原則不要です。手術当日の朝も通常通り内服させてください。"
-              },
-              {
-                phase: "術後 Day 1 以降",
-                main: "通常量を継続",
-                detail: "経口摂取が維持できる限り、従来の内服レジメンを継続します。"
-              }
-            ];
+        if (stopped) add("中止歴", "中止薬の自動再開はしない。必要な一時補充の終了は個別に判断。");
+        if (known) add("既知の副腎不全", "通常の補充薬・投与時刻と本人のシックデイルールを確認。");
+        if (current) {
+          const schedule = state.timing === "alternate" ? "投与日の合計量" : "通常の維持量";
+          const name = minor && regular && stablePO
+            ? "通常量（" + drug + " " + exact(dose) + " mg）"
+            : schedule + "（" + drug + " " + exact(dose) + (state.timing === "alternate" ? " mg/投与日）" : " mg/日）");
+          add("維持薬の確認", name, regular ? "既投与分と原疾患の治療必要量を確認。" :
+            "隔日・夕方・分割では当日の予定と既投与分を確認。全量を朝にまとめない。");
+          if (!stablePO && state.timing !== "alternate")
+            add("経口不可", "維持量の理論換算はHC " + fmt(hc) + " mg/日 または mPSL " + fmt(hc / 5) +
+              " mg/日（単回量ではありません）。", "投与間隔・経路を確認し、ストレス補充との重複を避ける。");
+        }
+        if (risk.level === "low") {
+          add("ストレス時", "抑制に対する追加補充は通常不要。症状や病歴と合わない場合は再評価。",
+            stablePO ? "原疾患の維持治療は処方どおり。" : "維持治療の非経口代替を確認。");
+          return steps;
+        }
+        if (minor && stablePO) {
+          if (regular && (hc >= 40 || (state.drug === "DEX" && dose >= 1))) {
+            add("軽度・経口可能", "予定の通常量を継続。追加増量は通常不要。", "循環が安定し吸収良好な場合。すでに内服済みなら重複投与を避ける。");
+          } else if (current && (!regular || !["PSL","HC"].includes(state.drug))) {
+            add("軽度・経口可能", "製剤・投与日・分割方法に応じて当日の総量を個別に確認。自動で倍量にしない。");
           } else {
-            const mpslIv = hcEquiv / DRUGS.mPSL.hcFactor;
-            steps = [
-              {
-                phase: "術前 / 当日（絶食・経口不可）",
-                main: `維持量の理論換算（単回量ではありません）：HC ${fmt(hcEquiv)} mg/日 または mPSL ${fmt(mpslIv)} mg/日`,
-                detail: `追加カバーは原則不要ですが、絶食中のステロイド中断を防ぐため維持量相当を静注投与します。${aiaNote}`
-              },
-              {
-                phase: "術後 Day 1 〜 経口再開時",
-                main: "経口再開とともに従来の内服へ戻す",
-                detail: "経口不可が続く間は維持量相当の静注を継続し、内服可能になり次第、元の内服薬へ切り替えます。"
-              }
-            ];
+            const target = regular && state.drug === "PSL" ? "PSL 10 mg" : "HC 40 mg（分割）";
+            add("軽度・経口可能", "抑制を想定した場合の当日の総量例は" + target + "。既投与分を含む。追加量ではありません。",
+              "局所麻酔の小手術は術前のタイミングを確認。発熱時は回復まで再評価。経口困難・循環悪化時は緊急対応。");
           }
-          return { steps, standardDailyHc, isCoverNeeded };
+          return steps;
         }
-
-        // 高リスク・中間リスク（カバー実施）
-        if (state.stress === "minor") {
-          if (isPrimaryAI) {
-            // 既知の副腎不全＋軽度ストレス（シックデイルール）
-            if (!isIV) {
-              steps = [
-                {
-                  phase: "当日（シックデイルール / 軽度処置）",
-                  main: "通常の維持量の 2〜3倍量 を経口投与（目安：HC 40〜60 mg/日 分2〜3）",
-                  detail: "発熱（38℃以上）・感冒・抜歯・局所麻酔処置時はシックデイルールを適用します。処置の1時間前にHC 20〜25 mg追加も選択肢です。"
-                },
-                {
-                  phase: "Day 1〜2（2〜3日間）",
-                  main: "症状・侵襲が落ち着くまで 2〜3倍量 を継続",
-                  detail: "嘔吐・下痢などで経口摂取ができなくなった場合は、直ちに静注（HC 50〜100 mg）へ切り替えてください。"
-                },
-                {
-                  phase: "回復後",
-                  main: "速やかに通常の維持量へ戻す",
-                  detail: "軽度ストレスであれば漸減は不要で、状態安定後に元の維持量へ戻します。"
-                }
-              ];
-            } else {
-              steps = [
-                {
-                  phase: "処置前 / 当日（経口不可）",
-                  main: "HC 25〜50 mg 静注（処置直前または開始時）",
-                  detail: `経口不可・嘔吐時は速やかに静注で補充します。症状が続く場合は6〜8時間毎にHC 25 mg追加を検討。${aiaNote}`
-                },
-                {
-                  phase: "Day 1 〜 経口再開時",
-                  main: "経口可能になり次第、通常量（または症状持続時は2倍量）の内服へ移行",
-                  detail: "状態安定を確認して元の維持量へ戻します。"
-                }
-              ];
-            }
-          } else {
-            // 外因性＋軽度ストレス
-            if (stopped) {
-              steps = [{
-                phase: "処置前 / 当日",
-                main: "中止後で維持量なし。HPA軸の回復状況・侵襲度・投与経路を確認し、一時補充の要否と用量を決定",
-                detail: "中止前の処方を維持量として使用しない。" + aiaNote
-              }, { phase: "処置後", main: afterStress, detail: "循環動態と経口摂取の可否を再評価。" }];
-            } else if (!isIV) {
-              steps = [
-                {
-                  phase: "術前 / 当日",
-                  main: `通常量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg）を当日朝に内服（必要に応じて HC 25 mg 相当を上乗せ）`,
-                  detail: "軽度処置では通常量継続のみで対応可能なことも多いですが、侵襲や発熱を伴う場合は当日のみ通常量の2倍量またはHC 25 mg追加を検討します。"
-                },
-                {
-                  phase: "術後 Day 1 以降",
-                  main: "通常の維持量へ戻す",
-                  detail: "合併症がなければ翌日から元の内服量を継続します。"
-                }
-              ];
-            } else {
-              steps = [
-                {
-                  phase: "処置前 / 当日（経口不可）",
-                  main: `維持量の理論換算：HC ${fmt(hcEquiv)} mg/日（単回量ではありません）。静注代替の投与間隔と追加補充の要否を個別に確認`,
-                  detail: `すでに投与した分を含めて1日総量を確認し、維持量と処置時の補充を重複させないでください。${aiaNote}`
-                },
-                {
-                  phase: "術後 Day 1 以降",
-                  main: "経口再開とともに通常の維持量へ戻す",
-                  detail: "絶食が続く場合は維持量相当の静注を継続します。"
-                }
-              ];
-            }
-          }
-        } else if (state.stress === "moderate") {
-          // 中等度ストレス（目安：当日 HC 75〜100 mg/日）
-          steps = [
-            {
-              phase: "術前 / 麻酔導入時（当日）",
-              main: "導入時 HC 50 mg 静注。その後は術後8時間ごとに HC 25 mg 静注（当日総量は投与時刻から集計）",
-              detail: `${stopped ? "中止薬の維持投与はありません。" : isIV ? "絶食中のため全量静注で管理します。" : "維持薬の投与状況を確認し、静注分との重複を避けます。"}${aiaNote}`
-            },
-            {
-              phase: "術後 Day 1",
-              main: "HC 25 mg を 8時間毎 静注（計 75 mg/日）または 12時間毎（計 50 mg/日）",
-              detail: "循環動態が安定していれば、1〜2日かけて段階的に減量します。"
-            },
-            {
-              phase: "術後 Day 2 以降 / 漸減",
-              main: stopped ? afterStress : isPrimaryAI ? "経口再開後、通常の維持量へ戻す" : `経口再開後、通常の維持量（${DRUGS[state.drug].name} ${fmt(doseNum)} mg/日）へ戻す`,
-              detail: stopped ? "症状や副腎機能に応じて再評価します。" : "経過良好であればDay 2〜3で元の維持量へ戻します。発熱・感染合併時は減量を遅らせてください。"
-            }
-          ];
+        if (minor) {
+          add("経口不可", "静注等で維持必要量とストレス補充を確保。絶食時間と侵襲に応じて個別調整。",
+            "持続する嘔吐・下痢や循環不安定時はクリーゼを疑い直ちに対応。");
+          return steps;
+        }
+        if (current && state.timing !== "alternate" && (hc >= 200 || (state.drug === "DEX" && dose >= 6))) {
+          add("高用量投与中", "定型量の一律上乗せを避け、既投与量・吸収・非経口代替を至急確認。",
+            "維持必要量を下回らないよう麻酔科・内分泌科と調整。クリーゼ疑いは緊急対応を優先。");
+        } else if (anesthesia.checked || state.stress === "major") {
+          add(anesthesia.checked ? "麻酔導入時" : "大手術・重症時",
+            (anesthesia.checked ? "導入時" : "大手術は導入時、重症感染で入院時は直ちに") +
+            " HC初回100 mg静注。初回とは別に直ちにHC 200 mg/24時間を持続静注する指針例。",
+            "維持薬を機械的に加算しない。麻酔科と投与済み分・必要総量を照合。");
+          add("再評価", "絶食中は静注を継続し、循環・合併症を再評価。経口再開後は原疾患の必要量を確保。",
+            "術後経過良好なら経口でのストレス用量を通常48時間とし、その後の補充を再評価。重症感染では経過で個別化。");
         } else {
-          // 高度ストレス（目安：当日 HC 200 mg/日）
-          steps = [
-            {
-              phase: "術前 / 麻酔導入時（当日）",
-              main: "初回 HC 100 mg 静注。初回とは別に HC 200 mg/24h 持続静注（代替は HC 50 mg 6時間ごと、両者は併用しない）",
-              detail: `持続投与を直ちに開始した場合、初回100 mgと24時間分200 mgの合計は300 mg。翌日分と重複しないよう投与時刻を確認。${aiaNote}`
-            },
-            {
-              phase: "術後 Day 1",
-              main: "HC 50 mg 6時間毎 静注（計 200 mg/日）または状態安定なら 100 mg/日 へ半減",
-              detail: "循環動態・昇圧薬離脱状況を確認しながら、1日あたり約50%ずつ漸減します。"
-            },
-            {
-              phase: "術後 Day 2〜3 以降 / 漸減",
-              main: "HC 50 mg/日（25 mg 12時間毎）→ " + (stopped ? afterStress : "安定・経口再開後に通常の維持量へ戻す"),
-              detail: "敗血症性ショックや重篤な合併症が遷延する場合は、全身状態が安定するまで高用量を維持してください。"
-            }
-          ];
+          add("中等度", "非経口補充を検討。全身・区域麻酔の有無を確認し、術式・絶食時間に応じて麻酔科と総量を決定。",
+            "全身・区域麻酔の場合は該当欄を選択。重症感染で入院の場合は高度を選択。");
         }
-
-        return { steps, standardDailyHc, isCoverNeeded };
+        return steps;
       }
 
-      // ピットフォールアラート生成
-      function buildPitfalls(risk, standardDailyHc) {
+      function buildPitfalls() {
         const items = [];
-
-        if (state.aia) {
-          items.push({
-            type: "danger",
-            title: "【重要警告】アスピリン喘息（NSAIDs過敏喘息）",
-            text: "コハク酸エステル製剤（ソル・コーテフ®、サクシゾン®、ソル・メドロール®）の急速静注は重篤な喘息発作を誘発する危険があります。リン酸エステル製剤（ハイドロコートン®、デカドロン®、リンデロン®等）を選択し、点滴で30分以上かけて緩徐投与してください。"
-          });
-        }
-
-        if (state.fludro) {
-          const highHcCover = (risk.level !== "low") && (standardDailyHc >= 50);
-          items.push({
-            type: "info",
-            title: "フロリネフ®（フルドロコルチゾン）内服中の調整",
-            text: highHcCover
-              ? "ヒドロコルチゾン（HC）50 mg/日以上を投与している間は十分な鉱質コルチコイド作用が得られるため、フロリネフ®は一時休薬可能です。HC 50 mg/日未満へ減量後、または鉱質作用のないデキサメタゾン/mPSLで代替する場合は再開・継続を検討してください。"
-              : "HC 50 mg/日未満の投与や、鉱質コルチコイド作用のない製剤（DEX/mPSL等）を使用する場合は、低Na・高K・起立性低血圧を防ぐためフロリネフ®の継続（または経口再開後速やかな再開）を検討してください。"
-          });
-        }
-
-        if (state.ckdHf) {
-          items.push({
-            type: "warn",
-            title: "CKD / 心不全 / 高血圧への配慮",
-            text: "ヒドロコルチゾン高用量投与によるNa・水分貯留、浮腫増悪、血圧上昇、低K血症に注意してください。体液過剰リスクが極めて高い場合は、鉱質コルチコイド作用の少ないメチルプレドニゾロン（mPSL）等への置換も検討します（ただし副腎不全では血圧・電解質を慎重に監視）。"
-          });
-        }
-
-        if (state.dm) {
-          items.push({
-            type: "warn",
-            title: "糖尿病（DM）：ステロイド誘発性高血糖",
-            text: "ストレス用量投与により血糖値が急上昇しやすくなります。定期的な血糖モニタリングと、必要に応じたスライディングスケールや持続インスリン調整を行ってください。"
-          });
-        }
-
-        if (state.ulcer) {
-          items.push({
-            type: "warn",
-            title: "消化性潰瘍既往・高リスク",
-            text: "高用量ステロイド投与および周術期ストレスによる消化管出血予防のため、PPI等の胃粘膜保護薬の併用を推奨します。"
-          });
-        }
-
+        if (state.aia) items.push({type:"danger", title:"NSAIDs過敏喘息", text:"コハク酸エステル製剤での発作に注意。投与歴・添加剤を確認し、代替製剤と投与法は院内救急手順に従う。"});
+        if (state.fludro) items.push({type:"info", title:"フルドロコルチゾン内服中", text:"適応、実際のHC投与量、経口可否、血圧・Na・Kで継続と再開を個別判断。抗炎症力価の換算値だけで休薬しない。"});
+        if (state.ckdHf) items.push({type:"warn", title:"CKD・心不全・高血圧", text:"体液量・血圧・電解質を頻回評価し、輸液とNa負荷を調整。"});
+        if (state.dm) items.push({type:"warn", title:"糖尿病", text:"血糖を監視しインスリン等の調整を検討。"});
+        if (state.ulcer) items.push({type:"warn", title:"消化管出血リスク", text:"併用薬・出血歴に応じて胃粘膜保護の適応を評価。"});
         return items;
       }
 
-      // 全体レンダリング
       function render() {
-        // 表示切替
-        el.exogenousFields.classList.toggle("hidden", state.indication === "primary_ai");
-
-        // 換算計算
-        const drugInfo = DRUGS[state.drug];
-        const doseNum = el.doseInput.valueAsNumber;
         const external = state.indication === "exogenous";
         const stopped = external && state.duration === "stopped1y";
+        const alternate = state.timing === "alternate";
+        el.exogenousFields.classList.toggle("hidden", !external);
+        byId("sampleFields").classList.toggle("hidden", !external);
         el.doseInput.disabled = stopped;
-        document.getElementById("stoppedNote").hidden = !stopped;
-        const invalidDose = !Number.isFinite(doseNum) || doseNum < 0 || (doseNum === 0 && !stopped);
-        const invalidCortisol = el.cortisolInput.validity.badInput ||
-          el.cortisolInput.valueAsNumber < 0;
-        el.copyBtn.disabled = external && (invalidDose || invalidCortisol);
-        if (el.copyBtn.disabled) {
+        const units = alternate && !stopped ? "mg/投与日" : "mg/日";
+        el.doseInput.nextElementSibling.textContent = units;
+        for (const span of [el.pslEquiv, el.hcEquiv]) span.nextSibling.textContent = " " + units;
+        byId("stoppedNote").hidden = !stopped;
+        document.querySelector('[aria-label="投与タイミング"]').parentElement.classList.toggle("hidden", stopped);
+        document.querySelector('label[for="drugSelect"]').textContent = stopped ? "中止した製剤" :
+          alternate ? "使用製剤・投与日の合計量（非投与日との平均ではありません）" : "使用ステロイド製剤・1日量";
+        const drug = DRUGS[state.drug];
+        const dose = external && !stopped ? el.doseInput.valueAsNumber : 0;
+        const psl = dose * drug.pslFactor;
+        const hc = dose * drug.hcFactor;
+        const invalidDose = external && !stopped && (!Number.isFinite(hc * 10) || dose <= 0 || psl <= 0);
+        const invalidLab = external && (el.cortisolInput.validity.badInput || el.cortisolInput.valueAsNumber < 0);
+        const invalid = invalidDose || invalidLab;
+        el.copyBtn.disabled = invalid;
+        byId("emergency").classList.toggle("hidden", !crisis.checked);
+        byId("emergency").textContent = crisis.checked ? emergencyText + (state.aia ? " NSAIDs過敏喘息あり。製剤選択に注意。" : "") : "";
+        el.pslEquiv.textContent = invalidDose ? "—" : fmt(psl);
+        el.hcEquiv.textContent = invalidDose ? "—" : fmt(hc);
+        el.timelineContainer.textContent = "";
+        el.summaryPreview.textContent = "";
+        const pitfalls = buildPitfalls();
+        el.pitfallAlerts.innerHTML = pitfalls.map(p =>
+          '<div class="alert-box ' + p.type + '"><div class="alert-box-title">' + p.title + '</div>' + p.text + '</div>').join("");
+        if (invalid && !crisis.checked) {
           el.riskBanner.className = "risk-banner intermediate";
           el.riskTitle.textContent = "判定保留";
           el.riskReason.textContent = invalidDose
-            ? "服用中は正の1日量を入力してください。中止後は中止歴を選んでください。"
-            : "早朝コルチゾールは0以上で入力してください。未測定なら空欄にしてください。";
-          for (const field of [el.pslEquiv, el.hcEquiv]) field.textContent = "—";
-          for (const field of [el.timelineContainer, el.pitfallAlerts, el.summaryPreview]) field.textContent = "";
-          el.maintenanceWarning.classList.add("hidden");
-          el.guidanceNotice.classList.add("hidden");
+            ? "正の投与量を確認してください。数値範囲外は判定できません。"
+            : "早朝コルチゾールは0以上で入力。未測定なら空欄にしてください。";
           return;
         }
-        const pslEquiv = state.indication === "primary_ai" ? 0 : doseNum * drugInfo.pslFactor;
-        const hcEquiv = state.indication === "primary_ai" ? 0 : doseNum * drugInfo.hcFactor;
 
-        el.pslEquiv.textContent = fmt(pslEquiv);
-        el.hcEquiv.textContent = fmt(hcEquiv);
-
-        // リスク評価
-        const risk = evaluateRisk(pslEquiv);
+        const risk = crisis.checked ? {level:"high",label:"副腎クリーゼ疑い",reason:"緊急対応を優先。通常の評価は保留。" + (invalid ? "入力不備のためコピー不可。" : "")}
+          : evaluateRisk(psl, dose, stopped);
         el.riskBanner.className = "risk-banner " + risk.level;
         el.riskTitle.textContent = risk.label;
         el.riskReason.textContent = risk.reason;
 
-        // レジメン構築
-        const { steps, standardDailyHc, isCoverNeeded } = buildRegimen(risk, doseNum, hcEquiv);
-
-        // 維持量上回り安全チェック
-        if (state.indication === "exogenous" && isCoverNeeded && hcEquiv > standardDailyHc) {
-          const mpslIvEquiv = hcEquiv / 5;
-          el.maintenanceWarning.classList.remove("hidden");
-          el.maintenanceWarning.innerHTML =
-            `<div class="alert-box-title">⚠️ 維持量上回り警告（相対的ステロイド不足に注意）</div>` +
-            `現在の維持量（HC換算 <strong>${fmt(hcEquiv)} mg/日</strong>）が、標準カバーレジメンの1日総量（目安 ${fmt(standardDailyHc)} mg/日）を上回っています。` +
-            `維持量を下回らないよう、最低でも現在の維持量相当（<strong>HC換算 ${fmt(hcEquiv)} mg/日</strong> ／ <strong>mPSL静注換算 ${fmt(mpslIvEquiv)} mg/日</strong>）を投与継続してください。`;
-        } else {
-          el.maintenanceWarning.classList.add("hidden");
-          el.maintenanceWarning.innerHTML = "";
+        const steps = buildRegimen(risk, dose, hc, stopped);
+        const lines = ["【成人・ステロイドカバー評価】"];
+        if (external && !invalid) {
+          if (stopped) lines.push("中止後1年以内。現在の維持量なし。");
+          else lines.push(drug.name + " " + exact(dose) + (alternate ? " mg/投与日" : " mg/日") +
+            "（PSL換算 " + fmt(psl) + " mg、HC換算 " + fmt(hc) + " mg）" +
+            " / " + DURATION_LABELS[state.duration] + " / " + TIMING_LABELS[state.timing]);
+          lines.push("減量・反復歴：" + historyField.selectedOptions[0].textContent);
+          if (state.cushing) lines.push("クッシング様徴候あり");
+          if (state.topical) lines.push("吸入・外用・関節内注射などの追加曝露あり");
+          if (el.cortisolInput.value !== "" && !crisis.checked)
+            lines.push("早朝コルチゾール " + el.cortisolInput.valueAsNumber + " μg/dL（採血条件" + (sample.checked ? "確認済み" : "未確認") + "）");
+        } else if (!external) lines.push(state.indication === "primary_ai" ? "原発性副腎不全" : "中枢性副腎不全");
+        lines.push(STRESS_LABELS[state.stress] + " / " + (anesthesia.checked ? "全身・区域麻酔あり" : "全身・区域麻酔の選択なし") +
+          " / " + (state.oral === "po" ? "経口可能" : "経口不可・吸収不良"));
+        lines.push(risk.label + "：" + risk.reason);
+        for (const step of steps) {
+          const item = document.createElement("div");
+          item.className = "tl-item";
+          item.innerHTML = '<span class="tl-dot"></span><div class="tl-phase"></div><div class="tl-main"></div><div class="tl-detail"></div>';
+          for (const key of ["phase","main","detail"]) item.querySelector(".tl-" + key).textContent = step[key];
+          el.timelineContainer.append(item);
+          lines.push("・" + step.phase + "：" + step.main + step.detail);
         }
-
-        // 中間リスク未評価時のガイド表示
-        const hasCortisol = state.cortisol !== "" && !Number.isNaN(parseFloat(state.cortisol));
-        if (risk.level === "intermediate" && !hasCortisol) {
-          el.guidanceNotice.classList.remove("hidden");
-          el.guidanceNotice.innerHTML =
-            `<div class="alert-box-title">💡 中間リスク（早朝コルチゾール未入力）の対応方針</div>` +
-            `処置まで時間に余裕がある場合は、早朝血清コルチゾール測定やACTH負荷試験によるHPA軸評価を検討してください。未評価のまま処置を行う場合は、安全のため下記の通り高リスクに準じたカバーを推奨します。`;
-        } else {
-          el.guidanceNotice.classList.add("hidden");
-          el.guidanceNotice.innerHTML = "";
-        }
-
-        // タイムライン描画
-        const aiaBadgeHtml = (state.aia && (isCoverNeeded || state.oral === "iv"))
-          ? `<span class="tl-aia-tag">アスピリン喘息：リン酸エステル製剤・緩徐静注</span>`
-          : "";
-
-        el.timelineContainer.innerHTML = steps.map((s) => `
-          <div class="tl-item">
-            <span class="tl-dot"></span>
-            <div class="tl-phase">${s.phase} ${aiaBadgeHtml}</div>
-            <div class="tl-main">${s.main}</div>
-            <div class="tl-detail">${s.detail}</div>
-          </div>
-        `).join("");
-
-        // ピットフォールアラート描画
-        const pitfalls = buildPitfalls(risk, standardDailyHc);
-        el.pitfallAlerts.innerHTML = pitfalls.map((p) => `
-          <div class="alert-box ${p.type}" style="margin-bottom:0;">
-            <div class="alert-box-title">${p.title}</div>
-            <div>${p.text}</div>
-          </div>
-        `).join("");
-
-        // カルテ用サマリー生成
-        const lines = [];
-        lines.push("【ステロイドカバー評価】");
-        if (state.indication === "primary_ai") {
-          lines.push("・背景：既知の原発性・中枢性副腎不全");
-        } else if (stopped) {
-          lines.push("・背景：ステロイド中止後1年以内。現在の維持量なし");
-        } else {
-          lines.push(`・背景：${drugInfo.name} ${fmt(doseNum)} mg/日（PSL換算 ${fmt(pslEquiv)} mg/日、HC換算 ${fmt(hcEquiv)} mg/日）`);
-          lines.push(`・期間/方法：${DURATION_LABELS[state.duration]} / ${TIMING_LABELS[state.timing]}`);
-          const extras = [];
-          if (state.cushing) extras.push("クッシング様徴候あり");
-          if (state.topical) extras.push("高用量吸入/外用/関節注併用");
-          if (extras.length) lines.push(`・追加因子：${extras.join("、")}`);
-        }
-        if (hasCortisol) {
-          lines.push(`・早朝コルチゾール：${fmt(parseFloat(state.cortisol))} μg/dL`);
-        }
-        lines.push(`・ストレス度：${STRESS_LABELS[state.stress]} ／ 経口：${state.oral === "po" ? "可能" : "不可（静注のみ）"}`);
-        lines.push(`・HPA軸抑制リスク：${risk.label}`);
-        if (state.indication === "exogenous" && isCoverNeeded && hcEquiv > standardDailyHc) {
-          lines.push(`・※注意：維持量（HC換算 ${fmt(hcEquiv)} mg/日）が標準カバー量を上回るため、最低でも維持量相当（mPSL静注換算 ${fmt(hcEquiv / 5)} mg/日）を継続`);
-        }
-        lines.push("【推奨レジメン】");
-        steps.forEach((s) => {
-          lines.push(`・${s.phase}：${s.main}`);
-        });
-        if (pitfalls.length) {
-          lines.push("【注意点】");
-          pitfalls.forEach((p) => {
-            lines.push(`・${p.title}`);
-          });
-        }
-        el.summaryPreview.textContent = lines.join("\n");
+        for (const p of pitfalls) lines.push("・" + p.title + "：" + p.text);
+        if (!invalid) el.summaryPreview.textContent = lines.join("\n");
       }
+
+      function clearSample() {
+        sample.checked = false;
+        el.cortisolInput.value = "";
+      }
+      for (const field of [sample, crisis, anesthesia, historyField])
+        field.addEventListener("change", () => {
+          if (field === historyField || field === crisis) sample.checked = false;
+          render();
+        });
 
       // セグメントボタンのイベント
       document.querySelectorAll(".seg-btn").forEach((btn) => {
@@ -1400,6 +1162,7 @@
               (val === "stopped1y" || state.duration === "stopped1y")) {
             el.doseInput.value = val === "stopped1y" ? "0" : "";
           }
+          if (val !== state[group] && ["duration","timing","indication"].includes(group)) clearSample();
           state[group] = val;
           document.querySelectorAll(`.seg-btn[data-group="${group}"]`).forEach((b) => {
             b.classList.toggle("active", b === btn);
@@ -1421,12 +1184,14 @@
 
       // 入力・セレクトのイベント
       el.drugSelect.addEventListener("change", (e) => {
+        clearSample();
+        el.doseInput.value = state.duration === "stopped1y" ? "0" : "";
         state.drug = e.target.value;
         render();
       });
-      el.doseInput.addEventListener("input", render);
-      el.cortisolInput.addEventListener("input", (e) => {
-        state.cortisol = e.target.value.trim();
+      el.doseInput.addEventListener("input", () => { clearSample(); render(); });
+      el.cortisolInput.addEventListener("input", () => {
+        if (!el.cortisolInput.value) sample.checked = false;
         render();
       });
 
@@ -1443,6 +1208,7 @@
 
       checkBindings.forEach(({ input, key }) => {
         input.addEventListener("change", () => {
+          if (key === "cushing" || key === "topical") sample.checked = false;
           state[key] = input.checked;
           input.closest(".chip-label").classList.toggle("checked", input.checked);
           render();
@@ -1500,7 +1266,10 @@
         state.timing = "morning";
         state.cushing = false;
         state.topical = false;
-        state.cortisol = "";
+        historyField.value = "unknown";
+        sample.checked = false;
+        crisis.checked = false;
+        anesthesia.checked = false;
         state.stress = "moderate";
         state.oral = "po";
         state.aia = false;

@@ -52,3 +52,20 @@
 - [ハンプ 第2・6項](https://rctportal.mhlw.go.jp/drug?id=00008757&sub=001)。[JCS/JHFS 旧版の低用量例](https://www.jstage.jst.go.jp/article/circj/83/10/83_CJ-19-0342/_html/-char/en)と[2025年版のルーチン使用非推奨](https://www.jstage.jst.go.jp/article/circj/advpub/0/advpub_CJ-25-0002/_pdf#page=59)を区別。1 mg/20 mL、50 kg、0.025 γは1.50 mL/h。
 - [オノアクト 第5.8〜5.10・6項](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00065350)。心機能低下AF/AFLと敗血症に伴う頻脈性不整脈で上限10・20 γを区別。後者は適切な蘇生後に限り、ショックそのものの治療と混同しない。[STRESS-L](https://pubmed.ncbi.nlm.nih.gov/37877587/)とSSC 2026を参照。
 - [ミルリーラ 第6・7.2項](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00026059)。負荷省略の条件、持続0.25〜0.75 γ、腎排泄に注意。0.125 γは範囲外として警告し、自動腎用量は提示しない。10 mg/50 mL、50 kg、1.875 mL/hは0.125 γ。逆算からの切替は表示と同じ小数3桁を保持。流量表示は従来どおり小数2桁。
+
+## 第3C弾 · 2026-12-24 · 成人の副腎不全とストレス補充 · 医師確認待ち
+
+基準版 72fe737。成人用。小児・妊娠分娩、特殊な内視鏡前処置、個別の漸減処方・負荷試験の解釈は対象外。既存の抗炎症力価換算を維持。HC換算は鉱質作用、投与間隔、吸収まで保証しない。以下は院内手順との照合用であり、用量例を一律の処方指示としない。
+
+### HPA軸
+
+- [ESE/Endocrine Society 2024 R2.1、2.4〜2.12、3.1〜3.2](https://www.endocrine.org/clinical-practice-guidelines/glucocorticoid-induced-adrenal-insufficiency)・[本文](https://academic.oup.com/jcem/article/109/7/1657/7667842)。リスクは連続的。目安は3〜4週以上かつ生理量超。既存の3週区分とPSL換算20 mg以上の注意表示は保守的な運用上の分類で診断閾値ではない。
+- [周術期レビュー](https://pmc.ncbi.nlm.nih.gov/articles/PMC9760550/)。朝単回5 mg未満の低リスク目安を使う際に過去の累積曝露を確認。5 mgちょうど、減量歴・反復・未確認、隔日、長時間作用薬等で低リスクと即断しない。中止後1年以内は既存の入力区分。1年で回復すると推定しない。
+- 回復評価は中止検討時の安定した朝単回、3週以上、PSL 4〜6、HC 15〜25、mPSL 3〜5 mg/日に実装を限定。朝8〜9時・最終投与から24時間以上・干渉等の確認が必要。DEX/BET等は自動判定外。5 μg/dL未満は回復不十分を示唆、5〜10は未確定、10超は回復を示唆。連続値であり測定系、交差反応、低アルブミン血症・ネフローゼ等で解釈が変わる。旧来の単一18 μg/dLでの低リスク判定を撤回。検査目的の休薬・原疾患治療中止は自動指示しない。
+
+### ストレス補充
+
+- [同指針 表8](https://academic.oup.com/view-large/455344321)・[NICE NG243 §1.4](https://www.nice.org.uk/guidance/ng243/resources/adrenal-insufficiency-identification-and-management-pdf-66143954919877)。軽度・循環安定・吸収良好でPSL 40 mg朝単回は通常量表示、倍量やHC追加は案内しない。抑制が疑われ維持量が少ない場合のPSL 10 mgまたはHC 40 mgは当日の総量例。既知の副腎不全では個人の緊急指示と既投与量を優先。
+- 全身・区域麻酔または高度ストレスで補充を要する場合、初回HC 100 mgと後続200 mg/24時間を分離。従来の中等度手術一律50 mg案を撤回。低用量の実務案もあるため、麻酔・絶食時間・既投与量を確認し院内手順を優先。PSL 50 mg/日、HC 200 mg/日相当以上やDEX 6 mg以上は別途個別照合。重複加算しない。経口再開後48時間の記載は合併症のない術後の目安。
+- [原発性](https://www.endocrine.org/clinical-practice-guidelines/primary-adrenal-insufficiency)と[中枢性 §2.4](https://www.endocrine.org/clinical-practice-guidelines/hormone-replacement-in-hypopituitarism)を区別。換算値によるフルドロコルチゾンの休薬指示を廃止。[副腎クリーゼ](https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/)疑いでは通常案より緊急対応を優先。入力不備時はコピー不可でも緊急表示を維持。
+- 架空例の境界・期待値は tests/clinical.test.cjs。スマートフォン幅とPC幅のChromeを対象。実機Safari、院内製剤・麻酔科手順、検査室の測定法は別途確認。

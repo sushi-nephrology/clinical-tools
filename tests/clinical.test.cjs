@@ -35,7 +35,7 @@ check('steroid-cover', async function safety(p, text, fill) {
   await p.click('[data-val="primary_ai"]');
   assert.match(await text('riskTitle'), /高リスク/);
   await p.click('[data-val="exogenous"]');
-  for (const [v, risk] of [[5,/低リスク/],[10,/中間/],[20,/高リスク/]]) {
+  for (const [v, risk] of [[5,/中間/],[10,/中間/],[20,/高リスク/]]) {
     await fill('doseInput', v);
     assert.match(await text('riskTitle'), risk);
     assert.ok(await p.isEnabled('#copyBtn'));
@@ -163,7 +163,7 @@ check('steroid-cover', async function regression(p, text, fill) {
   assert.match(await text('riskTitle'), /中間/);
   await p.click('#resetBtn');
   assert.equal(await p.inputValue('#doseInput'), '10');
-  for (const [v, label] of [[4.9,/高リスク/],[5,/中間/],[17.9,/中間/],[18,/低リスク/]]) {
+  for (const [v, label] of [[4.9,/中間/],[5,/中間/],[17.9,/中間/],[18,/中間/]]) {
     await fill('cortisolInput', v);
     assert.match(await text('riskTitle'), label);
   }
@@ -436,4 +436,122 @@ check('gamma-calc', async function fixedUnitRoundTrip(p, text, fill) {
   await p.selectOption('#indication','angina');
   assert.match(await text('guideStart'), /0\.1〜0\.2/);
   assert.ok(await p.isVisible('#btnResetStartGamma'));
+});
+
+check('steroid-cover', async function exposure(p, text, fill) {
+  await fill('doseInput', 3);
+  assert.doesNotMatch(await text('riskTitle'), /低リスク/);
+  await p.selectOption('#exposure','none');
+  assert.match(await text('riskTitle'), /低リスク/);
+  await p.selectOption('#exposure','taper');
+  assert.match(await text('riskTitle'), /中間/);
+  assert.match(await text('summaryPreview'), /減量/);
+  await p.click('[data-val="lt3w"]');
+  assert.doesNotMatch(await text('riskTitle'), /低リスク/);
+  await p.click('[data-val="alternate"]');
+  await p.click('[data-stress="minor"]');
+  assert.match(await text('summaryPreview'), /隔日/);
+  assert.doesNotMatch(await text('summaryPreview'), /当日朝に内服|通常量を継続/);
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#exposure'), 'unknown');
+});
+
+check('steroid-cover', async function sampling(p, text, fill) {
+  await fill('cortisolInput', 18);
+  assert.doesNotMatch(await text('riskTitle'), /低リスク/);
+  assert.match(await text('summaryPreview'), /判定に使用せず/);
+  await fill('doseInput', 5);
+  await p.check('#sampleOk');
+  for (const [v, expected] of [[4.9,/回復不十分/],[5,/回復未確定/],[10,/回復未確定/],[10.1,/回復を示唆/]]) {
+    await fill('cortisolInput', v);
+    assert.match(await text('summaryPreview'), expected);
+  }
+  await p.check('#chkCushing');
+  assert.match(await text('riskTitle'), /高リスク/);
+  await p.uncheck('#chkCushing');
+  await fill('doseInput', 40);
+  assert.equal(await p.isChecked('#sampleOk'), false);
+  assert.match(await text('riskTitle'), /高リスク/);
+  await p.selectOption('#drugSelect','DEX');
+  await fill('doseInput', 0.75);
+  assert.doesNotMatch(await text('summaryPreview'), /回復を示唆/);
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#cortisolInput'), '');
+});
+
+check('steroid-cover', async function minorStress(p, text, fill) {
+  await p.click('[data-stress="minor"]');
+  await fill('doseInput', 40);
+  for (const id of ['timelineContainer','summaryPreview']) {
+    assert.match(await text(id), /追加増量は通常不要/);
+    assert.doesNotMatch(await text(id), /上乗せ|2倍|カバー必須/);
+  }
+  await p.check('#anesthesia');
+  assert.match(await text('summaryPreview'), /導入時.*100 mg.*200 mg/);
+  await fill('doseInput', 50);
+  assert.doesNotMatch(await text('summaryPreview'), /初回.*100 mg/);
+  await p.uncheck('#anesthesia');
+  await fill('doseInput', 5);
+  assert.match(await text('summaryPreview'), /総量.*10 mg/);
+  await p.click('[data-val="evening_split"]');
+  assert.doesNotMatch(await text('summaryPreview'), /当日朝に内服/);
+});
+
+check('steroid-cover', async function adrenalTypes(p, text, fill) {
+  await fill('cortisolInput', 20);
+  await p.click('[data-val="primary_ai"]');
+  assert.match(await text('summaryPreview'), /原発性/);
+  assert.doesNotMatch(await text('summaryPreview'), /早朝コルチゾール|中枢性/);
+  await p.click('[data-val="central_ai"]');
+  assert.match(await text('summaryPreview'), /中枢性/);
+  assert.doesNotMatch(await text('summaryPreview'), /原発性/);
+  await p.click('[data-val="exogenous"]');
+  await fill('doseInput','');
+  await p.check('#crisis');
+  assert.match(await text('riskTitle'), /クリーゼ/);
+  assert.match(await text('timelineContainer'), /100 mg.*200 mg/);
+  assert.ok(await p.isDisabled('#copyBtn'));
+  await p.click('#resetBtn');
+  assert.equal(await p.isChecked('#crisis'), false);
+});
+
+check('steroid-cover', async function nonDailyAndSwitch(p, text, fill) {
+  await p.click('[data-val="alternate"]');
+  await fill('doseInput', 15);
+  assert.match(await text('summaryPreview'), /15\.0 mg\/投与日/);
+  assert.doesNotMatch(await text('summaryPreview'), /15\.0 mg\/日/);
+  await p.selectOption('#drugSelect','HC');
+  assert.equal(await p.inputValue('#doseInput'),'');
+  assert.ok(await p.isDisabled('#copyBtn'));
+  await p.click('[data-val="morning"]');
+  await fill('doseInput', 20);
+  await fill('cortisolInput', 12);
+  await p.check('#sampleOk');
+  assert.match(await text('riskReason'), /回復を示唆/);
+  await p.check('#chkTopical');
+  assert.doesNotMatch(await text('riskReason'), /回復を示唆/);
+  assert.equal(await p.isChecked('#sampleOk'),false);
+  await fill('doseInput', 40);
+  assert.equal(await p.inputValue('#cortisolInput'),'');
+  await p.click('[data-stress="minor"]');
+  assert.match(await text('summaryPreview'), /追加増量は通常不要/);
+  await p.click('[data-val="stopped1y"]');
+  assert.doesNotMatch(await text('summaryPreview'), /通常量を継続|自動再開する/);
+});
+
+check('steroid-cover', async function emergencyOverride(p, text, fill) {
+  await fill('doseInput', 60);
+  await p.click('[data-stress="major"]');
+  assert.match(await text('summaryPreview'), /高用量投与中/);
+  await p.check('#chkCkdHf');
+  await p.check('#crisis');
+  assert.match(await text('summaryPreview'), /副腎クリーゼ.*疑い/);
+  assert.match(await text('summaryPreview'), /100 mg.*200 mg/);
+  assert.match(await text('summaryPreview'), /CKD/);
+  assert.doesNotMatch(await text('summaryPreview'), /高用量投与中|追加増量は通常不要/);
+  await p.uncheck('#crisis');
+  assert.ok(await p.isHidden('#emergency'));
+  await p.click('[data-val="central_ai"]');
+  await p.check('#chkFludro');
+  assert.doesNotMatch(await text('summaryPreview'), /休薬可能/);
 });

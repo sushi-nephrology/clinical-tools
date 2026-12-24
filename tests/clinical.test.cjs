@@ -789,3 +789,16 @@ test('portal search and guide navigation offline', async t => {
     assert.ok(await p.isVisible('#searchInput'));
   }
 });
+
+check('rsi', async function midazolamShock(p,text,fill) {
+  await prepareAdult(fill);
+  await p.check('#doseReady');
+  assert.match(await text('doseMidazolam'), /6〜12 mg/);
+  await fill('sbpInput',80);
+  await p.check('#doseReady');
+  assert.match(await text('doseMidazolam'), /ショック.*禁忌/);
+  assert.doesNotMatch(await text('doseMidazolam'), /mg|mL/);
+  await fill('sbpInput',120);
+  await p.check('#flagShock');
+  assert.match(await text('doseMidazolam'), /禁忌/);
+});

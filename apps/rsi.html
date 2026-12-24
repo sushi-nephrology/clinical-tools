@@ -1321,7 +1321,7 @@
           </div>
           <ul class="drug-notes">
             <li><strong>鎮痛作用はない</strong>ため、強い刺激に対してはフェンタニル併用を検討。</li>
-            <li>効果発現に個体差が大きく、高齢者・ショック例では低血圧・無呼吸リスク大（1〜2 mgずつ反応確認）。</li>
+            <li>ショック・昏睡では国内禁忌。高齢者では低血圧・無呼吸に注意。</li>
             <li>腎不全・肝障害では活性代謝物の蓄積や代謝遅延により鎮静が遷延しやすい。</li>
           </ul>
         </div>
@@ -1458,7 +1458,7 @@
             <input type="checkbox" class="task-check">
             <div class="check-content">
               <div class="check-title">挿管直後の持続鎮静・鎮痛を開始（筋弛緩中の覚醒を防止！）</div>
-              <div class="check-sub">ロクロニウムRSI量は約45〜60分効くため、直ちにプロポフォール／ミダゾラム＋フェンタニル等の持続を開始（目標 RASS −2〜−3、重症ARDS等は適宜調整）</div>
+              <div class="check-sub">筋弛緩中の無動では鎮静深度を判断できません。薬効が途切れないよう鎮痛・鎮静と監視体制を確認し、目標は個別に設定。</div>
             </div>
           </label>
           <label class="check-item">
@@ -1494,7 +1494,8 @@
           </div>
         </div>
         <div class="alert-box alert-info alert-hidden" id="ventScenarioNote"></div>
-        <a class="inline-link" href="./ventilator.html">人工呼吸器 初期設定・調整ガイドを開く →</a>
+        <a class="inline-link" href="./sedation.html">挿管後の持続鎮痛・鎮静を開く →</a>
+          <a class="inline-link" href="./ventilator.html">人工呼吸器 初期設定・調整ガイドを開く →</a>
       </div>
     </section>
 
@@ -1915,7 +1916,10 @@
 
         // --- ミダゾラム ---
         const cMid = parseFloat(el.concMidazolam.value);
-        if (renalHep) {
+        if (shock) {
+          el.badgeMidazolam.className = 'badge badge-danger';
+          el.badgeMidazolam.textContent = 'ショックは禁忌・循環再評価';
+        } else if (renalHep) {
           el.badgeMidazolam.className = 'badge badge-warning';
           el.badgeMidazolam.textContent = '腎・肝障害で遷延注意';
         } else if (reduceDose) {
@@ -1926,7 +1930,10 @@
           el.badgeMidazolam.textContent = '導入は分割漸増推奨';
         }
 
-        if (ready) {
+        if (shock) {
+          el.doseMidazolam.className = 'dose-panel danger';
+          el.doseMidazolam.textContent = 'ショックは禁忌。循環不安定のため換算保留。';
+        } else if (ready) {
           const lowMg = w * (reduceDose ? 0.05 : 0.1);
           const highMg = w * (reduceDose ? 0.1 : 0.2);
           const label = reduceDose ? '減量目安（0.05〜0.1 mg/kg）' : '標準目安（0.1〜0.2 mg/kg）';
@@ -1937,7 +1944,7 @@
             `<div class="dose-sub">${label} ／ 1〜2 mgずつ反応を見ながら分割静注推奨${warnTxt}</div>`;
         } else {
           el.doseMidazolam.className = 'dose-panel';
-          el.doseMidazolam.innerHTML = `<div class="dose-sub">標準 0.1〜0.2 mg/kg（ショック・高齢時は 0.05〜0.1 mg/kg）— 体重入力でmL算出</div>`;
+          el.doseMidazolam.textContent = hold;
         }
 
         // --- プロポフォール ---
@@ -2031,7 +2038,7 @@
         el.revSugammadex.textContent = !ready || renalHep ? '換算保留。投与条件・腎機能を確認。'
           : 'TOFでT₂再出現（2 mg/kg） ' + fmt(w*2) + ' mg（' + fmt(w*0.02) + ' mL） ／ 1〜2 PTC（4 mg/kg） ' + fmt(w*4) + ' mg（' + fmt(w*0.04) + ' mL） ／ ロクロニウム挿管量投与直後の緊急回復に限り投与3分後が目安（16 mg/kg） ' + fmt(w*16) + ' mg（' + fmt(w*0.16) + ' mL）。';
         if (!ready) {
-          for (const panel of [el.doseKetamine,el.doseMidazolam,el.dosePropofol,el.doseFentanyl]) panel.textContent = hold;
+          for (const panel of [el.doseKetamine,el.dosePropofol,el.doseFentanyl]) panel.textContent = hold;
         }
 
         // --- 初期換気設定 ---

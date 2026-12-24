@@ -10,6 +10,7 @@
 | [ステロイド](apps/steroid-cover.html) | HPA軸リスクと補充案 |
 | [人工呼吸器](apps/ventilator.html) | 成人のPBW・初期設定例・肺力学・離脱評価 |
 | [緊急気管挿管](apps/rsi.html) | 成人RSIの準備・薬剤参考換算・挿管後確認 |
+| [挿管後の持続鎮痛・鎮静](apps/sedation.html) | 成人ICUの維持投与、現在量と変更候補の比較、RASS・疼痛評価 |
 
 カルテ用の文章生成・コピー機能は全ツールで使用しません。
 

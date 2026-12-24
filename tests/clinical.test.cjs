@@ -746,11 +746,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all six local tools without chart export', () => {
+test('portal includes all seven local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,6);
+  assert.equal(files.length,7);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -780,12 +780,146 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),6);
-  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator']]) {
+  assert.equal(await p.locator('a.app-card').count(),7);
+  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
     await p.click('a.portal-back-link');
     assert.ok(await p.isVisible('#searchInput'));
   }
+});
+
+check('rsi', async function midazolamShock(p,text,fill) {
+  await prepareAdult(fill);
+  await p.check('#doseReady');
+  assert.match(await text('doseMidazolam'), /6〜12 mg/);
+  await fill('sbpInput',80);
+  await p.check('#doseReady');
+  assert.match(await text('doseMidazolam'), /ショック.*禁忌/);
+  assert.doesNotMatch(await text('doseMidazolam'), /mg|mL/);
+  await fill('sbpInput',120);
+  await p.check('#flagShock');
+  assert.match(await text('doseMidazolam'), /禁忌/);
+});
+
+async function ventilated(p,fill) {
+  await fill('age',45);
+  await fill('kg',60);
+  await p.selectOption('#bp','stable');
+  await p.selectOption('#block','no');
+}
+async function drip(p,fill,id,drug,c,rate) {
+  await p.selectOption('#'+id+'drug',drug);
+  await p.selectOption('#'+id+'conc',String(c));
+  await fill(id+'now',rate);
+}
+check('sedation',async function concurrent(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'a','f',50,1.2);
+  await drip(p,fill,'b','p',10,6);
+  await fill('anext',1.5);
+  await fill('bnext',1.5);
+  assert.match(await text('aresult'),/1 µg\/kg\/h.*60 µg\/h.*1\.8 mL\/h.*90 µg\/h.*増加 0\.6/);
+  assert.match(await text('bresult'),/1 mg\/kg\/h.*9 mL\/h/);
+  await p.selectOption('#amode','hour');
+  assert.equal(await p.inputValue('#anext'),'');
+  await fill('anext',30);
+  assert.match(await text('aresult'), /減少 0\.6 mL\/h/);
+  await p.selectOption('#aconc','10');
+  assert.equal(await text('aresult'),'');
+  assert.equal(await p.inputValue('#anow'),'');
+  assert.match(await text('bresult'),/9 mL\/h/);
+  await fill('bnext',3.1);
+  assert.match(await text('bwarning'), /範囲外/);
+  await fill('kg','');
+  assert.equal(await text('bresult'),'');
+  await fill('kg',60);
+  assert.doesNotMatch(await text('bresult'),/候補/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+check('sedation',async function minute(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'a','r',50,3.6);
+  await fill('anext',0.075);
+  assert.match(await text('aresult'),/0\.05 µg\/kg\/min.*180 µg\/h.*5\.4 mL\/h/);
+  await fill('anext',0.1);
+  assert.match(await text('awarning'),/調節幅/);
+  await fill('anow',28.8);
+  await fill('anext',0.5);
+  assert.match(await text('aresult'),/36 mL\/h/);
+  await fill('anext',0.51);
+  assert.match(await text('awarning'),/上限超過/);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await p.selectOption('#adrug','f');
+  assert.equal(await p.inputValue('#aconc'),'');
+  assert.equal(await text('aresult'),'');
+});
+check('sedation',async function organRisk(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'b','d',4,6);
+  await p.check('#slow');
+  assert.match(await text('brisk'),/徐脈/);
+  await p.selectOption('#bmode','rate');
+  await fill('bnext',10.5);
+  assert.match(await text('bresult'),/0\.4 µg\/kg\/h.*0\.7 µg\/kg\/h/);
+  assert.equal(await text('bwarning'),'');
+  await drip(p,fill,'b','m',1,3);
+  await p.check('#renal');
+  assert.match(await text('brisk'),/活性代謝物/);
+  await fill('bnext',0.06);
+  assert.match(await text('bresult'),/0\.05 mg\/kg\/h.*3\.6 mL\/h/);
+  await p.selectOption('#bp','shock');
+  await fill('bnext',0.06);
+  assert.match(await text('brisk'),/禁忌/);
+  assert.doesNotMatch(await text('bresult'),/候補/);
+  for(const bad of [17,121,18.5,'']) {
+    await fill('age',bad);
+    assert.equal(await text('bresult'),'');
+    assert.match(await text('brisk'),/禁忌/);
+  }
+  await p.click('#btnOpenReset');
+  await p.click('#clear');
+  assert.equal(await p.inputValue('#bdrug'),'');
+  assert.equal(await p.isChecked('#renal'),false);
+  assert.equal(await p.inputValue('#kg'),'');
+});
+check('sedation',async function reassess(p,text,fill) {
+  await ventilated(p,fill);
+  await p.click('#form details summary');
+  await p.selectOption('#scale','CPOT');
+  await p.selectOption('#pain','0');
+  await p.selectOption('#goal','-1');
+  await p.selectOption('#actual','0');
+  assert.match(await text('assessment'),/CPOT 0.*浅い/s);
+  await p.selectOption('#block','yes');
+  assert.equal(await p.inputValue('#actual'),'');
+  assert.ok(await p.isDisabled('#pain'));
+  assert.match(await text('patientAlert'),/覚醒/);
+  await p.selectOption('#block','no');
+  assert.equal(await p.inputValue('#scale'),'');
+  await p.selectOption('#actual','-4');
+  assert.match(await text('assessment'),/深い/);
+});
+
+check('sedation',async function rateChange(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'a','f',50,1.2);
+  await fill('anext',50);
+  assert.match(await text('awarning'),/取り違え/);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await p.selectOption('#amode','up');
+  await fill('anext',0.3);
+  assert.match(await text('aresult'),/1\.5 mL\/h.*75 µg\/h.*25%/);
+  await p.selectOption('#amode','down');
+  await fill('anext',0.3);
+  assert.match(await text('aresult'),/0\.9 mL\/h.*45 µg\/h.*減少/);
+  await fill('anext',1.2);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await fill('anow',0);
+  await p.selectOption('#amode','up');
+  await fill('anext',0.3);
+  assert.match(await text('awarning'), /新規開始/);
+  await fill('anow',-1);
+  assert.equal(await text('aresult'),'');
 });

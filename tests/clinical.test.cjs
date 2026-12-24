@@ -91,10 +91,13 @@ check('acs-checklist', async function safety(p, text, fill) {
     assert.match(await badge(), /投与禁忌/);
     await p.selectOption('#' + id, 'no');
   }
+  await fill('baselineSbp',120);
+  await p.selectOption('#rio','no');
+  await p.selectOption('#severeAS','no');
   assert.match(await badge(), /該当なし/);
   for (const v of [49,101]) {
     await fill('vitalHr', v);
-    assert.match(await badge(), /投与禁忌/);
+    assert.match(await badge(), /投与保留/);
   }
   await fill('vitalHr', '');
   assert.match(await badge(), /未確認/);
@@ -144,12 +147,16 @@ check('abg-analyzer', async function regression(p, text, fill) {
 });
 
 check('acs-checklist', async function regression(p, text, fill) {
-  for (const [v, label] of [[89,/投与適応/],[90,/投与検討/],[93,/投与検討/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
+  for (const [v, label] of [[89,/投与適応/],[90,/ルーチン不要/],[93,/ルーチン不要/],[94,/ルーチン不要/],[101,/入力エラー/]]) {
     await fill('vitalSpo2', v);
     assert.match(await text('oxygenStatusBadge'), label);
   }
   await fill('patientWeight', 50);
-  assert.match(await text('heparinCalcPanel'), /3,000 〜 3,500/);
+  assert.doesNotMatch(await text('heparinCalcPanel'), /3,000/);
+  await p.selectOption('#ufhStrategy','initial');
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','clear');
+  assert.match(await text('heparinCalcPanel'), /3,000.*600/);
   await fill('patientWeight', 251);
   assert.match(await text('heparinCalcPanel'), /範囲/);
   await fill('bpRight', 120);
@@ -275,11 +282,21 @@ check('acs-checklist', async function hold(p, text, fill) {
   assert.match(await panel(), /保留/);
   assert.doesNotMatch(await p.locator('body').innerText(), /6,000|162〜325|60〜70 U/);
   await fill('bpLeft', 101);
-  assert.match(await panel(), /6,000/);
+  assert.doesNotMatch(await panel(), /6,000/);
+  await p.selectOption('#ufhStrategy','pci');
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','clear');
+  await p.check('#asaSafety');
+  assert.match(await panel(), /7,000/);
+  assert.match(await p.locator('body').innerText(), /162〜325/);
   await p.locator('.dissection-flag').first().check();
   assert.match(await panel(), /保留/);
   await fill('patientWeight', 50);
-  assert.doesNotMatch(await panel(), /3,000/);
+  assert.doesNotMatch(await panel(), /3,000|3,500/);
+  assert.doesNotMatch(await p.locator('body').innerText(), /162〜325/);
+  await p.locator('.dissection-flag').first().uncheck();
+  assert.equal(await p.inputValue('#ufhSafety'), '');
+  assert.ok(!await p.isChecked('#asaSafety'));
   await p.click('#btnOpenReset');
   await p.click('#btnConfirmReset');
   assert.doesNotMatch(await panel(), /保留/);
@@ -629,6 +646,9 @@ check('acs-checklist', async function safetyContext(p, text, fill) {
   assert.match(await text('nitrateSafetyPanel'), /リオシグアト/);
   assert.match(await badge(), /禁忌/);
   await p.selectOption('#rio','no');
+  await p.selectOption('#severeAS','yes');
+  assert.match(await text('nitrateSafetyPanel'), /大動脈弁/);
+  await p.selectOption('#severeAS','no');
   await fill('baselineSbp',130);
   assert.match(await badge(), /該当なし/);
   await fill('baselineSbp',131);
@@ -637,5 +657,5 @@ check('acs-checklist', async function safetyContext(p, text, fill) {
   assert.match(await text('oxygenStatusBadge'), /ルーチン不要/);
   await p.click('#btnOpenReset');
   await p.click('#btnConfirmReset');
-  for (const id of ['rio','baselineSbp']) assert.equal(await p.inputValue('#'+id),'');
+  for (const id of ['rio','baselineSbp','severeAS']) assert.equal(await p.inputValue('#'+id),'');
 });

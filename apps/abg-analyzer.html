@@ -756,7 +756,7 @@
         <button type="button" id="segVBG" class="seg-btn" role="tab" aria-selected="false">静脈血 (VBG)</button>
       </div>
       <div id="vbgNote" class="vbg-note hidden">
-        ※ VBGでは動脈血に比べ pH が約 -0.03〜-0.04、pCO2 が約 +4〜6 mmHg ズレる点に留意してください（酸素化評価は参考外）。
+        VBGでは静脈血の実測値と代謝性変化を確認します。PvCO2の個人差が大きいため固定補正は行いません。ABGに戻すと血液ガスの値は再入力になります。
       </div>
 
       <div class="input-grid" style="margin-top:12px;">
@@ -910,7 +910,7 @@
     <!-- 未入力時の初期案内 -->
     <div id="inputError" role="alert" class="highlight-box hl-danger hidden"></div>
     <section id="emptyState" class="card empty-state">
-      <strong>pH・PaCO2・HCO3- を入力するとリアルタイム解析を開始します</strong>
+      <strong>pH・PCO2・HCO3- を入力するとリアルタイム解析を開始します</strong>
       上部の「代表症例プリセット」チップをタップすると、DKA＋嘔吐・低Alb隠れHAGMA・dRTA・COPD急性増悪・トリプル異常などの解析例をすぐに確認できます。
     </section>
 
@@ -1094,6 +1094,14 @@
       }
 
       function setSampleType(type) {
+        if (sampleType !== type) {
+          // 静脈血の値を動脈血として診断しない。酸素化条件も引き継がない。
+          for (const field of [el.inPo2, el.inFio2, el.inAge]) field.value = "";
+          if (type === "ABG") {
+            for (const field of [el.inPh, el.inPco2, el.inHco3, el.inBe]) field.value = "";
+          }
+          el.caseChips.forEach(c => c.classList.remove("active"));
+        }
         sampleType = type;
         const isABG = type === "ABG";
         el.segABG.classList.toggle("active", isABG);
@@ -1179,7 +1187,7 @@
         const beRaw = num(el.inBe);
 
         // 必須3項目チェック
-        const positive = [el.inPh, el.inPco2, el.inHco3, el.inNa, el.inCl, el.inAlb, el.inK, el.inSOsm, el.inUOsm];
+        const positive = [el.inPh, el.inPco2, el.inHco3, el.inNa, el.inCl, el.inAlb, el.inK, el.inSOsm, el.inUOsm, el.inPo2];
         const invalid = Array.from(document.querySelectorAll('input[type="number"]')).find(field => {
           if (sampleType !== "ABG" && field.closest("#accOxy")) return false;
           if (field.validity.badInput || field.validity.rangeOverflow || field.validity.rangeUnderflow) return true;
@@ -1191,6 +1199,9 @@
         error.textContent = invalid === el.inFio2 ? "FiO2は0.21〜1.0で入力してください（40%なら0.40）。"
           : invalid ? "入力範囲を確認してください：" + (invalid.labels[0]?.textContent || invalid.id) : "";
         el.btnCopy.disabled = Boolean(invalid) || ph === null || pco2 === null || hco3 === null;
+        for (const output of [el.dxList, el.bostonContent, el.stewartContent, el.optionResultsContent, el.ddxContent]) output.textContent = "";
+        el.optionResultsCard.classList.add("hidden");
+        el.consistencyAlert.classList.add("hidden");
         if (el.btnCopy.disabled) {
           el.chartSummary.value = "";
           el.emptyState.classList.remove("hidden");
@@ -1205,9 +1216,15 @@
         // 1. 整合性チェック（Henderson-Hasselbalch）
         const calcPh = 6.1 + Math.log10(hco3 / (0.03 * pco2));
         const phDiff = Math.abs(ph - calcPh);
-        if (phDiff >= 0.04) {
-          el.consistencyAlert.innerHTML = `⚠ 入力値または検査データの整合性エラー：実測 pH <span class="mono">${f(ph, 2)}</span> に対し、Henderson-Hasselbalch理論値 pH は <span class="mono">${f(calcPh, 2)}</span>（差 ${f(phDiff, 2)}）です。入力ミスや検体不備を確認してください。`;
+        const mismatch = phDiff >= 0.04 || !Number.isFinite(calcPh);
+        for (const field of [el.dxList, el.bostonContent, el.stewartContent, el.ddxContent])
+          field.closest("section").classList.toggle("hidden", mismatch);
+        if (mismatch) {
+          el.consistencyAlert.innerHTML = `⚠ 入力値または検査データの整合性エラー：実測 pH <span class="mono">${f(ph, 2)}</span> に対し、Henderson-Hasselbalch理論値 pH は <span class="mono">${f(calcPh, 2)}</span>（差 ${f(phDiff, 2)}）です。同じ検体の実測pH・PCO2・actual HCO3-、単位と採血時刻を再確認。自動判定・コピーを保留します。`;
           el.consistencyAlert.classList.remove("hidden");
+          el.btnCopy.disabled = true;
+          el.chartSummary.value = "";
+          return;
         } else {
           el.consistencyAlert.classList.add("hidden");
         }
@@ -1243,6 +1260,21 @@
 
         const dxEntries = []; // { role: '主病態'|'合併'|'正常', title, detail }
 
+        const venous = sampleType === "VBG";
+        if (venous) {
+          const note = "静脈血のため代償判定を保留。換気評価には動脈血を確認。";
+          const agText = !hasElec ? "AG分類不能（Na・Cl不足）" :
+            "AG " + f(rawAG) + "、cAG " + f(cAG) + (albAssumed ? "（Alb 4仮定）" : "") +
+            (isHAGMA ? "：補正AG開大。原因を評価。" : "：施設基準値と照合。");
+          const metabolic = hco3 < 22 ? "HCO3-低値" : hco3 > 26 ? "HCO3-高値" : "HCO3- 22〜26";
+          dxEntries.push({role:"参考", title:metabolic + "。 " + note});
+          el.dxList.textContent = "VBG pH " + f(ph,2) + " / PvCO2 " + f(pco2) + " mmHg / " + metabolic + "。 " + note;
+          el.bostonContent.textContent = agText + " 静脈血から動脈血の代償式・混合障害の自動判定は行いません。";
+        } else {
+          renderArterial();
+        }
+
+        function renderArterial() {
         // Step 1: pH評価
         let phState = "正常範囲 (7.35〜7.45)";
         let phBadgeClass = "b-ok";
@@ -1638,6 +1670,8 @@
             <div class="step-body">${deltaHtml}</div>
           </div>`;
 
+        }
+
         // 4. Stewart法 簡易解析
         if (!hasElec) {
           el.stewartContent.innerHTML = `<div style="font-size:0.82rem; color:var(--muted);">Na+・Cl- を入力すると簡易SID・補正Cl・Fencl-Stewart BE分解を表示します。</div>`;
@@ -1758,9 +1792,9 @@
           const og = sOsm - calcOsm;
           const ogAlert = og > 10
             ? `<div class="highlight-box hl-danger">⚠ 浸透圧ギャップ開大 (OG ${f(og)} > 10)：メタノール・エチレングリコール・イソプロパノール・マンニトール・グリセオール等の存在を疑います。</div>`
-            : `<span class="badge b-ok">OG正常 (${f(og)} ≤ 10)</span>`;
+            : `<span class="badge b-ok">OG 10以下（単独で中毒は除外不可）</span>`;
           optBlocks.push(`<div class="step-block"><div class="step-head"><span class="step-name">浸透圧ギャップ (OG)</span></div><div class="step-body">実測Osm <span class="mono">${f(sOsm, 0)}</span> − 計算Osm <span class="mono">${f(calcOsm, 1)}</span> ＝ <strong>OG <span class="mono">${f(og, 1)}</span> mOsm/kg</strong> ${og <= 10 ? ogAlert : ""}${og > 10 ? ogAlert : ""}</div></div>`);
-          optSummaryLines.push(`OG ${f(og, 1)} mOsm/kg`);
+          optSummaryLines.push(`OG ${f(og, 1)} mOsm/kg${num(el.inEtoh) === null ? "（エタノール未入力・未補正）" : ""}`);
         }
 
         // C. 酸素化評価（ABG時のみ）
@@ -1768,14 +1802,17 @@
         if (sampleType === "ABG" && po2 !== null && fio2 !== null && fio2 > 0) {
           const pf = po2 / fio2;
           let pfBadge = `<span class="badge b-ok">P/F > 300</span>`;
-          if (pf <= 100) pfBadge = `<span class="badge b-danger">重症低酸素 (P/F ≤ 100)</span>`;
-          else if (pf <= 200) pfBadge = `<span class="badge b-danger">中等症 (P/F 100〜200)</span>`;
-          else if (pf <= 300) pfBadge = `<span class="badge b-warn">軽症低酸素 (P/F 200〜300)</span>`;
+          if (pf <= 100) pfBadge = `<span class="badge b-danger">P/F ≤ 100</span>`;
+          else if (pf <= 200) pfBadge = `<span class="badge b-danger">100 < P/F ≤ 200</span>`;
+          else if (pf <= 300) pfBadge = `<span class="badge b-warn">200 < P/F ≤ 300</span>`;
 
           const pao2 = fio2 * (760 - 47) - pco2 / 0.8;
           const aado2 = pao2 - po2;
           let aaNote = "";
-          if (age !== null) {
+          const oxygenNote = aado2 < 0 ? "負のA-a較差。FiO2・採血条件・気圧を再確認" :
+            fio2 > 0.21 ? "酸素投与中は室内気の年齢基準を適用しません" : "";
+          if (oxygenNote) aaNote = oxygenNote;
+          else if (age !== null) {
             const aaUpper = age / 4 + 4;
             aaNote = aado2 > aaUpper
               ? `<span class="badge b-danger">開大 (> 上限 ${f(aaUpper, 1)})</span>`
@@ -1784,6 +1821,7 @@
           optBlocks.push(`
             <div class="step-block">
               <div class="step-head"><span class="step-name">酸素化評価 (ABG)</span>${pfBadge}</div>
+            <div class="step-body">P/F単独でARDSの診断・重症度は確定できません。呼吸補助条件とFiO2の確度を確認。A-aは海面上・呼吸商0.8の近似値。</div>
               <div class="metric-row">
                 <div class="metric-box">
                   <div class="metric-label">P/F 比</div>
@@ -1797,7 +1835,7 @@
                 </div>
               </div>
             </div>`);
-          optSummaryLines.push(`P/F ${f(pf, 0)}, A-aDO2 ${f(aado2, 1)} mmHg`);
+          optSummaryLines.push(`P/F ${f(pf, 0)}, A-aDO2 ${f(aado2, 1)} mmHg（海面上・呼吸商0.8の概算）${oxygenNote ? " ／ " + oxygenNote : ""}`);
         }
 
         el.optionResultsCard.classList.toggle("hidden", optBlocks.length === 0);
@@ -1805,7 +1843,8 @@
 
         // 6. 病態別 鑑別診断＆ピットフォール
         const ddxBlocks = [];
-        if (findings.hagma) {
+        if (venous) ddxBlocks.push('<div class="ddx-group">静脈血ではHCO3-の変化のみで原発性障害や代償を決めず、採血部位・循環動態・動脈血を確認してください。</div>');
+        if (findings.hagma && !venous) {
           ddxBlocks.push(`<div class="ddx-group"><h3 class="ddx-title">HAGMA 鑑別（GOLD MARK）</h3><p class="ddx-body"><strong>G</strong>lycols（エチレングリコール等）、<strong>O</strong>xoproline（アセトアミノフェン長期連用）、<strong>L</strong>-lactate（敗血症・ショック・腸管虚血）、<strong>D</strong>-lactate（短腸症候群）、<strong>M</strong>ethanol、<strong>A</strong>spirin（サリチル酸）、<strong>R</strong>enal failure（尿毒症）、<strong>K</strong>etoacidosis（DKA・アルコール性・飢餓性）。</p></div>`);
         }
         if (findings.nagma) {
@@ -1843,7 +1882,7 @@
             (hasElec ? `, Na ${f(na)}, Cl ${f(cl)}, Alb ${f(alb)}${albAssumed ? "(仮定)" : ""}` : "") +
             (k !== null ? `, K ${f(k)}` : "") +
             (lac !== null ? `, Lac ${f(lac)}` : ""),
-          `■ 統合診断: ${dxEntries.map((d) => `[${d.role}] ${d.title}`).join(" / ")}`,
+          `■ ${venous ? "静脈血参考所見" : "統合診断"}: ${dxEntries.map((d) => `[${d.role}] ${d.title}`).join(" / ")}`,
           hasElec ? `■ AG/補正: AG ${f(rawAG)}, cAG ${f(cAG)}, 補正HCO3- ${f(corrHco3)}, 簡易SID ${f(na - cl)}, 補正Cl ${f(cl * 140 / na)}` : "■ AG分類不能（Na・Cl不足）",
           optSummaryLines.length > 0 ? `■ 専門指標: ${optSummaryLines.join(" / ")}` : null,
           phDiff >= 0.04 ? `■ 警告: Henderson-Hasselbalch理論pH(${f(calcPh, 2)})と乖離あり` : null
@@ -1886,7 +1925,7 @@
         el.chartSummary.select();
         el.chartSummary.setSelectionRange(0, 99999);
         try {
-          document.execCommand("copy");
+          if (!document.execCommand("copy")) throw new Error("copy failed");
           window.getSelection().removeAllRanges();
           showToast("カルテ用テキストをコピーしました");
         } catch (e) {

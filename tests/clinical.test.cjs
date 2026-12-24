@@ -901,3 +901,25 @@ check('sedation',async function reassess(p,text,fill) {
   await p.selectOption('#actual','-4');
   assert.match(await text('assessment'),/深い/);
 });
+
+check('sedation',async function rateChange(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'a','f',50,1.2);
+  await fill('anext',50);
+  assert.match(await text('awarning'),/取り違え/);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await p.selectOption('#amode','up');
+  await fill('anext',0.3);
+  assert.match(await text('aresult'),/1\.5 mL\/h.*75 µg\/h.*25%/);
+  await p.selectOption('#amode','down');
+  await fill('anext',0.3);
+  assert.match(await text('aresult'),/0\.9 mL\/h.*45 µg\/h.*減少/);
+  await fill('anext',1.2);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await fill('anow',0);
+  await p.selectOption('#amode','up');
+  await fill('anext',0.3);
+  assert.match(await text('awarning'), /新規開始/);
+  await fill('anow',-1);
+  assert.equal(await text('aresult'),'');
+});

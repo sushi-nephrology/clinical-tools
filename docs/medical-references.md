@@ -101,3 +101,15 @@
 - [ケタラール静注](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00058297)の禁忌に留意。収縮期160以上、頭蓋内圧等のリスク選択時は換算保留。拡張期、痙攣歴等は手動確認。ショック時のプロポフォール自動用量と昇圧薬の急速静注希釈表を撤去。60 kgの標準例でフェンタニル60〜120 µg、10 µg/mLなら6〜12 mL、50 µg/mLなら1.2〜2.4 mL。表示は小数2桁までの換算で、シリンジでの丸めは別途確認。
 - [スキサメトニウム](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068042)はK未入力・5以上、リスク・腎肝障害・確認不足で換算保留。5は本ツールの注意値。[スガマデクス](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/170050_3929409A1023_1_13)は筋弛緩深度と緊急回復を区別。腎肝障害チェック時の保留は本ツールの制限。16 mg/kgはロクロニウム挿管用量投与直後の緊急回復に限る。[困難気道](https://pmc.ncbi.nlm.nih.gov/articles/PMC4650961/)では拮抗を待って酸素化・緊急気道確保を遅らせない。[PUMA](https://doi.org/10.1111/anae.15817)の持続呼気CO₂確認を参照。
 - 医師確認事項は製剤・希釈、鎮静薬の範囲と減量、投与体重、重度腎障害・透析時の個別判断、困難気道対応の施設手順。静的解説の全項目・実機・実患者は未検証。
+
+## 第5弾 · 挿管後の持続鎮痛・鎮静（2026-12-24 照合、医師確認待ち）
+
+- 成人の侵襲的人工呼吸中の維持投与。導入・負荷・ボーラス・離脱・小児は除外。1剤ずつの処方照合に使い、併用や同時変更を推奨しない。[PADIS 2018](https://www.sccm.org/SCCM/media/SCCM/PDFs/PADIS-Guidelines-Japanese-2019.pdf) と [2025更新](https://sccm.org/clinical-resources/guidelines/guidelines/focused-update-padis-guideline)、[疼痛・鎮静スケール](https://pmc.ncbi.nlm.nih.gov/articles/PMC8918705/)、[筋弛緩中の管理](https://pmc.ncbi.nlm.nih.gov/articles/PMC8212158/)を参照。筋弛緩残存未確認・ありでは行動評価を保留。目標は個別に設定。点数だけでは投与量を決めない。
+- 濃度Cは調製後のµg/mLまたはmg/mL。流量Q（mL/h）× C ÷ 投与体重W（kg）で毎時体重当たり量を算出。レミフェンタニルはさらに60で割る。逆算は逆順。流量の増減率は現流量基準。内部値で比較し表示のみ小数第4位まで。前後で同濃度・同体重を仮定。範囲外も実投与量は表示し、変更比較を制限。年齢18〜120、体重1〜250、流量0〜999等は入力制限で、医学的な安全域ではない。
+- [フェンタニル](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00058028)は術後痛等の用法を一般ICU全例に外挿しない。[J-PADのオピオイド比較表](https://www.jsicm.org/pdf/2015-J-PAD-guideline.pdf)記載域の上端10 µg/kg/h超は単位誤認対策で変更流量を非表示。承認上限や投与目標を示す値ではない。60 kg、50 µg/mL、1.2 mL/hなら60 µg/h、1 µg/kg/h。0.3 mL/h増なら75 µg/h、25%増。
+- [レミフェンタニル第一三共](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00066143)の集中治療時の用法・用量を参照。60 kg、50 µg/mL、3.6 mL/hで0.05 µg/kg/min。0.075なら5.4 mL/h。0.5超・調節幅外・0.1の境界を跨ぐ変更は保留。経過時間と終了手順は自動判定しない。適応のある製剤と肥満時の投与体重を確認。
+- [プロポフォール](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068388)の成人ICU通常例0.3〜3 mg/kg/h。[注入症候群](https://pmc.ncbi.nlm.nih.gov/articles/PMC4410753/)にも留意。60 kg、10 mg/mL、6 mL/hなら1 mg/kg/h。
+- [デクスメデトミジン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00067723)の成人ICU維持量0.2〜0.7 µg/kg/h。60 kg、4 µg/mL、6 mL/hなら0.4 µg/kg/h。徐脈・血圧低下、肝障害に注意。
+- [ミダゾラム](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00051825)の成人ICU維持開始0.03〜0.06、推奨範囲0.03〜0.18 mg/kg/h。[腎機能低下時の代謝物蓄積](https://pmc.ncbi.nlm.nih.gov/articles/PMC13379294/)に注意。60 kg、1 mg/mL、3 mL/hなら0.05 mg/kg/h。ショック・昏睡入力時は変更流量を表示しない。禁忌や相互作用の全項目は評価していない。
+- 既存RSIで60 kg、収縮期血圧80の架空例でミダゾラム3〜6 mgの旧表示を再現。[ドルミカム電子添文2.5](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00051314)に従いショック禁忌を明記し、手動・自動の循環不安定警告でも換算保留。自動警告はショックの確定診断ではない。旧挿管後の固定目標も撤去。
+- 製剤別適応・希釈条件、ポンプ精度、1剤ごとの投与体重、透析時の個別判断、実機と施設手順の照合は別途必要。例示濃度以外は使用しない。

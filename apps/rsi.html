@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b3a63">
+  <meta name="app-title" content="緊急気管挿管（RSI）ガイド・薬剤計算">
+  <meta name="app-categories" content="救急,ICU,呼吸器">
+  <meta name="app-description" content="体重・バイタル・生理学的リスク連動の挿管前準備（SOAPME）、鎮静・筋弛緩・鎮痛・拮抗薬の用量／mL自動計算、挿管後換気設定・トラブル対応を支援します。">
+  <meta name="app-keywords" content="気管挿管 RSI 迅速導入 鎮静 ミダゾラム プロポフォール ケタミン ロクロニウム スガマデクス フェンタニル スキサメトニウム フルマゼニル ナロキソン SOAPME DOPE">
+  <meta name="app-updated" content="2026-12-24">
+  <title>緊急気管挿管（RSI）ガイド・薬剤計算</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --navy: #0b3a63;
+      --slate: #1e293b;
+      --primary: #0f4c81;
+      --primary-accent: #1d4ed8;
+      --primary-bg: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --warning: #d97706;
+      --warning-dark: #92400e;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+
+      --success: #059669;
+      --success-dark: #065f46;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --purple: #6d28d9;
+      --purple-bg: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+
+    /* スティッキーヘッダー */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #0b3a63 0%, #1e293b 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+    }
+
+    .header-top {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 11px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .app-badge {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .app-subtitle {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-reset:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .progress-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 14px 9px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.22s ease;
+    }
+
+    /* 追従リスクバナー */
+    .global-alert-banner {
+      display: none;
+      background: var(--danger);
+      color: #ffffff;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.4;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .global-alert-banner.active {
+      display: block;
+    }
+
+    .global-alert-inner {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* クイックジャンプナビ */
+    .jump-nav {
+      background: rgba(11, 25, 44, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .jump-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .jump-nav-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 7px 14px;
+    }
+
+    .jump-link {
+      display: inline-block;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .jump-link:active, .jump-link:hover {
+      background: var(--primary-accent);
+      color: #ffffff;
+    }
+
+    /* レイアウト */
+    .container {
+      max-width: 900px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 158px;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sub-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 4px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 2px 0;
+    }
+
+    /* 入力グリッド */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .input-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .req-mark {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    input[type="number"], select {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .sex-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .sex-btn {
+      font-family: inherit;
+      padding: 9px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sex-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* バッジ群 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .badge-primary { background: var(--primary-bg); color: var(--primary-accent); border: 1px solid var(--primary-border); }
+    .badge-danger  { background: var(--danger-bg); color: var(--danger-dark); border: 1px solid var(--danger-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-dark); border: 1px solid var(--warning-border); }
+    .badge-success { background: var(--success-bg); color: var(--success-dark); border: 1px solid var(--success-border); }
+    .badge-purple  { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    /* リスクトグル */
+    .risk-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+
+    @media (min-width: 600px) {
+      .risk-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .risk-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .risk-chip input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 0;
+      accent-color: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .risk-chip.active-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+      color: var(--danger-dark);
+    }
+
+    .risk-chip.active-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-dark);
+    }
+
+    .risk-chip.active-warning input[type="checkbox"] {
+      accent-color: var(--warning);
+    }
+
+    /* アラートボックス */
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-left: 5px solid;
+      line-height: 1.48;
+    }
+
+    .alert-hidden { display: none; }
+
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-dark);
+      border-color: var(--danger);
+      border-top: 1px solid var(--danger-border);
+      border-right: 1px solid var(--danger-border);
+      border-bottom: 1px solid var(--danger-border);
+    }
+
+    .alert-warning {
+      background: var(--warning-bg);
+      color: var(--warning-dark);
+      border-color: var(--warning);
+      border-top: 1px solid var(--warning-border);
+      border-right: 1px solid var(--warning-border);
+      border-bottom: 1px solid var(--warning-border);
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-dark);
+      border-color: var(--success);
+      border-top: 1px solid var(--success-border);
+      border-right: 1px solid var(--success-border);
+      border-bottom: 1px solid var(--success-border);
+    }
+
+    .alert-info {
+      background: var(--primary-bg);
+      color: #1e3a8a;
+      border-color: var(--primary-accent);
+      border-top: 1px solid var(--primary-border);
+      border-right: 1px solid var(--primary-border);
+      border-bottom: 1px solid var(--primary-border);
+    }
+
+    /* SOAPME チェックリスト */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+
+    .check-item:active {
+      background: #f1f5f9;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 1px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .soap-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-right: 5px;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .check-content { flex: 1; }
+
+    .check-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .check-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .check-item.is-done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      opacity: 0.82;
+    }
+
+    .check-item.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--success-dark);
+    }
+
+    /* 薬剤カード */
+    .drug-category-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--navy);
+      background: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: fit-content;
+      margin-top: 4px;
+    }
+
+    .drug-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .drug-card.recommended {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.12);
+    }
+
+    .drug-card.avoid {
+      border-color: var(--danger);
+      background: #fffafa;
+    }
+
+    .drug-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .drug-name {
+      font-size: 0.99rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .drug-brand {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-light);
+      margin-left: 4px;
+    }
+
+    .drug-spec {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .conc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .conc-select {
+      width: auto;
+      max-width: 100%;
+      font-size: 0.82rem;
+      padding: 6px 9px;
+      font-weight: 700;
+    }
+
+    .dose-panel {
+      background: var(--primary-bg);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: #1e3a8a;
+      line-height: 1.5;
+    }
+
+    .dose-panel.warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning-dark);
+    }
+
+    .dose-panel.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-dark);
+    }
+
+    .dose-main {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .dose-panel.danger .dose-main { color: var(--danger-dark); }
+    .dose-panel.warn .dose-main { color: var(--warning-dark); }
+
+    .dose-sub {
+      font-size: 0.79rem;
+      margin-top: 3px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pk-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-top: 2px;
+    }
+
+    .drug-notes {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .drug-notes li {
+      margin-bottom: 2px;
+    }
+
+    /* 昇圧薬・設定テーブル */
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .info-table th, .info-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .info-table th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .vent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .vent-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .vent-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .vent-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .vent-val {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-top: 2px;
+    }
+
+    .vent-note {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* 折りたたみ */
+    details.accordion {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    details.accordion summary {
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.accordion summary::after {
+      content: "＋";
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    details.accordion[open] summary::after {
+      content: "－";
+    }
+
+    details.accordion .acc-body {
+      padding: 0 13px 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      border-top: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+
+    .inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-accent);
+      text-decoration: none;
+      background: var(--primary-bg);
+      border: 1px solid var(--primary-border);
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .inline-link:active {
+      background: #dbeafe;
+    }
+
+    /* 拮抗薬ハイライト */
+    .reversal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .reversal-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .rev-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rev-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .rev-target {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .rev-calc {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      background: var(--primary-bg);
+      border-radius: 6px;
+      padding: 7px 9px;
+      line-height: 1.45;
+    }
+
+    .rev-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* DOPEグリッド */
+    .dope-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .dope-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .dope-item {
+      border: 1px solid var(--danger-border);
+      background: #fffafa;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .dope-letter {
+      display: inline-block;
+      background: var(--danger);
+      color: #ffffff;
+      font-weight: 800;
+      width: 22px;
+      height: 22px;
+      text-align: center;
+      line-height: 22px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-size: 0.8rem;
+    }
+
+    /* リセット確認モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-modal {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+    }
+
+    .btn-modal-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-light);
+      padding: 8px 16px 26px;
+      max-width: 900px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+    .field-group { min-width:0 }
+    input:invalid { outline:2px solid #b91c1c }
+    .container { overflow-wrap:anywhere }
+    .scope {background:white; border-left:4px solid #0f4c81; padding:12px; font-size:.88rem}
+    #validation:empty {display:none}
+    #validation {color:#991b1b; font-weight:700}
+    @media(max-width:540px){.sticky-header{position:static}}
+  </style>
+</head>
+<body>
+<!-- ▼ ポータルへ戻るバー（ここから） -->
+<style>
+  .portal-back-bar {
+    background: #0b3a63;
+    padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .portal-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 10px;
+    margin-left: -10px;
+    border-radius: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .portal-back-link:active {
+    background: rgba(255, 255, 255, 0.16);
+  }
+</style>
+<nav class="portal-back-bar" aria-label="ポータルナビゲーション">
+  <a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
+</nav>
+<!-- ▲ ポータルへ戻るバー（ここまで） -->
+
+  <!-- スティッキーヘッダー -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="title-block">
+        <h1 class="app-title">
+          <span class="app-badge">RSI</span>
+          <span>緊急気管挿管 ガイド・薬剤計算</span>
+        </h1>
+        <div class="app-subtitle">SOAPME準備・鎮静/筋弛緩/鎮痛の体重換算・挿管後管理</div>
+      </div>
+      <button type="button" class="btn-reset" id="btnOpenReset">リセット</button>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>挿管前・直後チェック進捗</span>
+        <span id="progressText">0 / 0 完了 (0%)</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="global-alert-banner" id="globalAlertBanner" role="alert">
+      <div class="global-alert-inner" id="globalAlertText"></div>
+    </div>
+
+    <nav class="jump-nav" aria-label="セクション移動">
+      <div class="jump-nav-inner">
+        <a href="#sec-1" class="jump-link">1. リスク評価</a>
+        <a href="#sec-2" class="jump-link">2. SOAPME準備</a>
+        <a href="#sec-3" class="jump-link">3. 薬剤・mL計算</a>
+        <a href="#sec-4" class="jump-link">4. 挿管後・換気</a>
+        <a href="#sec-5" class="jump-link">5. 拮抗薬・トラブル</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="scope">成人（18歳以上）専用。薬剤の参考換算には年齢・体重・身長・収縮期血圧・脈拍が必要です。肥満、浮腫、透析例等では薬剤ごとの投与体重を個別に確認してください。<div id="validation" role="alert"></div></div>
+    <!-- セクション1：患者情報・生理学的リスク評価 -->
+    <section class="card" id="sec-1">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">1</span>患者情報・バイタル＆生理学的リスク評価</h2>
+      </div>
+      <div class="card-body">
+        <div class="input-grid">
+          <div class="field-group">
+            <label class="field-label" for="weightInput">体重 (kg) <span class="req-mark">*</span></label>
+            <input type="number" id="weightInput" placeholder="例: 60" inputmode="decimal" min="1" max="250" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="heightInput">身長 (cm) *</label>
+            <input type="number" id="heightInput" placeholder="例: 165" inputmode="decimal" min="100" max="230" step="any">
+          </div>
+          <div class="field-group">
+            <span class="field-label">性別（PBW/チューブ径用）</span>
+            <div class="sex-toggle">
+              <button type="button" class="sex-btn" id="sexMale" data-sex="male">男性</button>
+              <button type="button" class="sex-btn" id="sexFemale" data-sex="female">女性</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ageInput">年齢 (歳) *</label>
+            <input type="number" id="ageInput" placeholder="18〜120" inputmode="numeric" min="18" max="120" step="1">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sbpInput">収縮期血圧 SBP (mmHg)</label>
+            <input type="number" id="sbpInput" placeholder="例: 95" inputmode="numeric" min="20" max="300" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="hrInput">脈拍 HR (/分)</label>
+            <input type="number" id="hrInput" placeholder="例: 112" inputmode="numeric" min="15" max="260" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="spo2Input">SpO₂ (%)</label>
+            <input type="number" id="spo2Input" placeholder="例: 88" inputmode="numeric" min="0" max="100" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="kInput">血清K (mEq/L)</label>
+            <input type="number" id="kInput" placeholder="例: 4.5" inputmode="decimal" min="1" max="12" step="any">
+          </div>
+        </div>
+
+        <div class="badge-row" id="statusBadges">
+          <span class="badge badge-neutral" id="badgeSi">Shock Index：未算出</span>
+          <span class="badge badge-neutral" id="badgePbw">予測体重 (PBW)：成人年齢・身長・性別を確認</span>
+          <span class="badge badge-neutral" id="badgeBmi" style="display:none;"></span>
+          <span class="badge badge-neutral" id="badgeAge" style="display:none;"></span>
+          <span class="badge badge-neutral" id="badgeSpo2" style="display:none;"></span>
+          <span class="badge badge-neutral" id="badgeK" style="display:none;"></span>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sub-heading">生理学的・解剖学的リスク（該当をタップ → 参考換算・警告に自動連動）</div>
+        <div class="risk-grid">
+          <label class="risk-chip" id="chipShock">
+            <input type="checkbox" id="flagShock">
+            <span>ショック・循環不安定（SI ≥ 0.9 / SBP &lt; 100）</span>
+          </label>
+          <label class="risk-chip" id="chipAcidosis">
+            <input type="checkbox" id="flagAcidosis">
+            <span>重症代謝性アシドーシス（DKA・敗血症・中毒等）</span>
+          </label>
+          <label class="risk-chip" id="chipDifficult">
+            <input type="checkbox" id="flagDifficult">
+            <span>気道困難予測（LEMON陽性・開口制限・頸椎固定）</span>
+          </label>
+          <label class="risk-chip" id="chipFullStomach">
+            <input type="checkbox" id="flagFullStomach">
+            <span>フルストマック・誤嚥/嘔吐リスク高</span>
+          </label>
+          <label class="risk-chip" id="chipAsthma">
+            <input type="checkbox" id="flagAsthma">
+            <span>重症喘息・COPD急性増悪（気管支攣縮）</span>
+          </label>
+          <label class="risk-chip" id="chipHyperK">
+            <input type="checkbox" id="flagHyperK">
+            <span>高K血症・熱傷・長期臥床・神経筋疾患</span>
+          </label>
+          <label class="risk-chip" id="chipIcp">
+            <input type="checkbox" id="flagIcp">
+            <span>頭部外傷・ICP亢進疑い／大動脈解離・ACS</span>
+          </label>
+          <label class="risk-chip" id="chipRenalHepatic">
+            <input type="checkbox" id="flagRenalHepatic">
+            <span>腎不全（CKD/AKI/透析）・肝障害あり</span>
+          </label>
+        </div>
+
+        <div id="scenarioAdviceBox" class="alert-box alert-info">
+          成人の情報とリスクを確認してください。
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション2：SOAPME 挿管前準備チェック -->
+    <section class="card" id="sec-2">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">2</span>挿管前準備チェックリスト（SOAPME）</h2>
+        <span class="badge badge-primary" id="tubeSizeBadge">チューブ目安：男性 7.5〜8.0 mm</span>
+      </div>
+      <div class="card-body">
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">S</span>太径吸引（Yankauer等）の陰圧確認・枕元待機</div>
+              <div class="check-sub">スイッチONで吸引力確認。大量嘔吐・吐血時は吸引2系統＋側臥位/頭部低位への準備</div>
+            </div>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">O</span>前酸素化（3〜5分以上）と挿管中酸素化（Apneic O₂）準備</div>
+              <div class="check-sub" id="preoxSub">リザーバーマスク15 L/分またはBVM＋PEEP弁でSpO₂を最大化（低酸素・肥満例はNIV/HFNC併用や頭高位を検討）</div>
+            </div>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">A</span>喉頭鏡／ビデオ喉頭鏡（VL）確認・チューブ＆バックアップ展開</div>
+              <div class="check-sub" id="airwaySub">VL点灯/画面確認、挿管チューブ（男性 7.5〜8.0 mm／女性 7.0〜7.5 mm）＋0.5 mm下予備、カフ漏れチェック、スタイレット／ブジー、10 mLシリンジ、固定具。声門上器具（i-gel等）・輪状甲状靭帯穿刺キットを手元に展開</div>
+            </div>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">P</span>静脈路開通確認・導入薬/筋弛緩薬＋昇圧薬の手元準備</div>
+              <div class="check-sub">可能なら2ルート確保＋後押し用生食フラッシュ10〜20 mL。全シリンジに薬剤名・濃度ラベル貼付。<strong>昇圧薬は挿管前に調製・準備しておく</strong></div>
+            </div>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">M</span>心電図・SpO₂・血圧計（1〜2分間隔）・波形EtCO₂接続</div>
+              <div class="check-sub">血圧は測定間隔を短縮設定。挿管確認のゴールドスタンダードである波形カプノグラフィを事前キャリブレーション</div>
+            </div>
+          </label>
+
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title"><span class="soap-tag">E</span>体位最適化・役割分担・バックアップ計画（Plan A/B/C/D）共有</div>
+              <div class="check-sub">外耳孔と胸骨切痕を水平化（肥満はランプ体位）。術者・介助者・薬剤係・監視係を指名し、不成功時の切替ラインと応援連絡先を声出し確認</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="alert-box alert-warning alert-hidden" id="acidosisPrepAlert">
+          ⚠ <strong>高度代謝性アシドーシス注意：</strong>無呼吸時間の最小化が生命線です。重度アシデミア（pH &lt; 7.1〜7.2等）では筋弛緩中の完全無呼吸でpHが急落し心停止に至るリスクがあるため、BVM穏やかな補助換気またはDSI/覚醒下挿管も専門医と検討し、挿管前の代償換気を踏まえ、過膨張や圧上昇を避けながら換気量を確保し、早期にABGを再検。
+        </div>
+        <div class="alert-box alert-danger alert-hidden" id="difficultPrepAlert">
+          🚨 <strong>気道困難予測：</strong>鎮静・筋弛緩前に必ず麻酔科／救急科の応援を要請してください。自発呼吸を残す<strong>覚醒下ファイバー挿管</strong>の適応を検討し、Plan B（声門上器具）・Plan C（2人法BVM）・Plan D（輪状甲状靭帯切開）の物品を事前開封せず即使用できる位置に置いてください。
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション3：薬剤ガイド＆体重換算（mL計算） -->
+    <section class="card" id="sec-3">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">3</span>薬剤ガイド＆用量／mL自動計算（国内標準製剤）</h2>
+      </div>
+      <div class="card-body">
+        <div class="alert-box alert-info" style="font-size:0.8rem;">
+          <strong>成人の参考換算</strong>　併用・投与の指示ではありません。実際の薬剤、投与体重・禁忌、調製後の濃度を照合。高齢・ショック時の減量幅は例です。無呼吸・循環虚脱への備えと挿管後の鎮痛鎮静を確認してください。
+          <label style="display:block;margin-top:10px"><input type="checkbox" id="doseReady"> 年齢・投与体重、循環動態、禁忌・調製規格を確認済み</label>
+          <div id="doseStatus" role="status"></div>
+        </div>
+
+        <!-- 導入薬（鎮静） -->
+        <div class="drug-category-label">① 導入薬（鎮静薬）— 原則いずれか1剤</div>
+
+        <!-- ケタミン -->
+        <div class="drug-card" id="cardKetamine">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">ケタミン <span class="drug-brand">（ケタラール静注用1%）</span></div>
+              <div class="drug-spec">標準規格：50 mg/5 mL または 200 mg/20 mL（10 mg/mL）※筋注用5%製剤との取り違え注意</div>
+            </div>
+            <span class="badge badge-neutral" id="badgeKetamine">ショック・喘息に有利</span>
+          </div>
+          <div class="conc-row">
+            <label for="concKetamine">計算濃度：</label>
+            <select id="concKetamine" class="conc-select">
+              <option value="10" selected>原液 10 mg/mL（静注用1%）</option>
+              <option value="5">希釈 5 mg/mL（50 mg/5 mL＋生食5 mL＝10 mL）</option>
+            </select>
+          </div>
+          <div class="dose-panel" id="doseKetamine"></div>
+          <div class="pk-row">
+            <span>発現：30〜60秒</span>
+            <span>持続：10〜20分</span>
+            <span>※麻薬指定（管理・施用記録必須）</span>
+          </div>
+          <ul class="drug-notes">
+              <li>国内禁忌を確認。脳血管障害、収縮期血圧160以上または拡張期100以上、脳圧亢進症、重症心代償不全、痙攣歴など。拡張期血圧は別途確認。</li>
+            <li>ただし重症カテコラミン枯渇例では逆に血圧低下し得るため、ショック時は減量（0.5〜1 mg/kg）し昇圧薬を併備。</li>
+            <li>唾液・分泌物増加、血圧上昇（重度虚血性心疾患・大動脈解離は注意）、覚醒時せん妄に留意。</li>
+          </ul>
+        </div>
+
+        <!-- ミダゾラム -->
+        <div class="drug-card" id="cardMidazolam">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">ミダゾラム <span class="drug-brand">（ドルミカム / ミダゾラム注）</span></div>
+              <div class="drug-spec">標準規格：10 mg/2 mL（5 mg/mL） ※希釈（1 mg/mL）での管理が誤投与防止に有用</div>
+            </div>
+            <span class="badge badge-neutral" id="badgeMidazolam">導入は分割漸増推奨</span>
+          </div>
+          <div class="conc-row">
+            <label for="concMidazolam">計算濃度：</label>
+            <select id="concMidazolam" class="conc-select">
+              <option value="1" selected>希釈 1 mg/mL（10 mg/2 mL＋生食8 mL＝10 mL）</option>
+              <option value="5">原液 5 mg/mL（10 mg/2 mL）</option>
+            </select>
+          </div>
+          <div class="dose-panel" id="doseMidazolam"></div>
+          <div class="pk-row">
+            <span>発現：1〜3分（やや遅い）</span>
+            <span>持続：15〜30分以上</span>
+            <span>拮抗薬：フルマゼニル</span>
+          </div>
+          <ul class="drug-notes">
+            <li><strong>鎮痛作用はない</strong>ため、強い刺激に対してはフェンタニル併用を検討。</li>
+            <li>効果発現に個体差が大きく、高齢者・ショック例では低血圧・無呼吸リスク大（1〜2 mgずつ反応確認）。</li>
+            <li>腎不全・肝障害では活性代謝物の蓄積や代謝遅延により鎮静が遷延しやすい。</li>
+          </ul>
+        </div>
+
+        <!-- プロポフォール -->
+        <div class="drug-card" id="cardPropofol">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">プロポフォール <span class="drug-brand">（ディプリバン1% / プロポフォール注）</span></div>
+              <div class="drug-spec">標準規格：1%（10 mg/mL）20 mL / 50 mL 等 ※施設によりICU・救急・麻酔科管理限定の場合あり</div>
+            </div>
+            <span class="badge badge-neutral" id="badgePropofol">発現最速・低血圧注意</span>
+          </div>
+          <div class="conc-row">
+            <label for="concPropofol">計算濃度：</label>
+            <select id="concPropofol" class="conc-select">
+              <option value="10" selected>原液 1%（10 mg/mL）</option>
+              <option value="20">原液 2%（20 mg/mL）※規格注意</option>
+            </select>
+          </div>
+          <div class="dose-panel" id="dosePropofol"></div>
+          <div class="pk-row">
+            <span>発現：15〜45秒</span>
+            <span>持続：5〜10分</span>
+            <span>血管痛・無呼吸注意</span>
+          </div>
+          <ul class="drug-notes">
+            <li>血管拡張＋心筋抑制により<strong>ショック・心不全・高齢者では急激な循環虚脱を起こしやすい</strong>。</li>
+            <li>気管支拡張・頭蓋内圧低下作用は有利（循環動態が保たれている喘息・ICP亢進・痙攣重積など）。</li>
+          </ul>
+        </div>
+
+        <!-- 鎮痛前処置 -->
+        <div class="drug-category-label">② 鎮痛前処置（喉頭展開・挿管刺激の抑制）</div>
+
+        <div class="drug-card" id="cardFentanyl">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">フェンタニル <span class="drug-brand">（フェンタニル注射液）</span></div>
+              <div class="drug-spec">標準規格：0.1 mg (100 µg)/2 mL または 0.25 mg/5 mL（50 µg/mL）</div>
+            </div>
+            <span class="badge badge-neutral" id="badgeFentanyl">挿管 2〜3分前に緩徐静注</span>
+          </div>
+          <div class="conc-row">
+            <label for="concFentanyl">計算濃度：</label>
+            <select id="concFentanyl" class="conc-select">
+              <option value="10" selected>希釈 10 µg/mL（100 µg/2 mL＋生食8 mL＝10 mL）</option>
+              <option value="50">原液 50 µg/mL</option>
+            </select>
+          </div>
+          <div class="dose-panel" id="doseFentanyl"></div>
+          <div class="pk-row">
+            <span>発現：2〜3分</span>
+            <span>持続：30〜60分</span>
+            <span>拮抗薬：ナロキソン ／ ※麻薬指定</span>
+          </div>
+          <ul class="drug-notes">
+            <li>ICP亢進・大動脈解離・ACSなど、挿管時の血圧上昇・頻脈を避けたい症例で特に有用。</li>
+            <li><strong>重度ショックでは内因性交感神経の抑制で急激な血圧低下を招く</strong>ため減量または省略を検討。</li>
+            <li>腎不全でも活性代謝物がほぼなく比較的使いやすいが、急速大量投与での胸壁硬直・徐脈・呼吸抑制に注意。</li>
+          </ul>
+        </div>
+
+        <!-- 筋弛緩薬 -->
+        <div class="drug-category-label">③ 筋弛緩薬（原則 RSI で併用）</div>
+
+        <div class="drug-card recommended" id="cardRocuronium">
+          <div class="drug-header">
+            <div>
+              <div class="drug-name">ロクロニウム <span class="drug-brand">（エスラックス静注）</span></div>
+              <div class="drug-spec">標準規格：50 mg/5 mL または 25 mg/2.5 mL（10 mg/mL）</div>
+            </div>
+            <span class="badge badge-warning">国内挿管用量の上限 0.9 mg/kg</span>
+          </div>
+          <label><input type="checkbox" id="rocProtocol"> 国内上限を超える海外RSI量の院内手順・適応を確認し、参考換算に切替</label>
+          <div class="dose-panel" id="doseRocuronium"></div>
+          <div class="pk-row">
+            <span>海外RSI量 1.0〜1.2 mg/kg は国内承認上限超過</span>
+            <span>持続：約45〜60分以上</span>
+            <span>拮抗薬：スガマデクス</span>
+          </div>
+          <ul class="drug-notes">
+            <li><strong>必ず鎮静薬の効果発現を確認後に静注</strong>（鎮静不十分での筋弛緩＝覚醒下麻痺を絶対回避）。</li>
+            <li>作用時間が長いため、<strong>挿管確認直後から必ず持続鎮静・鎮痛を開始</strong>する。</li>
+              <li>肥満時は実測体重からの一律換算を避け、投与体重と作用遷延を確認。</li>
+          </ul>
+        </div>
+
+        <details class="accordion" id="accSux">
+          <summary>スキサメトニウム（サクシニルコリン）参考・禁忌チェック</summary>
+          <label><input type="checkbox" id="suxReady"> K値・禁忌・製剤濃度を確認済み</label>
+          <div class="acc-body" style="padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <div class="dose-panel" id="doseSux"></div>
+            <ul class="drug-notes">
+              <li>国内規格例：40 mg/2 mL（20 mg/mL）等（施設採用規格の濃度を必ず確認）。冷所保管・禁忌が多いため、現在は<strong>ロクロニウムが第一選択</strong>。</li>
+              <li>高K、熱傷、長期臥床・麻痺、圧挫、神経筋疾患、悪性高熱歴等を確認。K 5.0以上は本ツールの保留基準。これ未満でも安全を保証しません。</li>
+              <li>発現：45〜60秒 ／ 持続：5〜10分。</li>
+            </ul>
+          </div>
+        </details>
+
+        <!-- 昇圧薬事前準備 -->
+        <div class="drug-category-label">④ 循環虚脱への備え</div>
+        <div class="alert-box alert-warning">循環不全の原因、容量反応性・肺うっ血を確認。昇圧薬は施設の標準濃度・手順を照合し準備。急速静注と持続静注の取り違えに注意。</div>
+        <div>
+          <a class="inline-link" href="./gamma-calc.html">循環作動薬 γ計算・投与ガイドを開く →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション4：挿管直後確認・初期換気設定 -->
+    <section class="card" id="sec-4">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">4</span>挿管直後確認・初期人工呼吸器設定</h2>
+        <span class="badge badge-primary" id="depthBadge">門歯固定目安：男性 22〜23 cm</span>
+      </div>
+      <div class="card-body">
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">波形カプノグラフィ（EtCO₂）の持続波形を確認（呼気で上昇し吸気で下降、持続性・振幅も評価）</div>
+              <div class="check-sub">持続する呼気CO₂を確認できなければ、心停止中も食道挿管を直ちに除外。聴診だけで判断せず、機器・換気を確認し、原則抜管して再酸素化。抜管自体が危険なら直ちに別法で位置確認。</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">5点聴診（心窩部＋両側肺野）・胸郭挙上・チューブ固定・カフ圧確認</div>
+              <div class="check-sub" id="depthCheckSub">門歯固定の初期目安：男性 22〜23 cm ／ 女性 20〜21 cm（最終的に胸部X線で気管分岐部の上 3〜5 cm を確認）</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">挿管直後の持続鎮静・鎮痛を開始（筋弛緩中の覚醒を防止！）</div>
+              <div class="check-sub">ロクロニウムRSI量は約45〜60分効くため、直ちにプロポフォール／ミダゾラム＋フェンタニル等の持続を開始（目標 RASS −2〜−3、重症ARDS等は適宜調整）</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="task-check">
+            <div class="check-content">
+              <div class="check-title">挿管後1〜2分以内に血圧再測定・胃管（OG/NG）留置・胸部X線・ABG再検</div>
+              <div class="check-sub">過換気・Auto-PEEP・緊張性気胸・薬剤性低血圧を早期に検出</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="sub-heading">初期人工呼吸器設定の目安（予測体重 PBW 連動）</div>
+        <div class="vent-grid" id="ventGrid">
+          <div class="vent-box">
+            <div class="vent-label">一回換気量 Vt (6〜8 mL/kg PBW)</div>
+            <div class="vent-val" id="ventVt">年齢・身長・性別を確認</div>
+            <div class="vent-note" id="ventVtNote">実測体重ではなくPBWで設定</div>
+          </div>
+          <div class="vent-box">
+            <div class="vent-label">呼吸回数 RR</div>
+            <div class="vent-val" id="ventRr">12〜18 /分</div>
+            <div class="vent-note" id="ventRrNote">EtCO₂・ABGで微調整</div>
+          </div>
+          <div class="vent-box">
+            <div class="vent-label">PEEP</div>
+            <div class="vent-val" id="ventPeep">5 cmH₂O〜</div>
+            <div class="vent-note" id="ventPeepNote">低酸素時は段階的調整</div>
+          </div>
+          <div class="vent-box">
+            <div class="vent-label">FiO₂</div>
+            <div class="vent-val">1.0 → 漸減</div>
+            <div class="vent-note">目標 SpO₂ 92〜96%（高CO₂リスク例は88〜92%）</div>
+          </div>
+        </div>
+        <div class="alert-box alert-info alert-hidden" id="ventScenarioNote"></div>
+        <a class="inline-link" href="./ventilator.html">人工呼吸器 初期設定・調整ガイドを開く →</a>
+      </div>
+    </section>
+
+    <!-- セクション5：主な拮抗薬・トラブル対応（DOPE / CICV） -->
+    <section class="card" id="sec-5">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">5</span>主な拮抗薬計算・挿管後トラブル対応</h2>
+      </div>
+      <div class="card-body">
+        <div class="sub-heading">拮抗薬クイックリファレンス（体重自動連動）</div>
+        <div class="reversal-grid">
+          <div class="rev-card">
+            <div class="rev-title">スガマデクス（ブリディオン）</div>
+            <div class="rev-target">対象：ロクロニウム（100 mg/mL、200 mg/2 mL）</div>
+            <div class="rev-calc" id="revSugammadex"></div>
+            <div class="rev-note">筋弛緩モニターと腎機能を確認。重度腎障害では排泄遅延に注意し専門医と判断。挿管・酸素化不能時は拮抗薬の効果を待たず緊急気道確保へ。</div>
+          </div>
+          <div class="rev-card">
+            <div class="rev-title">フルマゼニル（アネキセート）</div>
+            <div class="rev-target">対象：ミダゾラム等（0.5 mg/5 mL＝0.1 mg/mL）</div>
+            <div class="rev-calc">
+              初回 <strong>0.2 mg（2 mL）</strong>IV<br>
+              追加は製剤の用法と反応を確認。気道・換気を優先。
+            </div>
+            <div class="rev-note">※半減期が短く<strong>再鎮静</strong>に注意。長期BZD内服・痙攣歴・三環系抗うつ薬中毒等では<strong>痙攣誘発のため禁忌/回避</strong>。</div>
+          </div>
+          <div class="rev-card">
+            <div class="rev-title">ナロキソン（ナロキソン注）</div>
+            <div class="rev-target">対象：フェンタニル等（0.2 mg/1 mL）</div>
+            <div class="rev-calc">
+              希釈例：1A(0.2 mg)＋生食4 mL＝<strong>5 mL（0.04 mg/mL）</strong><br>
+              1 mL（0.04 mg）ずつ数分毎IV漸増
+            </div>
+            <div class="rev-note">※急激な全量拮抗は重症疼痛・高血圧・肺水腫を誘発し得るため少量漸増。作用時間が短く<strong>再呼吸抑制</strong>に注意。</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sub-heading">挿管後の急激な SpO₂ 低下・換気困難（DOPE）</div>
+        <div class="dope-grid">
+          <div class="dope-item"><span class="dope-letter">D</span><strong>Displacement（位置異常）：</strong>チューブ抜け・食道迷入・右片肺挿管。EtCO₂波形と門歯固定深さを即確認。</div>
+          <div class="dope-item"><span class="dope-letter">O</span><strong>Obstruction（閉塞）：</strong>分泌物・血塊・噛み込み・屈曲。バイトブロック確認＋吸引カテーテル通過テスト。</div>
+          <div class="dope-item"><span class="dope-letter">P</span><strong>Pneumothorax（気胸）：</strong>緊張性気胸・片側呼吸音低下・気道内圧上昇・低血圧。必要時は即座に脱気。</div>
+          <div class="dope-item"><span class="dope-letter">E</span><strong>Equipment（機器トラブル）：</strong>回路外れ・酸素源切れ・呼吸器故障。<strong>まず回路を外して酸素付BVM手動換気</strong>へ切替。</div>
+        </div>
+
+        <details class="accordion">
+          <summary>挿管後低血圧・CICV（挿管不可・換気不可）時の初期アクション</summary>
+          <div class="acc-body" style="padding-top:10px;">
+            <p style="margin:0 0 6px;"><strong>【挿管後低血圧】</strong></p>
+            <ul class="drug-notes" style="margin-bottom:10px;">
+              <li>喘息・COPD等で動的過膨張による循環虚脱を疑う場合、呼気の確保を緊急に検討。</li>
+              <li>出血・薬剤・過膨張・緊張性気胸等を評価し、昇圧薬や輸液は病態に応じて判断。</li>
+              <li>緊張性気胸・心タンポナーデ・鎮静薬過量・重症アシデミアの鑑別。</li>
+            </ul>
+            <p style="margin:0 0 6px;"><strong>【CICV（Can't Intubate, Can't Ventilate）】</strong></p>
+            <ul class="drug-notes">
+              <li>直ちに麻酔科・救急科・耳鼻科へ緊急応援コール。</li>
+              <li>マスク・声門上器具でも酸素化できない場合は緊急事態を宣言し、施設の困難気道手順で直ちに緊急前頸部気道確保。拮抗薬を待たない。</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <aside class="scope"><strong>主な参照資料（2026年12月確認）</strong><br>SCCM 成人RSI 2023、BJA Education 2022（RSII）、国内電子添文（ロクロニウム・ケタラール・ブリディオン）。海外の参考量と国内承認用量を区別し、採用規格と院内手順を優先してください。</aside>
+  </main>
+
+  <footer class="footer-note">
+    ※ 本ツールは緊急気管挿管時の準備・薬剤計算を補助するリファレンスです。実際の薬剤選択・用量・希釈規格・管理区分（麻薬・特定薬剤）は各施設のガイドライン・添付文書および担当医・指導医と必ずダブルチェックしてください。
+  </footer>
+
+  <!-- リセット確認モーダル -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="resetModalTitle">すべての入力をリセットしますか？</h3>
+      <p class="modal-desc">体重・バイタル・リスク選択・チェック項目がすべて初期状態に戻ります。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal" id="btnCancelReset">キャンセル</button>
+        <button type="button" class="btn-modal btn-modal-danger" id="btnConfirmReset">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let sex = '';
+
+      const el = {
+        weightInput: document.getElementById('weightInput'),
+        heightInput: document.getElementById('heightInput'),
+        sexMale: document.getElementById('sexMale'),
+        sexFemale: document.getElementById('sexFemale'),
+        ageInput: document.getElementById('ageInput'),
+        sbpInput: document.getElementById('sbpInput'),
+        hrInput: document.getElementById('hrInput'),
+        spo2Input: document.getElementById('spo2Input'),
+        kInput: document.getElementById('kInput'),
+
+        badgeSi: document.getElementById('badgeSi'),
+        badgePbw: document.getElementById('badgePbw'),
+        badgeBmi: document.getElementById('badgeBmi'),
+        badgeAge: document.getElementById('badgeAge'),
+        badgeSpo2: document.getElementById('badgeSpo2'),
+        badgeK: document.getElementById('badgeK'),
+
+        flagShock: document.getElementById('flagShock'),
+        flagAcidosis: document.getElementById('flagAcidosis'),
+        flagDifficult: document.getElementById('flagDifficult'),
+        flagFullStomach: document.getElementById('flagFullStomach'),
+        flagAsthma: document.getElementById('flagAsthma'),
+        flagHyperK: document.getElementById('flagHyperK'),
+        flagIcp: document.getElementById('flagIcp'),
+        flagRenalHepatic: document.getElementById('flagRenalHepatic'),
+
+        chipShock: document.getElementById('chipShock'),
+        chipAcidosis: document.getElementById('chipAcidosis'),
+        chipDifficult: document.getElementById('chipDifficult'),
+        chipFullStomach: document.getElementById('chipFullStomach'),
+        chipAsthma: document.getElementById('chipAsthma'),
+        chipHyperK: document.getElementById('chipHyperK'),
+        chipIcp: document.getElementById('chipIcp'),
+        chipRenalHepatic: document.getElementById('chipRenalHepatic'),
+
+        scenarioAdviceBox: document.getElementById('scenarioAdviceBox'),
+        globalAlertBanner: document.getElementById('globalAlertBanner'),
+        globalAlertText: document.getElementById('globalAlertText'),
+        acidosisPrepAlert: document.getElementById('acidosisPrepAlert'),
+        difficultPrepAlert: document.getElementById('difficultPrepAlert'),
+
+        tubeSizeBadge: document.getElementById('tubeSizeBadge'),
+        preoxSub: document.getElementById('preoxSub'),
+        airwaySub: document.getElementById('airwaySub'),
+        depthBadge: document.getElementById('depthBadge'),
+        depthCheckSub: document.getElementById('depthCheckSub'),
+
+        concKetamine: document.getElementById('concKetamine'),
+        concMidazolam: document.getElementById('concMidazolam'),
+        concPropofol: document.getElementById('concPropofol'),
+        concFentanyl: document.getElementById('concFentanyl'),
+
+        cardKetamine: document.getElementById('cardKetamine'),
+        cardMidazolam: document.getElementById('cardMidazolam'),
+        cardPropofol: document.getElementById('cardPropofol'),
+        cardFentanyl: document.getElementById('cardFentanyl'),
+
+        badgeKetamine: document.getElementById('badgeKetamine'),
+        badgeMidazolam: document.getElementById('badgeMidazolam'),
+        badgePropofol: document.getElementById('badgePropofol'),
+        badgeFentanyl: document.getElementById('badgeFentanyl'),
+
+        doseKetamine: document.getElementById('doseKetamine'),
+        doseMidazolam: document.getElementById('doseMidazolam'),
+        dosePropofol: document.getElementById('dosePropofol'),
+        doseFentanyl: document.getElementById('doseFentanyl'),
+        doseRocuronium: document.getElementById('doseRocuronium'),
+        doseSux: document.getElementById('doseSux'),
+        revSugammadex: document.getElementById('revSugammadex'),
+
+        ventVt: document.getElementById('ventVt'),
+        ventVtNote: document.getElementById('ventVtNote'),
+        ventRr: document.getElementById('ventRr'),
+        ventRrNote: document.getElementById('ventRrNote'),
+        ventPeep: document.getElementById('ventPeep'),
+        ventPeepNote: document.getElementById('ventPeepNote'),
+        ventScenarioNote: document.getElementById('ventScenarioNote'),
+
+        progressText: document.getElementById('progressText'),
+        progressFill: document.getElementById('progressFill'),
+
+        btnOpenReset: document.getElementById('btnOpenReset'),
+        resetModal: document.getElementById('resetModal'),
+        btnCancelReset: document.getElementById('btnCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset')
+      };
+
+      const taskChecks = Array.from(document.querySelectorAll('.task-check'));
+
+      function fmt(num, digits = 1) {
+        return String(Number(num.toFixed(Math.max(digits, 2))));
+      }
+
+      function fmtRange(low, high, digits = 1, unit = '') {
+        return `${fmt(low, digits)}〜${fmt(high, digits)}${unit}`;
+      }
+
+      function setChipState(chip, active, cls) {
+        chip.classList.remove('active-danger', 'active-warning');
+        if (active) chip.classList.add(cls);
+      }
+
+      function updateProgress() {
+        const total = taskChecks.length;
+        const done = taskChecks.filter(cb => cb.checked).length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        el.progressText.textContent = `${done} / ${total} 完了 (${pct}%)`;
+        el.progressFill.style.width = `${pct}%`;
+      }
+
+      function evaluateAll() {
+        const invalid = [...document.querySelectorAll('input[type=number]')].filter(x => !x.validity.valid);
+        document.getElementById('validation').textContent = invalid.map(x =>
+          (x.labels[0]?.textContent || x.id) + ' は ' + x.min + '〜' + x.max + (x.step === '1' ? ' の整数' : '') + ' で入力してください。').join(' ');
+        updateProgress();
+
+        const w = el.weightInput.validity.valid ? el.weightInput.valueAsNumber : NaN;
+        const h = el.heightInput.validity.valid ? el.heightInput.valueAsNumber : NaN;
+        const age = el.ageInput.validity.valid ? el.ageInput.valueAsNumber : NaN;
+        const sbp = el.sbpInput.validity.valid ? el.sbpInput.valueAsNumber : NaN;
+        const hr = el.hrInput.validity.valid ? el.hrInput.valueAsNumber : NaN;
+        const spo2 = el.spo2Input.validity.valid ? el.spo2Input.valueAsNumber : NaN;
+        const k = el.kInput.validity.valid ? el.kInput.valueAsNumber : NaN;
+
+        const hasW = !isNaN(w) && w > 0;
+        const hasH = !isNaN(h) && h >= 100;
+        const isElderly = !isNaN(age) && age >= 65;
+        const isVeryElderly = !isNaN(age) && age >= 75;
+
+        // 1. Shock Index
+        let autoShock = false;
+        if (!isNaN(sbp) && sbp > 0 && !isNaN(hr) && hr > 0) {
+          const si = hr / sbp;
+          if (si >= 0.9 || sbp < 100) {
+            autoShock = true;
+            el.badgeSi.className = 'badge badge-danger';
+            el.badgeSi.textContent = `🚨 SI ${si.toFixed(2)}（循環虚脱警戒）`;
+          } else if (si >= 0.7) {
+            el.badgeSi.className = 'badge badge-warning';
+            el.badgeSi.textContent = `⚠ SI ${si.toFixed(2)}（やや高値）`;
+          } else {
+            el.badgeSi.className = 'badge badge-success';
+            el.badgeSi.textContent = `✓ SI ${si.toFixed(2)}`;
+          }
+        } else if (!isNaN(sbp) && sbp < 100) {
+          autoShock = true;
+          el.badgeSi.className = 'badge badge-danger';
+          el.badgeSi.textContent = `🚨 SBP ${sbp} mmHg（低血圧警戒）`;
+        } else {
+          el.badgeSi.className = 'badge badge-neutral';
+          el.badgeSi.textContent = 'Shock Index：未算出';
+        }
+
+        // 2. PBW / BMI
+        let pbw = null;
+        let bmi = null;
+        const adult = age >= 18 && el.ageInput.validity.valid;
+        if (sex && adult && hasH && el.heightInput.validity.valid) {
+          const base = sex === 'male' ? 50 : 45.5;
+          pbw = base + 0.91 * (h - 152.4);
+          if (pbw < 25) pbw = null;
+        }
+        if (pbw !== null) {
+          el.badgePbw.className = 'badge badge-primary';
+          el.badgePbw.textContent = `予測体重(PBW)：${pbw.toFixed(1)} kg`;
+        } else {
+          el.badgePbw.className = 'badge badge-neutral';
+          el.badgePbw.textContent = '予測体重(PBW)：成人年齢・身長・性別を確認';
+        }
+
+        let isObese = false;
+        if (hasW && hasH && el.heightInput.validity.valid && el.weightInput.validity.valid) {
+          bmi = w / Math.pow(h / 100, 2);
+          el.badgeBmi.style.display = 'inline-flex';
+          if (bmi >= 30) {
+            isObese = true;
+            el.badgeBmi.className = 'badge badge-warning';
+            el.badgeBmi.textContent = `BMI ${bmi.toFixed(1)}（肥満：ランプ体位/IBW注意）`;
+          } else {
+            el.badgeBmi.className = 'badge badge-neutral';
+            el.badgeBmi.textContent = `BMI ${bmi.toFixed(1)}`;
+          }
+        } else {
+          el.badgeBmi.style.display = 'none';
+        }
+
+        // 3. Age
+        if (isElderly) {
+          el.badgeAge.style.display = 'inline-flex';
+          el.badgeAge.className = 'badge badge-warning';
+          el.badgeAge.textContent = isVeryElderly ? `後期高齢 ${age}歳（大幅減量）` : `高齢 ${age}歳（減量推奨）`;
+        } else {
+          el.badgeAge.style.display = 'none';
+        }
+
+        // 4. SpO2
+        const severeHypoxia = !isNaN(spo2) && spo2 < 90;
+        if (!isNaN(spo2)) {
+          el.badgeSpo2.style.display = 'inline-flex';
+          if (spo2 < 90) {
+            el.badgeSpo2.className = 'badge badge-danger';
+            el.badgeSpo2.textContent = `🚨 SpO₂ ${spo2}%（無呼吸余裕極小）`;
+          } else if (spo2 <= 93) {
+            el.badgeSpo2.className = 'badge badge-warning';
+            el.badgeSpo2.textContent = `⚠ SpO₂ ${spo2}%（前酸素化強化）`;
+          } else {
+            el.badgeSpo2.className = 'badge badge-success';
+            el.badgeSpo2.textContent = `✓ SpO₂ ${spo2}%`;
+          }
+        } else {
+          el.badgeSpo2.style.display = 'none';
+        }
+
+        // 5. Potassium
+        const autoHyperK = !isNaN(k) && k >= 5.0;
+        if (!isNaN(k)) {
+          el.badgeK.style.display = 'inline-flex';
+          if (autoHyperK) {
+            el.badgeK.className = 'badge badge-danger';
+            el.badgeK.textContent = `🚨 K ${k} mEq/L（スキサメトニウム回避）`;
+          } else {
+            el.badgeK.className = 'badge badge-neutral';
+            el.badgeK.textContent = `K ${k} mEq/L`;
+          }
+        } else {
+          el.badgeK.style.display = 'none';
+        }
+
+        // 統合リスク判定
+        const shock = el.flagShock.checked || autoShock;
+        const acidosis = el.flagAcidosis.checked;
+        const difficult = el.flagDifficult.checked;
+        const fullStomach = el.flagFullStomach.checked;
+        const asthma = el.flagAsthma.checked;
+        const hyperK = el.flagHyperK.checked || autoHyperK;
+        const icp = el.flagIcp.checked;
+        const renalHep = el.flagRenalHepatic.checked;
+        const reduceDose = shock || isElderly;
+        const field = id => document.getElementById(id);
+        const ready = adult && hasW && hasH && Number.isFinite(sbp) && Number.isFinite(hr) && !invalid.length
+          && field('doseReady').checked && !isObese;
+        const hold = isObese ? 'BMI 30以上。薬剤ごとの投与体重を個別に判断。換算保留。'
+          : '換算保留。成人の年齢・体重・身長・収縮期血圧・脈拍、入力範囲と確認欄をチェック。';
+        field('doseStatus').textContent = ready ? '入力体重 ' + w + ' kgで換算。濃度を照合してください。' : hold;
+        setChipState(el.chipShock, shock, 'active-danger');
+        setChipState(el.chipAcidosis, acidosis, 'active-danger');
+        setChipState(el.chipDifficult, difficult, 'active-danger');
+        setChipState(el.chipFullStomach, fullStomach, 'active-warning');
+        setChipState(el.chipAsthma, asthma, 'active-warning');
+        setChipState(el.chipHyperK, hyperK, 'active-danger');
+        setChipState(el.chipIcp, icp, 'active-warning');
+        setChipState(el.chipRenalHepatic, renalHep, 'active-warning');
+
+        // 性別・チューブ径・深さ目安
+        const tubeStr = !adult || !sex ? '成人の年齢・性別を確認' : sex === 'male' ? '男性 7.5〜8.0 mm' : '女性 7.0〜7.5 mm';
+        const depthStr = !adult || !sex ? '成人の年齢・性別を確認' : sex === 'male' ? '男性 22〜23 cm' : '女性 20〜21 cm';
+        el.tubeSizeBadge.textContent = `チューブ目安：${tubeStr}`;
+        el.airwaySub.innerHTML = `VL点灯/画面確認、挿管チューブ（<strong>${tubeStr}</strong>）＋0.5 mm下予備、カフ漏れチェック、スタイレット／ブジー、10 mLシリンジ、固定具。声門上器具（i-gel等）・輪状甲状靭帯穿刺キットを手元に展開`;
+        el.depthBadge.textContent = `門歯固定目安：${depthStr}`;
+        el.depthCheckSub.innerHTML = `門歯固定の初期目安：<strong>${depthStr}</strong>（最終的に胸部X線で気管分岐部の上 3〜5 cm を確認）`;
+
+        if (severeHypoxia || isObese) {
+          el.preoxSub.innerHTML = `<strong>前酸素化強化対象：</strong>可能なら頭高位20〜30°（肥満時はランプ体位）、NIV／HFNCによる前酸素化、および経鼻15 L/分等の挿管中Apneic O₂を検討してください。`;
+        } else {
+          el.preoxSub.textContent = 'リザーバーマスク15 L/分またはBVM＋PEEP弁でSpO₂を最大化（低酸素・肥満例はNIV/HFNC併用や頭高位を検討）';
+        }
+
+        // 追従アラートバナー
+        const bannerAlerts = [];
+        if (shock) bannerAlerts.push('循環不安定（挿管後低血圧・心停止警戒：昇圧薬事前準備・導入薬減量・プロポフォール回避）');
+        if (acidosis) bannerAlerts.push('高度アシドーシス（無呼吸最小化・挿管後の過換気維持）');
+        if (severeHypoxia) bannerAlerts.push(`低酸素血症 SpO₂ ${spo2}%（前酸素化強化）`);
+        if (difficult) bannerAlerts.push('気道困難予測（早期応援要請・覚醒下挿管/バックアップ検討）');
+
+        if (bannerAlerts.length > 0) {
+          el.globalAlertBanner.classList.add('active');
+          el.globalAlertText.textContent = '⚠ ' + bannerAlerts.join(' ／ ');
+        } else {
+          el.globalAlertBanner.classList.remove('active');
+        }
+
+        el.acidosisPrepAlert.classList.toggle('alert-hidden', !acidosis);
+        el.difficultPrepAlert.classList.toggle('alert-hidden', !difficult);
+
+        // シナリオ別サマリー
+        const tips = [];
+        if (shock) tips.push('循環不安定。容量反応性・肺うっ血と昇圧薬準備を確認。導入薬を個別調整。');
+        if (asthma) tips.push('気管支攣縮・過膨張と循環動態を評価。');
+        if (icp) tips.push('頭蓋内圧・脳灌流、血圧変動に注意。ケタミン禁忌を確認。');
+        if (fullStomach) tips.push('<strong>フルストマック・誤嚥リスク：</strong>前酸素化中のBVM過換気（胃膨満）を避け、太径吸引を手元にスタンバイ（輪状軟骨圧迫は視野悪化時は即解除）。');
+        if (renalHep) tips.push('<strong>腎不全・肝障害：</strong>鎮痛はモルヒネ回避で<strong>フェンタニル</strong>を優先。ミダゾラム・ロクロニウムは遷延リスクあり。');
+        if (hyperK) tips.push('高K等のリスクあり。スキサメトニウム回避。');
+        if (isElderly && !shock) tips.push(`<strong>高齢者（${age}歳）：</strong>導入薬・フェンタニルは標準より減量し、反応を見ながら分割投与。`);
+
+        if (tips.length > 0) {
+          el.scenarioAdviceBox.className = (shock || acidosis || difficult || hyperK) ? 'alert-box alert-danger' : 'alert-box alert-warning';
+          el.scenarioAdviceBox.innerHTML = tips.join('<br>');
+        } else {
+          el.scenarioAdviceBox.className = 'alert-box alert-info';
+          el.scenarioAdviceBox.textContent = '薬剤換算はセクション3で確認。リスク未選択でも安全を保証しません。';
+        }
+
+        // 薬剤カード見た目リセット
+        [el.cardKetamine, el.cardMidazolam, el.cardPropofol, el.cardFentanyl].forEach(c => {
+          c.classList.remove('recommended', 'avoid');
+        });
+
+        // --- ケタミン ---
+        const cKet = parseFloat(el.concKetamine.value);
+        const ketHold = icp || sbp >= 160;
+        el.badgeKetamine.className = 'badge badge-warning';
+        el.badgeKetamine.textContent = ketHold ? '換算保留・禁忌確認' : '血圧変動・国内禁忌を確認';
+        if (ketHold) {
+          el.doseKetamine.textContent = '血圧または病態により保留。国内禁忌を確認。';
+        } else if (ready) {
+          const lowMg = w * (reduceDose ? 0.5 : 1.0);
+          const highMg = w * (reduceDose ? 1.0 : 2.0);
+          const label = reduceDose ? '減量目安（0.5〜1.0 mg/kg）' : '標準目安（1.0〜2.0 mg/kg）';
+          el.doseKetamine.className = reduceDose ? 'dose-panel warn' : 'dose-panel';
+          el.doseKetamine.innerHTML =
+            `<div class="dose-main">${fmtRange(lowMg, highMg, 0, ' mg')}（${fmtRange(lowMg / cKet, highMg / cKet, 1, ' mL')}）</div>` +
+            `<div class="dose-sub">${label} ／ 計算濃度 ${cKet} mg/mL</div>`;
+        } else {
+          el.doseKetamine.className = 'dose-panel';
+          el.doseKetamine.innerHTML = `<div class="dose-sub">標準 1〜2 mg/kg（ショック・高齢時は 0.5〜1 mg/kg に減量）— 体重入力でmL算出</div>`;
+        }
+
+        // --- ミダゾラム ---
+        const cMid = parseFloat(el.concMidazolam.value);
+        if (renalHep) {
+          el.badgeMidazolam.className = 'badge badge-warning';
+          el.badgeMidazolam.textContent = '腎・肝障害で遷延注意';
+        } else if (reduceDose) {
+          el.badgeMidazolam.className = 'badge badge-warning';
+          el.badgeMidazolam.textContent = '減量・分割漸増';
+        } else {
+          el.badgeMidazolam.className = 'badge badge-neutral';
+          el.badgeMidazolam.textContent = '導入は分割漸増推奨';
+        }
+
+        if (ready) {
+          const lowMg = w * (reduceDose ? 0.05 : 0.1);
+          const highMg = w * (reduceDose ? 0.1 : 0.2);
+          const label = reduceDose ? '減量目安（0.05〜0.1 mg/kg）' : '標準目安（0.1〜0.2 mg/kg）';
+          const warnTxt = cMid === 5 ? ' ／ <strong>原液(5 mg/mL)につき誤投与注意！</strong>' : '';
+          el.doseMidazolam.className = (reduceDose || renalHep) ? 'dose-panel warn' : 'dose-panel';
+          el.doseMidazolam.innerHTML =
+            `<div class="dose-main">${fmtRange(lowMg, highMg, 1, ' mg')}（${fmtRange(lowMg / cMid, highMg / cMid, 1, ' mL')}）</div>` +
+            `<div class="dose-sub">${label} ／ 1〜2 mgずつ反応を見ながら分割静注推奨${warnTxt}</div>`;
+        } else {
+          el.doseMidazolam.className = 'dose-panel';
+          el.doseMidazolam.innerHTML = `<div class="dose-sub">標準 0.1〜0.2 mg/kg（ショック・高齢時は 0.05〜0.1 mg/kg）— 体重入力でmL算出</div>`;
+        }
+
+        // --- プロポフォール ---
+        const cProp = parseFloat(el.concPropofol.value);
+        if (shock) {
+          el.cardPropofol.classList.add('avoid');
+          el.badgePropofol.className = 'badge badge-danger';
+          el.badgePropofol.textContent = '🚨 ショック時：原則回避';
+        } else if (isElderly) {
+          el.badgePropofol.className = 'badge badge-warning';
+          el.badgePropofol.textContent = '高齢者：減量・緩徐静注';
+        } else {
+          el.badgePropofol.className = 'badge badge-neutral';
+          el.badgePropofol.textContent = '発現最速・低血圧注意';
+        }
+
+        if (ready) {
+          if (shock) {
+            el.dosePropofol.className = 'dose-panel danger';
+            el.dosePropofol.textContent = '循環不安定。原則回避し換算保留。';
+          } else {
+            const lowMg = w * (isElderly ? 0.5 : 1.0);
+            const highMg = w * (isElderly ? 1.5 : 2.0);
+            const label = isElderly ? '高齢者減量目安（0.5〜1.5 mg/kg）' : '標準目安（1.0〜2.0 mg/kg）';
+            el.dosePropofol.className = isElderly ? 'dose-panel warn' : 'dose-panel';
+            el.dosePropofol.innerHTML =
+              `<div class="dose-main">${fmtRange(lowMg, highMg, 0, ' mg')}（${fmtRange(lowMg / cProp, highMg / cProp, 1, ' mL')}）</div>` +
+              `<div class="dose-sub">${label} ／ 計算濃度 ${cProp} mg/mL（血圧を見ながら緩徐静注）</div>`;
+          }
+        } else {
+          el.dosePropofol.className = shock ? 'dose-panel danger' : 'dose-panel';
+          el.dosePropofol.innerHTML = shock
+            ? `<div class="dose-main">🚨 ショック時は原則回避（代替薬の禁忌を確認）</div>`
+            : `<div class="dose-sub">標準 1〜2 mg/kg（高齢時は 0.5〜1.5 mg/kg）— 体重入力でmL算出</div>`;
+        }
+
+        // --- フェンタニル ---
+        const cFen = parseFloat(el.concFentanyl.value);
+        if (icp && !shock) {
+          el.cardFentanyl.classList.add('recommended');
+          el.badgeFentanyl.className = 'badge badge-success';
+          el.badgeFentanyl.textContent = '★ 挿管刺激抑制に推奨';
+        } else if (shock) {
+          el.badgeFentanyl.className = 'badge badge-warning';
+          el.badgeFentanyl.textContent = 'ショック時：減量/省略検討';
+        } else {
+          el.badgeFentanyl.className = 'badge badge-neutral';
+          el.badgeFentanyl.textContent = '挿管 2〜3分前に緩徐静注';
+        }
+
+        if (ready) {
+          const lowUg = w * (reduceDose ? 0.5 : 1.0);
+          const highUg = w * (reduceDose ? 1.0 : 2.0);
+          const maxNote = '';
+          const label = reduceDose ? '減量/省略検討（0.5〜1.0 µg/kg）' : '標準目安（1.0〜2.0 µg/kg）';
+          el.doseFentanyl.className = reduceDose ? 'dose-panel warn' : 'dose-panel';
+          el.doseFentanyl.innerHTML =
+            `<div class="dose-main">${fmtRange(lowUg, highUg, 0, ' µg')}（${fmtRange(lowUg / cFen, highUg / cFen, 1, ' mL')}）</div>` +
+            `<div class="dose-sub">${label} ／ 濃度 ${cFen} µg/mL${maxNote}</div>`;
+        } else {
+          el.doseFentanyl.className = 'dose-panel';
+          el.doseFentanyl.innerHTML = `<div class="dose-sub">標準 1〜2 µg/kg（ショック・高齢時は 0.5〜1 µg/kg または省略検討）— 体重入力でmL算出</div>`;
+        }
+
+        // --- ロクロニウム ---
+        const overseas = field('rocProtocol').checked;
+        el.doseRocuronium.className = 'dose-panel warn';
+        el.doseRocuronium.textContent = !ready ? hold : overseas
+          ? '海外RSI例（国内上限超過） ' + fmtRange(w, w*1.2, 2, ' mg') + ' ／ ' + fmtRange(w/10, w*1.2/10, 2, ' mL') + '（10 mg/mL）'
+          : '国内通常 0.6 mg/kg：' + fmt(w*0.6) + ' mg ／ ' + fmt(w*0.06) + ' mL（10 mg/mL）。上限0.9 mg/kg。';
+
+        // --- スキサメトニウム ---
+        if (hyperK) {
+          el.doseSux.className = 'dose-panel danger';
+          el.doseSux.innerHTML =
+            `<div class="dose-main">🚨 禁忌／回避（高K血症・熱傷・長期臥床・神経筋疾患等）</div>` +
+            '<div class="dose-sub">代替薬の禁忌も確認。</div>';
+        } else if (ready && !renalHep && Number.isFinite(k) && field('suxReady').checked) {
+          const sLow = w * 1.0;
+          const sHigh = w * 1.5;
+          el.doseSux.className = 'dose-panel';
+          el.doseSux.innerHTML =
+            `<div class="dose-main">${fmtRange(sLow, sHigh, 0, ' mg')}（20 mg/mL換算：${fmtRange(sLow / 20, sHigh / 20, 1, ' mL')}）</div>` +
+            `<div class="dose-sub">参考量 1.0〜1.5 mg/kg（国内では通常ロクロニウム第一選択）</div>`;
+        } else {
+          el.doseSux.className = 'dose-panel';
+          el.doseSux.textContent = '換算保留。K値、腎肝障害、禁忌と規格を確認。';
+        }
+
+        // --- スガマデクス ---
+        el.revSugammadex.textContent = !ready || renalHep ? '換算保留。投与条件・腎機能を確認。'
+          : 'TOFでT₂再出現（2 mg/kg） ' + fmt(w*2) + ' mg（' + fmt(w*0.02) + ' mL） ／ 1〜2 PTC（4 mg/kg） ' + fmt(w*4) + ' mg（' + fmt(w*0.04) + ' mL） ／ ロクロニウム挿管量投与直後の緊急回復に限り投与3分後が目安（16 mg/kg） ' + fmt(w*16) + ' mg（' + fmt(w*0.16) + ' mL）。';
+        if (!ready) {
+          for (const panel of [el.doseKetamine,el.doseMidazolam,el.dosePropofol,el.doseFentanyl]) panel.textContent = hold;
+        }
+
+        // --- 初期換気設定 ---
+        if (pbw !== null) {
+          const vt6 = Math.round(pbw * 6);
+          const vt8 = Math.round(pbw * 8);
+          el.ventVt.textContent = `${vt6}〜${vt8} mL`;
+          el.ventVtNote.textContent = `PBW ${pbw.toFixed(1)} kg 基準`;
+        } else {
+          el.ventVt.textContent = '身長を入力';
+          el.ventVtNote.textContent = '実測体重ではなくPBWで設定';
+        }
+
+        if (!adult || (asthma && acidosis)) {
+          el.ventRr.textContent = el.ventPeep.textContent = '個別評価';
+          el.ventRrNote.textContent = el.ventPeepNote.textContent = adult ? '過膨張と代償換気の両方を評価' : '成人年齢を確認';
+        } else if (asthma) {
+          el.ventRr.textContent = '10〜14 /分';
+          el.ventRrNote.textContent = '呼気延長（I:E = 1:3〜1:5）・Auto-PEEP監視';
+          el.ventPeep.textContent = '0〜5 cmH₂O';
+          el.ventPeepNote.textContent = '過膨張時はPEEP低め・許容性高CO₂';
+        } else if (acidosis) {
+          el.ventRr.textContent = '20〜28 /分〜';
+          el.ventRrNote.textContent = '挿管前の代償換気を考慮・早期ABG';
+          el.ventPeep.textContent = '5 cmH₂O〜';
+          el.ventPeepNote.textContent = '循環動態に応じて調整';
+        } else {
+          el.ventRr.textContent = '12〜18 /分';
+          el.ventRrNote.textContent = 'EtCO₂・ABGで微調整';
+          el.ventPeep.textContent = '5 cmH₂O〜';
+          el.ventPeepNote.textContent = '低酸素時は段階的調整';
+        }
+
+        if (acidosis || asthma) {
+          el.ventScenarioNote.classList.remove('alert-hidden');
+          const notes = [];
+          if (acidosis) notes.push('<strong>代謝性アシドーシス：</strong>初期RRを低くすると急激なアシデミア進行→心停止リスク。EtCO₂・ABGを早期確認し過換気を維持してください。');
+          if (asthma) notes.push('喘息・COPDでは呼気時間を確保。低血圧時は過膨張・気胸を含め緊急評価。');
+          el.ventScenarioNote.innerHTML = notes.join('<br>');
+        } else {
+          el.ventScenarioNote.classList.add('alert-hidden');
+        }
+      }
+
+      // 性別ボタン
+      [el.sexMale, el.sexFemale].forEach(btn => {
+        btn.addEventListener('click', () => {
+          sex = btn.dataset.sex;
+          el.sexMale.classList.toggle('active', sex === 'male');
+          el.sexFemale.classList.toggle('active', sex === 'female');
+          revoke();
+        });
+      });
+
+      // 入力・変更イベント
+      [
+        el.weightInput, el.heightInput, el.ageInput, el.sbpInput,
+        el.hrInput, el.spo2Input, el.kInput
+        ].forEach(inp => inp.addEventListener('input', revoke));
+      function revoke() {
+        for (const id of ['doseReady','suxReady','rocProtocol']) document.getElementById(id).checked = false;
+        evaluateAll();
+      }
+      for (const id of ['doseReady','suxReady','rocProtocol']) document.getElementById(id).addEventListener('change', () => {
+        if (!document.getElementById('doseReady').checked) { revoke(); return; }
+        evaluateAll();
+      });
+
+      [
+        el.concKetamine, el.concMidazolam, el.concPropofol, el.concFentanyl,
+        el.flagShock, el.flagAcidosis, el.flagDifficult, el.flagFullStomach,
+        el.flagAsthma, el.flagHyperK, el.flagIcp, el.flagRenalHepatic
+      ].forEach(node => node.addEventListener('change', revoke));
+
+      // チェックリスト完了状態
+      taskChecks.forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = cb.closest('.check-item');
+          if (item) item.classList.toggle('is-done', cb.checked);
+          updateProgress();
+        });
+      });
+
+      // リセットモーダル
+      el.btnOpenReset.addEventListener('click', () => el.resetModal.classList.add('show'));
+      el.btnCancelReset.addEventListener('click', () => el.resetModal.classList.remove('show'));
+      el.resetModal.addEventListener('click', (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.remove('show');
+      });
+
+      el.btnConfirmReset.addEventListener('click', () => {
+        [
+          el.weightInput, el.heightInput, el.ageInput, el.sbpInput,
+          el.hrInput, el.spo2Input, el.kInput
+        ].forEach(inp => { inp.value = ''; });
+
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.checked = false;
+        });
+        document.querySelectorAll('.check-item').forEach(item => item.classList.remove('is-done'));
+
+        for (const select of [el.concKetamine,el.concPropofol,el.concFentanyl,el.concMidazolam]) select.selectedIndex = 0;
+
+        sex = '';
+        el.sexMale.classList.remove('active');
+        el.sexFemale.classList.remove('active');
+
+        evaluateAll();
+        el.resetModal.classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      evaluateAll();
+    })();
+  </script>
+</body>
+</html>

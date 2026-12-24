@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b3a63">
+  <meta name="app-title" content="人工呼吸器 初期設定・調整ガイド">
+  <meta name="app-categories" content="ICU,呼吸器,救急">
+  <meta name="app-description" content="身長・性別からの予測体重（PBW）と病態別初期換気設定、ARDSNet FiO₂/PEEP表、ABG・肺力学（Pplat/ΔP/Auto-PEEP）連動の微調整計算、SAT/SBT評価を支援します。">
+  <meta name="app-keywords" content="人工呼吸器 ベンチレーター ARDS ARDSNet PBW 予測体重 Vt PEEP COPD 喘息 代謝性アシドーシス 頭部外傷 Driving pressure プラトー圧 P/F比 RSBI SBT SAT ウイーニング">
+  <meta name="app-updated" content="2026-12-24">
+  <title>人工呼吸器 初期設定・調整ガイド</title>
+  <style>
+    /* ==========================================================================
+       ベース変数・リセット（完全オフライン・医療現場向け高視認性設計）
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      --navy: #0b3a63;
+      --slate: #1e293b;
+      --primary: #0f4c81;
+      --primary-accent: #1d4ed8;
+      --primary-bg: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --danger: #dc2626;
+      --danger-dark: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fca5a5;
+
+      --warning: #d97706;
+      --warning-dark: #92400e;
+      --warning-bg: #fffbeb;
+      --warning-border: #fcd34d;
+
+      --success: #059669;
+      --success-dark: #065f46;
+      --success-bg: #ecfdf5;
+      --success-border: #6ee7b7;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: max(48px, env(safe-area-inset-bottom));
+    }
+
+    /* 共通ポータル戻るバー */
+    .portal-back-bar {
+      background: #0b3a63;
+      padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .portal-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.2;
+      padding: 6px 10px;
+      margin-left: -10px;
+      border-radius: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .portal-back-link:active {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* スティッキーヘッダー */
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #0b3a63 0%, #1e293b 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+    }
+
+    .header-top {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 11px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .app-badge {
+      background: var(--primary-accent);
+      color: #ffffff;
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .app-subtitle {
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-reset:active {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* 追従重大アラートバナー */
+    .global-alert-banner {
+      display: none;
+      background: var(--danger);
+      color: #ffffff;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      line-height: 1.4;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .global-alert-banner.active {
+      display: block;
+    }
+    .global-alert-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* クイックジャンプナビ */
+    .jump-nav {
+      background: rgba(11, 25, 44, 0.45);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .jump-nav::-webkit-scrollbar {
+      display: none;
+    }
+    .jump-nav-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+      padding: 7px 14px;
+    }
+    .jump-link {
+      display: inline-block;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .jump-link:active,
+    .jump-link:hover {
+      background: var(--primary-accent);
+      color: #ffffff;
+    }
+
+    /* レイアウト */
+    .container {
+      max-width: 920px;
+      margin: 14px auto 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 138px;
+    }
+
+    .card-header {
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sub-heading {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 2px 0;
+    }
+
+    /* 入力グリッド */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .input-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .input-grid.cols-4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .req-mark {
+      color: var(--danger);
+      font-weight: 800;
+    }
+
+    input[type="number"],
+    select {
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-main);
+      width: 100%;
+    }
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .sex-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .sex-btn {
+      font-family: inherit;
+      padding: 9px 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .sex-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* バッジ群 */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+    .badge-primary { background: var(--primary-bg); color: var(--primary-accent); border: 1px solid var(--primary-border); }
+    .badge-danger  { background: var(--danger-bg); color: var(--danger-dark); border: 1px solid var(--danger-border); }
+    .badge-warning { background: var(--warning-bg); color: var(--warning-dark); border: 1px solid var(--warning-border); }
+    .badge-success { background: var(--success-bg); color: var(--success-dark); border: 1px solid var(--success-border); }
+    .badge-neutral { background: #e2e8f0; color: #334155; }
+
+    /* 病態プリセットボタン */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .preset-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .preset-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .preset-btn:active {
+      transform: scale(0.99);
+    }
+    .preset-btn.active {
+      background: var(--primary-bg);
+      border-color: var(--primary-accent);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+    .preset-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: block;
+    }
+    .preset-btn.active .preset-name {
+      color: var(--primary-accent);
+    }
+    .preset-desc {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* 補助トグルチップ */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .toggle-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .toggle-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 11px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .toggle-chip input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin: 0;
+      accent-color: var(--warning);
+      flex-shrink: 0;
+    }
+    .toggle-chip.active-warn {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning-dark);
+    }
+
+    /* アラートボックス */
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border-left: 5px solid;
+      line-height: 1.5;
+    }
+    .alert-hidden {
+      display: none;
+    }
+    .alert-danger {
+      background: var(--danger-bg);
+      color: var(--danger-dark);
+      border-color: var(--danger);
+      border-top: 1px solid var(--danger-border);
+      border-right: 1px solid var(--danger-border);
+      border-bottom: 1px solid var(--danger-border);
+    }
+    .alert-warning {
+      background: var(--warning-bg);
+      color: var(--warning-dark);
+      border-color: var(--warning);
+      border-top: 1px solid var(--warning-border);
+      border-right: 1px solid var(--warning-border);
+      border-bottom: 1px solid var(--warning-border);
+    }
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success-dark);
+      border-color: var(--success);
+      border-top: 1px solid var(--success-border);
+      border-right: 1px solid var(--success-border);
+      border-bottom: 1px solid var(--success-border);
+    }
+    .alert-info {
+      background: var(--primary-bg);
+      color: #1e3a8a;
+      border-color: var(--primary-accent);
+      border-top: 1px solid var(--primary-border);
+      border-right: 1px solid var(--primary-border);
+      border-bottom: 1px solid var(--primary-border);
+    }
+
+    /* KPIボックス（初期設定） */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .kpi-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-box.accent {
+      background: var(--primary-bg);
+      border-color: var(--primary-border);
+    }
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-light);
+    }
+    .kpi-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .kpi-note {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* テーブル（PBW早見表・ARDSNet表） */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-light);
+      text-align: center;
+      vertical-align: middle;
+    }
+    .data-table th {
+      background: #f1f5f9;
+      color: var(--text-main);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+    .vt-col-active {
+      background: var(--primary-bg) !important;
+      color: var(--primary-accent) !important;
+      font-weight: 800;
+    }
+
+    /* タブ切替（ARDSNet） */
+    .tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .ards-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .ards-row:hover {
+      background: #f8fafc;
+    }
+    .ards-row.highlight-fio2 {
+      background: var(--warning-bg);
+    }
+    .ards-row.selected-row {
+      background: var(--primary-bg);
+      outline: 2px solid var(--primary-accent);
+      outline-offset: -2px;
+    }
+    .peep-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      margin: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .peep-pill.active {
+      background: var(--primary-accent);
+      border-color: var(--primary-accent);
+      color: #ffffff;
+    }
+
+    /* 微調整結果メトリクスグリッド */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+    @media (min-width: 600px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 820px) {
+      .metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .metric-card {
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .metric-card.ok {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+    }
+    .metric-card.warn {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+    }
+    .metric-card.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .metric-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .metric-card.ok .metric-val { color: var(--success-dark); }
+    .metric-card.warn .metric-val { color: var(--warning-dark); }
+    .metric-card.danger .metric-val { color: var(--danger-dark); }
+    .metric-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* アクションリスト */
+    .action-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 0.83rem;
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    .action-list li {
+      margin-bottom: 4px;
+    }
+
+    /* アコーディオン */
+    details.accordion {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      overflow: hidden;
+    }
+    details.accordion summary {
+      padding: 10px 13px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.accordion summary::-webkit-details-marker {
+      display: none;
+    }
+    details.accordion summary::after {
+      content: "＋";
+      color: var(--primary);
+      font-weight: 800;
+    }
+    details.accordion[open] summary::after {
+      content: "－";
+    }
+    details.accordion .acc-body {
+      padding: 10px 13px 12px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      border-top: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+
+    /* 関連ツールリンク */
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-accent);
+      text-decoration: none;
+      background: var(--primary-bg);
+      border: 1px solid var(--primary-border);
+      padding: 6px 11px;
+      border-radius: 7px;
+    }
+    .inline-link:active {
+      background: #dbeafe;
+    }
+
+    /* チェックリスト（SAT/SBT） */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s, border-color 0.14s, opacity 0.14s;
+    }
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 1px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+    .check-content { flex: 1; }
+    .check-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+    .check-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.45;
+    }
+    .check-item.is-done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      opacity: 0.84;
+    }
+    .check-item.is-done .check-title {
+      text-decoration: line-through;
+      color: var(--success-dark);
+    }
+
+    /* DOPEグリッド */
+    .dope-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 600px) {
+      .dope-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .dope-item {
+      border: 1px solid var(--danger-border);
+      background: #fffafa;
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .dope-letter {
+      display: inline-block;
+      background: var(--danger);
+      color: #ffffff;
+      font-weight: 800;
+      width: 21px;
+      height: 21px;
+      text-align: center;
+      line-height: 21px;
+      border-radius: 5px;
+      margin-right: 6px;
+      font-size: 0.78rem;
+    }
+
+    /* ボタン */
+    .btn-subtle {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--primary-border);
+      background: var(--primary-bg);
+      color: var(--primary-accent);
+      cursor: pointer;
+    }
+    .btn-subtle:active {
+      background: #dbeafe;
+    }
+
+    /* モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .btn-modal {
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .btn-modal-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-light);
+      padding: 8px 16px 26px;
+      max-width: 920px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    .field-group { min-width:0 }
+    input:invalid { outline:2px solid #b91c1c }
+    .container { overflow-wrap:anywhere }
+    .scope {background:white; border-left:4px solid #0f4c81; padding:12px; font-size:.88rem}
+    #validation:empty {display:none}
+    #validation {color:#991b1b; font-weight:700}
+    @media(max-width:540px){.sticky-header{position:static}}
+  </style>
+</head>
+<body>
+  <!-- 共通ポータル戻るバー -->
+  <nav class="portal-back-bar" aria-label="ポータルナビゲーション">
+    <a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
+  </nav>
+
+  <!-- スティッキーヘッダー -->
+  <header class="sticky-header">
+    <div class="header-top">
+      <div class="title-block">
+        <h1 class="app-title">
+          <span class="app-badge">初期設定</span>
+          <span>人工呼吸器 初期設定・調整ガイド</span>
+        </h1>
+        <div class="app-subtitle">PBW基準の換気設定・ARDSNet表・肺力学/ABG微調整・SAT/SBT評価</div>
+      </div>
+      <button type="button" class="btn-reset" id="btnOpenReset">リセット</button>
+    </div>
+
+    <div class="global-alert-banner" id="globalAlertBanner" role="alert">
+      <div class="global-alert-inner" id="globalAlertText"></div>
+    </div>
+
+    <nav class="jump-nav" aria-label="セクション移動">
+      <div class="jump-nav-inner">
+        <a href="#sec-1" class="jump-link">1. 体格・病態</a>
+        <a href="#sec-2" class="jump-link">2. 初期設定</a>
+        <a href="#sec-3" class="jump-link">3. ARDSNet表</a>
+        <a href="#sec-4" class="jump-link">4. 微調整・力学</a>
+        <a href="#sec-5" class="jump-link">5. SBT・抜管</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="scope">成人の侵襲的換気用。身長と性別から予測体重を算出します。設定例は施設手順・実測値と照合してください。圧は自発努力のない同一条件で吸気・呼気ホールドを用いて測定します。<div id="validation" role="alert"></div></div>
+    <!-- セクション1：患者体格・病態選択 -->
+    <section class="card" id="sec-1">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">1</span>患者体格・病態選択</h2>
+      </div>
+      <div class="card-body">
+        <div class="input-grid cols-3">
+          <div class="field-group">
+            <label class="field-label" for="heightInput">身長 (cm) <span class="req-mark">*</span></label>
+            <input type="number" id="heightInput" placeholder="165" inputmode="decimal" min="100" max="230" step="any">
+          </div>
+          <div class="field-group">
+            <span class="field-label">性別（PBW算出用）</span>
+            <div class="sex-toggle">
+              <button type="button" class="sex-btn" id="sexMale" data-sex="male">男性</button>
+              <button type="button" class="sex-btn" id="sexFemale" data-sex="female">女性</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="weightInput">実測体重 (kg・任意)</label>
+            <input type="number" id="weightInput" placeholder="例: 65" inputmode="decimal" min="1" max="300" step="any">
+          </div>
+        </div>
+
+        <div class="badge-row">
+          <span class="badge badge-neutral" id="badgePbw">予測体重 (PBW)：身長・性別を確認</span>
+          <span class="badge badge-neutral" id="badgeBmi" style="display:none;"></span>
+        </div>
+
+        <div class="alert-box alert-warning alert-hidden" id="obesityAlert"></div>
+
+        <div class="divider"></div>
+        <div class="sub-heading">病態プリセット（タップで初期設定・目標値を切替。目標PaCO₂は再入力）</div>
+        <div class="preset-grid" id="presetGrid">
+          <button type="button" class="preset-btn active" data-preset="standard">
+            <span class="preset-name">標準・肺保護</span>
+            <span class="preset-desc">正常肺・一般疾患</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="ards">
+            <span class="preset-name">ARDS・重症低酸素</span>
+            <span class="preset-desc">Vt 6 mL/kg・ARDSNet</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="obstructive">
+            <span class="preset-name">喘息・COPD</span>
+            <span class="preset-desc">呼気延長・Auto-PEEP回避</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="acidosis">
+            <span class="preset-name">代謝性アシドーシス</span>
+            <span class="preset-desc">DKA・敗血症・腎不全等</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="icp">
+            <span class="preset-name">ICP亢進・中枢神経</span>
+            <span class="preset-desc">頭部外傷・脳卒中</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="edema">
+            <span class="preset-name">心原性肺水腫</span>
+            <span class="preset-desc">左心不全・PEEP活用</span>
+          </button>
+        </div>
+
+        <div class="sub-heading">補助トグル（任意）</div>
+        <div class="toggle-grid">
+          <label class="toggle-chip" id="chipShock">
+            <input type="checkbox" id="flagShock">
+            <span>ショック・循環不安定 / 右室不全あり</span>
+          </label>
+          <label class="toggle-chip" id="chipChronicCo2">
+            <input type="checkbox" id="flagChronicCo2">
+            <span>慢性高CO₂貯留あり（II型呼吸不全・重症COPD等）</span>
+          </label>
+        </div>
+
+        <div class="alert-box alert-warning alert-hidden" id="modifierAlert"></div>
+      </div>
+    </section>
+
+    <!-- セクション2：病態別 初期人工呼吸器設定 -->
+    <section class="card" id="sec-2">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">2</span>病態別 初期人工呼吸器設定（自動算出）</h2>
+        <span class="badge badge-primary" id="activePresetBadge">標準・肺保護</span>
+      </div>
+      <div class="card-body">
+        <div class="kpi-grid">
+          <div class="kpi-box accent">
+            <div class="kpi-label">一回換気量 Vt</div>
+            <div class="kpi-val" id="kpiVt">身長・性別を確認</div>
+            <div class="kpi-note" id="kpiVtNote">6〜8 mL/kg PBW</div>
+          </div>
+          <div class="kpi-box accent">
+            <div class="kpi-label">呼吸回数 RR</div>
+            <div class="kpi-val" id="kpiRr">12〜16 /分</div>
+            <div class="kpi-note" id="kpiRrNote">正常肺の初期目安</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">予測初期 MV</div>
+            <div class="kpi-val" id="kpiMv">身長・性別を確認</div>
+            <div class="kpi-note" id="kpiMvNote">推奨Vt × 推奨RR</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">PEEP</div>
+            <div class="kpi-val" id="kpiPeep">5 cmH₂O</div>
+            <div class="kpi-note" id="kpiPeepNote">基本設定</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">FiO₂</div>
+            <div class="kpi-val">1.0 → 漸減</div>
+            <div class="kpi-note" id="kpiFio2Note">安定後速やかに減量</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">目標 SpO₂ / PaO₂ / pH・PaCO₂</div>
+            <div class="kpi-val" style="font-size:0.88rem;" id="kpiTargets">SpO₂ 92〜96%</div>
+            <div class="kpi-note" id="kpiTargetsNote">PaO₂ 60〜80 mmHg / pH 7.35〜7.45</div>
+          </div>
+        </div>
+
+        <div class="alert-box alert-info" id="presetClinicalNote"></div>
+
+        <div class="sub-heading">PBW基準 一回換気量（Vt）早見表（ハイライト＝現在の推奨レンジ）</div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>係数</th>
+                <th id="thVt4">4 mL/kg</th>
+                <th id="thVt5">5 mL/kg</th>
+                <th id="thVt6">6 mL/kg</th>
+                <th id="thVt7">7 mL/kg</th>
+                <th id="thVt8">8 mL/kg</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vt (mL)</strong></td>
+                <td id="tdVt4">—</td>
+                <td id="tdVt5">—</td>
+                <td id="tdVt6">—</td>
+                <td id="tdVt7">—</td>
+                <td id="tdVt8">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="accordion">
+          <summary>換気モード選択ガイド・吸気時間・トリガー・アラーム設定</summary>
+          <div class="acc-body">
+            <div class="table-wrap" style="margin-bottom:10px;">
+              <table class="data-table" style="text-align:left;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">モード</th>
+                    <th style="text-align:left;">特徴・直接設定値</th>
+                    <th style="text-align:left;">必須監視項目</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="text-align:left;"><strong>VC-CMV</strong><br><span style="font-size:0.72rem;color:#64748b;">量規定</span></td>
+                    <td style="text-align:left;">Vtと分時換気量を保証しやすい。直接設定：<strong>Vt / RR / 吸気流速（またはTi）/ PEEP / FiO₂</strong>。</td>
+                    <td style="text-align:left;"><strong>Ppeak・Pplat</strong>（圧上昇に注意）。</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:left;"><strong>PC-CMV</strong><br><span style="font-size:0.72rem;color:#64748b;">圧規定</span></td>
+                    <td style="text-align:left;">気道内圧の上限を制限しやすい。直接設定：<strong>吸気圧（ΔPまたはPabovePEEP）/ RR / Ti / PEEP / FiO₂</strong>。</td>
+                    <td style="text-align:left;"><strong>実測Vt・MV</strong>（コンプライアンス低下時の低換気に注意）。</td>
+                  </tr>
+                  <tr>
+                    <td style="text-align:left;"><strong>PSV / CPAP</strong><br><span style="font-size:0.72rem;color:#64748b;">自発補助</span></td>
+                    <td style="text-align:left;">自発呼吸が安定した後の管理・SBT向け。直接設定：<strong>PS（圧補助）/ PEEP / FiO₂</strong>。</td>
+                    <td style="text-align:left;">実測Vt・RR・無呼吸バックアップ換気。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <ul style="margin:0; padding-left:18px;">
+              <li><strong>吸気時間 Ti・流速：</strong>通常は <strong>Ti 0.8〜1.0秒</strong>。喘息・COPDなど閉塞性では呼気時間確保のため <strong>Ti短縮（0.6〜0.8秒）／吸気流速 60〜80 L/min以上</strong> を検討。</li>
+              <li><strong>トリガー：</strong>フロー・トリガー <strong>1〜2 L/min</strong> 程度（オートトリガーや非同調があれば調整）。</li>
+              <li><strong>アラーム上限：</strong>Ppeak上限は通常 <strong>35〜40 cmH₂O</strong>。低MV・高RR・無呼吸アラームも必ず確認。</li>
+            </ul>
+          </div>
+        </details>
+
+        <div class="link-row">
+          <a class="inline-link" href="./rsi.html">緊急気管挿管（RSI）ガイドを開く →</a>
+          <a class="inline-link" href="./abg-analyzer.html">血液ガス・酸塩基平衡 統合解釈を開く →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション3：ARDSNet FiO2 / PEEP 対応表 -->
+    <section class="card" id="sec-3">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">3</span>ARDSNet FiO₂ / PEEP 対応表</h2>
+        <span class="badge badge-neutral" id="ardsSelectedBadge">選択時に圧・ABGを消去</span>
+      </div>
+      <div class="card-body">
+        <div class="tab-row">
+          <button type="button" class="tab-btn active" id="tabLowerPeep" data-table="lower">Lower PEEP / Higher FiO₂（標準・初期）</button>
+          <button type="button" class="tab-btn" id="tabHigherPeep" data-table="higher">Higher PEEP / Lower FiO₂（中等〜重症ARDS）</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="ardsTable">
+            <thead>
+              <tr>
+                <th style="width:28%;">FiO₂</th>
+                <th>推奨 PEEP 候補 (cmH₂O) — タップで反映</th>
+              </tr>
+            </thead>
+            <tbody id="ardsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div style="font-size:0.76rem; color:var(--text-muted); line-height:1.45;">
+          ※ セクション4で FiO₂ を入力すると最も近い行が黄色くハイライトされます。各PEEPボタンをタップするとセクション4の「設定PEEP」と「FiO₂」に即座に反映されます。
+        </div>
+      </div>
+    </section>
+
+    <!-- セクション4：肺力学・ABG連動の微調整ナビ -->
+    <section class="card" id="sec-4">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">4</span>肺力学・ABG連動の微調整ナビ</h2>
+        <button type="button" class="btn-subtle" id="btnApplyInitial">初期設定例を反映（圧・ABGを消去）</button>
+      </div>
+      <div class="card-body">
+        <div class="sub-heading">現在設定</div>
+        <div class="input-grid cols-4">
+          <div class="field-group">
+            <label class="field-label" for="curVt">Vt (mL)</label>
+            <input type="number" id="curVt" placeholder="例: 380" inputmode="numeric" min="50" max="1500" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="curRr">RR (/分)</label>
+            <input type="number" id="curRr" placeholder="例: 16" inputmode="numeric" min="4" max="60" step="1">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="curPeep">設定 PEEP (cmH₂O)</label>
+            <input type="number" id="curPeep" placeholder="例: 5" inputmode="decimal" min="0" max="30" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="curFio2">FiO₂ (0.21〜1.0)</label>
+            <input type="number" id="curFio2" placeholder="例: 0.5" inputmode="decimal" min="0.21" max="1.0" step="any">
+          </div>
+        </div>
+
+        <div class="sub-heading">肺力学実測（ホールド測定）</div>
+        <div class="input-grid cols-3">
+          <div class="field-group">
+            <label class="field-label" for="pPeak">最高気道内圧 Ppeak (cmH₂O)</label>
+            <input type="number" id="pPeak" placeholder="例: 24" inputmode="decimal" min="0" max="100" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="pPlat">プラトー圧 Pplat (吸気終末0.5秒)</label>
+            <input type="number" id="pPlat" placeholder="例: 18" inputmode="decimal" min="0" max="80" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="peepTot">総PEEP PEEPtot (呼気終末)</label>
+            <input type="number" id="peepTot" placeholder="実測値を入力" inputmode="decimal" min="0" max="40" step="any">
+          </div>
+        </div>
+
+        <div class="sub-heading">血液ガス（任意）・目標 PaCO₂</div>
+        <div class="input-grid cols-4">
+          <div class="field-group">
+            <label class="field-label" for="abgPh">pH</label>
+            <input type="number" id="abgPh" placeholder="例: 7.36" inputmode="decimal" min="6.5" max="8.0" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="abgPaco2">PaCO₂ (mmHg)</label>
+            <input type="number" id="abgPaco2" placeholder="例: 45" inputmode="decimal" min="5" max="200" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="abgPao2">PaO₂ (mmHg)</label>
+            <input type="number" id="abgPao2" placeholder="例: 80" inputmode="decimal" min="10" max="600" step="any">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="targetPaco2">目標 PaCO₂ (mmHg)</label>
+            <input type="number" id="targetPaco2" placeholder="個別に入力" inputmode="decimal" min="15" max="100" step="any">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="sub-heading">自動算出・安全判定</div>
+        <div class="metrics-grid">
+          <div class="metric-card" id="mVtPbw">
+            <div class="metric-head">
+              <span class="metric-title">実測 Vt / PBW</span>
+              <span class="badge badge-neutral" id="mVtPbwBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mVtPbwVal">—</div>
+            <div class="metric-desc" id="mVtPbwDesc">肺保護目標：6〜8 mL/kg（ARDSは6）</div>
+          </div>
+
+          <div class="metric-card" id="mMv">
+            <div class="metric-head">
+              <span class="metric-title">分時換気量 MV</span>
+              <span class="badge badge-neutral" id="mMvBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mMvVal">—</div>
+            <div class="metric-desc" id="mMvDesc">Vt × RR ÷ 1000</div>
+          </div>
+
+          <div class="metric-card" id="mDp">
+            <div class="metric-head">
+              <span class="metric-title">Driving Pressure (ΔP)</span>
+              <span class="badge badge-neutral" id="mDpBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mDpVal">—</div>
+            <div class="metric-desc" id="mDpDesc">Pplat − PEEPtot（目標 &lt; 15 cmH₂O）</div>
+          </div>
+
+          <div class="metric-card" id="mPplat">
+            <div class="metric-head">
+              <span class="metric-title">プラトー圧 Pplat</span>
+              <span class="badge badge-neutral" id="mPplatBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mPplatVal">—</div>
+            <div class="metric-desc" id="mPplatDesc">肺保護上限：≤ 30 cmH₂O</div>
+          </div>
+
+          <div class="metric-card" id="mRes">
+            <div class="metric-head">
+              <span class="metric-title">抵抗成分 (Ppeak − Pplat)</span>
+              <span class="badge badge-neutral" id="mResBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mResVal">—</div>
+            <div class="metric-desc" id="mResDesc">気道抵抗 vs コンプライアンス低下の鑑別</div>
+          </div>
+
+          <div class="metric-card" id="mAutoPeep">
+            <div class="metric-head">
+              <span class="metric-title">Auto-PEEP（内因性）</span>
+              <span class="badge badge-neutral" id="mAutoPeepBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mAutoPeepVal">—</div>
+            <div class="metric-desc" id="mAutoPeepDesc">PEEPtot − 設定PEEP（呼気終末ホールド）</div>
+          </div>
+
+          <div class="metric-card" id="mCst">
+            <div class="metric-head">
+              <span class="metric-title">静的コンプライアンス Cst</span>
+              <span class="badge badge-neutral" id="mCstBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mCstVal">—</div>
+            <div class="metric-desc" id="mCstDesc">Vt ÷ ΔP（参考：正常50〜80 mL/cmH₂O）</div>
+          </div>
+
+          <div class="metric-card" id="mPf">
+            <div class="metric-head">
+              <span class="metric-title">P/F比（酸素化）</span>
+              <span class="badge badge-neutral" id="mPfBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mPfVal">—</div>
+            <div class="metric-desc" id="mPfDesc">PaO₂ ÷ FiO₂（Berlin基準はPEEP≥5等）</div>
+          </div>
+
+          <div class="metric-card" id="mTargetRr">
+            <div class="metric-head">
+              <span class="metric-title">目標PaCO₂ 必要RR試算</span>
+              <span class="badge badge-neutral" id="mTargetRrBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="mTargetRrVal">—</div>
+            <div class="metric-desc" id="mTargetRrDesc">現RR × (現PaCO₂ ÷ 目標PaCO₂)</div>
+          </div>
+        </div>
+
+        <div class="alert-box alert-info" id="actionSummaryBox">
+          <strong>調整アクション提案：</strong>現在設定・肺力学・ABGを入力すると、優先度順に具体的な調整提案を表示します。
+        </div>
+
+        <div style="font-size:0.74rem; color:var(--text-muted); line-height:1.45;">
+          ※ ARDS重症度（Berlin基準の補足）：PEEP ≥ 5 cmH₂O下で評価し、①急性発症、②両側肺陰影、③心不全/体液過剰で完全に説明できない低酸素血症を満たす場合に適用します（軽症 200〜300、中等症 100〜200、重症 &lt; 100）。
+        </div>
+
+        <details class="accordion">
+          <summary>急変時の DOPE 簡易リマインダー</summary>
+          <div class="acc-body">
+            <div class="dope-grid">
+              <div class="dope-item"><span class="dope-letter">D</span><strong>Displacement（位置異常）：</strong>チューブ抜け・食道迷入・片肺挿管。EtCO₂波形と門歯固定深さを即確認。</div>
+              <div class="dope-item"><span class="dope-letter">O</span><strong>Obstruction（閉塞）：</strong>分泌物・血塊・噛み込み・屈曲。吸引カテーテル通過テストを実施。</div>
+              <div class="dope-item"><span class="dope-letter">P</span><strong>Pneumothorax（気胸）：</strong>緊張性気胸・片側呼吸音低下・気道内圧上昇・低血圧。必要時は即脱気。</div>
+              <div class="dope-item"><span class="dope-letter">E</span><strong>Equipment（機器トラブル）：</strong>回路外れ・酸素源切れ。<strong>まず回路を外して酸素付BVM手動換気</strong>へ切替。</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- セクション5：SAT / SBT（離脱評価）・RSBI計算チェックリスト -->
+    <section class="card" id="sec-5">
+      <div class="card-header">
+        <h2 class="card-title"><span class="sec-num">5</span>SAT / SBT（離脱評価）・RSBI計算</h2>
+        <span class="badge badge-neutral" id="sbtProgressBadge">0 / 6 完了</span>
+      </div>
+      <div class="card-body">
+        <div class="sub-heading">RSBI（浅速呼吸指数）自動計算</div>
+        <div class="input-grid cols-3">
+          <div class="field-group">
+            <label class="field-label" for="sbtRr">SBT中の実測 RR (/分)</label>
+            <input type="number" id="sbtRr" placeholder="例: 22" inputmode="numeric" min="1" max="80" step="1">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="sbtVt">SBT中の実測 Vt (mL)</label>
+            <input type="number" id="sbtVt" placeholder="例: 400" inputmode="numeric" min="50" max="1500" step="any">
+          </div>
+          <div class="metric-card" id="rsbiCard" style="justify-content:center;">
+            <div class="metric-head">
+              <span class="metric-title">RSBI = RR / (Vt L)</span>
+              <span class="badge badge-neutral" id="rsbiBadge">未入力</span>
+            </div>
+            <div class="metric-val" id="rsbiVal">—</div>
+            <div class="metric-desc" id="rsbiDesc">単独で抜管を判断しません</div>
+          </div>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); line-height:1.45;">
+          ※ RSBIは単独の合否基準ではなく、努力呼吸・意識・分泌物・循環動態などの臨床所見とあわせて総合判断してください。
+        </div>
+
+        <div class="divider"></div>
+        <div class="sub-heading">SAT / SBT 安全チェックリスト（タップで完了チェック）</div>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">原疾患の改善傾向・呼吸状態改善</div>
+              <div class="check-sub">挿管の原因となった病態が改善・コントロール傾向にある</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">酸素化基準クリア（FiO₂ ≤ 0.4〜0.5、PEEP ≤ 5〜8 cmH₂O）</div>
+              <div class="check-sub">低濃度酸素・低PEEPでSpO₂ / PaO₂が安定している</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">循環動態の安定</div>
+              <div class="check-sub">新規不整脈・心筋虚血なし、昇圧薬なしか低用量で安定</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">神経・気道防御能の確認</div>
+              <div class="check-sub">覚醒・指示応答可、過度な鎮静なし、嚥下・咳嗽反射あり、吸引頻度過多なし</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">SBT実施（PS 5〜8 / PEEP 0〜5 cmH₂O または Tピース、30〜120分）で失敗サインなし</div>
+              <div class="check-sub">RR &gt; 35/分、SpO₂低下、頻脈/不整脈、発汗・努力呼吸・不穏・血圧上昇/低下がない</div>
+            </div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" class="sbt-check">
+            <div class="check-content">
+              <div class="check-title">抜管前評価・抜管後サポート準備</div>
+              <div class="check-sub">長期挿管・上気道浮腫リスク例はカフリークテスト検討。高リスク例では抜管後のHFNC/NIV予防的導入を準備</div>
+            </div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <aside class="scope"><strong>主な参照資料（2026年12月確認）</strong><br>ARDSNet 換気プロトコル、ATS ARDS 2024、AARC 患者・人工呼吸器評価およびSBT 2024。病態別プリセットは初期例で、全数値を一律の推奨としません。</aside>
+  </main>
+
+  <footer class="footer-note">
+    ※ 本ツールは人工呼吸器設定・調整の判断を補助するリファレンスです。各パラメータや目標値は病態・施設プロトコルにより異なるため、最終設定は動脈血ガス・患者の臨床所見・指導医および担当チームと確認してください。
+  </footer>
+
+  <!-- リセット確認モーダル -->
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-box">
+      <h3 class="modal-title" id="resetModalTitle">すべての入力をリセットしますか？</h3>
+      <p class="modal-desc">体格・病態選択・設定入力・ABG値・チェックリストがすべて初期状態に戻ります。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal" id="btnCancelReset">キャンセル</button>
+        <button type="button" class="btn-modal btn-modal-danger" id="btnConfirmReset">リセットする</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         病態プリセット定義
+         ======================================================================== */
+      const PRESETS = {
+        standard: {
+          name: '標準・肺保護',
+          vtMin: 6, vtMax: 8,
+          rrMin: 12, rrMax: 16, rrNote: '正常肺の初期目安',
+          peepText: '5 cmH₂O', peepDefault: 5, peepNote: '基本設定',
+          fio2Default: 0.4,
+          targetSpo2: 'SpO₂ 92〜96%',
+          targetDetail: 'PaO₂ 60〜80 mmHg / pH 7.35〜7.45',
+
+          clinicalNote: '正常肺であっても肺保護の原則（Vt 6〜8 mL/kg PBW、Pplat ≤ 30 cmH₂O、ΔP &lt; 15 cmH₂O）を適用します。'
+        },
+        ards: {
+          name: 'ARDS・重症低酸素',
+          vtMin: 6, vtMax: 6,
+          rrMin: 16, rrMax: 28, rrNote: '試算MV・Pplat/pHで調整（Auto-PEEP注意）',
+          peepText: '5 cmH₂O〜', peepDefault: 10, peepNote: 'ARDSNet表参照・中等〜重症例は高め検討',
+          fio2Default: 0.6,
+          targetSpo2: 'SpO₂ 88〜95%',
+          targetDetail: 'PaO₂ 55〜80 mmHg / pH 7.30〜7.45（許容性高CO₂可）',
+
+          clinicalNote: 'ARDSではVt 6 mL/kg PBWを起点に4〜8の範囲で調整。Pplat 30 cmH₂O未満を目標に評価。ΔPは参考値。中等症〜重症では循環への影響をみながら高PEEPを検討。'
+        },
+        obstructive: {
+          name: '喘息・COPD',
+          vtMin: 6, vtMax: 8,
+          rrMin: 10, rrMax: 14, rrNote: '呼気時間最大化・I:E 1:3〜1:5',
+          peepText: '0〜5 cmH₂O', peepDefault: 5, peepNote: '過膨張回避（COPD自発時はAuto-PEEPの75〜80%以内）',
+          fio2Default: 0.4,
+          targetSpo2: 'SpO₂ 88〜92%（COPD等）',
+          targetDetail: 'pH ≥ 7.20〜7.30目安・許容性高CO₂',
+
+          clinicalNote: '<strong>呼気時間の確保とAuto-PEEP回避</strong>が最優先です。筋弛緩・喘息完全鎮静時はPEEP 0〜5 cmH₂Oで過膨張を防ぎ、流速 60〜80 L/min 以上（Ti 0.6〜0.8秒）を検討します。'
+        },
+        acidosis: {
+          name: '代謝性アシドーシス',
+          vtMin: 6, vtMax: 8,
+          rrMin: 20, rrMax: 28, rrNote: '挿管前の代償換気を考慮・早期ABG再検',
+          peepText: '5 cmH₂O〜', peepDefault: 5, peepNote: '循環動態に応じて調整',
+          fio2Default: 0.5,
+          targetSpo2: 'SpO₂ 92〜96%',
+          targetDetail: '代償換気の消失に注意・急激なpH低下を回避',
+
+          clinicalNote: '代償性過換気の消失による急激なpH低下に注意。挿管前の分時換気、呼気時間と圧の限界を考慮し早期にABGを再検。'
+        },
+        icp: {
+          name: 'ICP亢進・中枢神経',
+          vtMin: 6, vtMax: 8,
+          rrMin: 12, rrMax: 20, rrNote: 'PaCO₂ 35〜40 mmHg 目標に微調整',
+          peepText: '5 cmH₂O〜', peepDefault: 5, peepNote: '低酸素改善しつつ過度の胸腔内圧上昇に注意',
+          fio2Default: 0.5,
+          targetSpo2: 'SpO₂ 94〜98%',
+          targetDetail: 'PaCO₂ 35〜40 mmHg（過剰な過換気は脳虚血リスク）',
+
+          clinicalNote: '低酸素血症・高CO₂血症・低血圧を同時に避けます。予防的な高度過換気（PaCO₂ &lt; 30）は脳血流低下を招くため、切迫ヘルニア時の一時的対応以外は避けてください。'
+        },
+        edema: {
+          name: '心原性肺水腫',
+          vtMin: 6, vtMax: 8,
+          rrMin: 14, rrMax: 18, rrNote: '呼吸仕事量とpHで調整',
+          peepText: '5〜10 cmH₂O', peepDefault: 8, peepNote: '前負荷・後負荷軽減（低血圧/右室不全時は5程度から）',
+          fio2Default: 0.6,
+          targetSpo2: 'SpO₂ 92〜96%',
+          targetDetail: 'PaO₂ 60〜80 mmHg / pH 7.35〜7.45',
+
+          clinicalNote: '陽圧換気（PEEP）は左室の前負荷・後負荷を下げて肺うっ血改善に寄与しますが、低血圧や右室不全を伴う場合は血圧を見ながら5 cmH₂O程度から慎重に上げていきます。'
+        }
+      };
+
+      /* ARDSNet FiO2 / PEEP テーブル定義 */
+      const ARDSNET_TABLES = {
+        lower: [
+          { fio2: 0.3, peeps: [5] },
+          { fio2: 0.4, peeps: [5, 8] },
+          { fio2: 0.5, peeps: [8, 10] },
+          { fio2: 0.6, peeps: [10] },
+          { fio2: 0.7, peeps: [10, 12, 14] },
+          { fio2: 0.8, peeps: [14] },
+          { fio2: 0.9, peeps: [14, 16, 18] },
+          { fio2: 1.0, peeps: [18, 20, 22, 24] }
+        ],
+        higher: [
+          { fio2: 0.3, peeps: [5, 8, 10, 12, 14] },
+          { fio2: 0.4, peeps: [14, 16] },
+          { fio2: 0.5, peeps: [16, 18, 20] },
+          { fio2: 0.6, peeps: [20] },
+          { fio2: 0.7, peeps: [20] },
+          { fio2: 0.8, peeps: [20, 22] },
+          { fio2: 0.9, peeps: [22] },
+          { fio2: 1.0, peeps: [22, 24] }
+        ]
+      };
+
+      /* ========================================================================
+         状態・DOM参照
+         ======================================================================== */
+      let sex = '';
+      let currentPresetKey = 'standard';
+      let currentArdsMode = 'lower';
+      let selectedArdsPair = null; // { fio2, peep }
+
+      const el = {
+        globalAlertBanner: document.getElementById('globalAlertBanner'),
+        globalAlertText: document.getElementById('globalAlertText'),
+
+        heightInput: document.getElementById('heightInput'),
+        weightInput: document.getElementById('weightInput'),
+        sexMale: document.getElementById('sexMale'),
+        sexFemale: document.getElementById('sexFemale'),
+        badgePbw: document.getElementById('badgePbw'),
+        badgeBmi: document.getElementById('badgeBmi'),
+        obesityAlert: document.getElementById('obesityAlert'),
+
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+        flagShock: document.getElementById('flagShock'),
+        flagChronicCo2: document.getElementById('flagChronicCo2'),
+        chipShock: document.getElementById('chipShock'),
+        chipChronicCo2: document.getElementById('chipChronicCo2'),
+        modifierAlert: document.getElementById('modifierAlert'),
+
+        activePresetBadge: document.getElementById('activePresetBadge'),
+        kpiVt: document.getElementById('kpiVt'),
+        kpiVtNote: document.getElementById('kpiVtNote'),
+        kpiRr: document.getElementById('kpiRr'),
+        kpiRrNote: document.getElementById('kpiRrNote'),
+        kpiMv: document.getElementById('kpiMv'),
+        kpiMvNote: document.getElementById('kpiMvNote'),
+        kpiPeep: document.getElementById('kpiPeep'),
+        kpiPeepNote: document.getElementById('kpiPeepNote'),
+        kpiFio2Note: document.getElementById('kpiFio2Note'),
+        kpiTargets: document.getElementById('kpiTargets'),
+        kpiTargetsNote: document.getElementById('kpiTargetsNote'),
+        presetClinicalNote: document.getElementById('presetClinicalNote'),
+
+        tabLowerPeep: document.getElementById('tabLowerPeep'),
+        tabHigherPeep: document.getElementById('tabHigherPeep'),
+        ardsTableBody: document.getElementById('ardsTableBody'),
+        ardsSelectedBadge: document.getElementById('ardsSelectedBadge'),
+
+        btnApplyInitial: document.getElementById('btnApplyInitial'),
+        curVt: document.getElementById('curVt'),
+        curRr: document.getElementById('curRr'),
+        curPeep: document.getElementById('curPeep'),
+        curFio2: document.getElementById('curFio2'),
+        pPeak: document.getElementById('pPeak'),
+        pPlat: document.getElementById('pPlat'),
+        peepTot: document.getElementById('peepTot'),
+        abgPh: document.getElementById('abgPh'),
+        abgPaco2: document.getElementById('abgPaco2'),
+        abgPao2: document.getElementById('abgPao2'),
+        targetPaco2: document.getElementById('targetPaco2'),
+
+        mVtPbw: document.getElementById('mVtPbw'),
+        mVtPbwBadge: document.getElementById('mVtPbwBadge'),
+        mVtPbwVal: document.getElementById('mVtPbwVal'),
+        mVtPbwDesc: document.getElementById('mVtPbwDesc'),
+
+        mMv: document.getElementById('mMv'),
+        mMvBadge: document.getElementById('mMvBadge'),
+        mMvVal: document.getElementById('mMvVal'),
+        mMvDesc: document.getElementById('mMvDesc'),
+
+        mDp: document.getElementById('mDp'),
+        mDpBadge: document.getElementById('mDpBadge'),
+        mDpVal: document.getElementById('mDpVal'),
+        mDpDesc: document.getElementById('mDpDesc'),
+
+        mPplat: document.getElementById('mPplat'),
+        mPplatBadge: document.getElementById('mPplatBadge'),
+        mPplatVal: document.getElementById('mPplatVal'),
+        mPplatDesc: document.getElementById('mPplatDesc'),
+
+        mRes: document.getElementById('mRes'),
+        mResBadge: document.getElementById('mResBadge'),
+        mResVal: document.getElementById('mResVal'),
+        mResDesc: document.getElementById('mResDesc'),
+
+        mAutoPeep: document.getElementById('mAutoPeep'),
+        mAutoPeepBadge: document.getElementById('mAutoPeepBadge'),
+        mAutoPeepVal: document.getElementById('mAutoPeepVal'),
+        mAutoPeepDesc: document.getElementById('mAutoPeepDesc'),
+
+        mCst: document.getElementById('mCst'),
+        mCstBadge: document.getElementById('mCstBadge'),
+        mCstVal: document.getElementById('mCstVal'),
+        mCstDesc: document.getElementById('mCstDesc'),
+
+        mPf: document.getElementById('mPf'),
+        mPfBadge: document.getElementById('mPfBadge'),
+        mPfVal: document.getElementById('mPfVal'),
+        mPfDesc: document.getElementById('mPfDesc'),
+
+        mTargetRr: document.getElementById('mTargetRr'),
+        mTargetRrBadge: document.getElementById('mTargetRrBadge'),
+        mTargetRrVal: document.getElementById('mTargetRrVal'),
+        mTargetRrDesc: document.getElementById('mTargetRrDesc'),
+
+        actionSummaryBox: document.getElementById('actionSummaryBox'),
+
+        sbtRr: document.getElementById('sbtRr'),
+        sbtVt: document.getElementById('sbtVt'),
+        rsbiCard: document.getElementById('rsbiCard'),
+        rsbiBadge: document.getElementById('rsbiBadge'),
+        rsbiVal: document.getElementById('rsbiVal'),
+        rsbiDesc: document.getElementById('rsbiDesc'),
+        sbtProgressBadge: document.getElementById('sbtProgressBadge'),
+
+        btnOpenReset: document.getElementById('btnOpenReset'),
+        resetModal: document.getElementById('resetModal'),
+        btnCancelReset: document.getElementById('btnCancelReset'),
+        btnConfirmReset: document.getElementById('btnConfirmReset')
+      };
+
+      const sbtChecks = Array.from(document.querySelectorAll('.sbt-check'));
+
+      /* ヘルパー関数 */
+      function numOrNull(inputEl) {
+        if (!inputEl.validity.valid) return null;
+        const raw = inputEl.value.trim();
+        if (raw === '') return null;
+        const v = parseFloat(raw);
+        return Number.isFinite(v) ? v : null;
+      }
+
+      function setMetric(cardEl, badgeEl, valEl, descEl, level, badgeText, valText, descText) {
+        cardEl.classList.remove('ok', 'warn', 'danger');
+        if (level === 'ok' || level === 'warn' || level === 'danger') {
+          cardEl.classList.add(level);
+        }
+        badgeEl.className = 'badge ' + (
+          level === 'ok' ? 'badge-success' :
+          level === 'warn' ? 'badge-warning' :
+          level === 'danger' ? 'badge-danger' : 'badge-neutral'
+        );
+        badgeEl.textContent = badgeText;
+        valEl.textContent = valText;
+        if (descText !== undefined) {
+          descEl.textContent = descText;
+        }
+      }
+
+      function calcPbw(heightCm) {
+        if (!sex || heightCm === null || heightCm < 100) return null;
+        const base = sex === 'male' ? 50 : 45.5;
+        return base + 0.91 * (heightCm - 152.4);
+      }
+
+      /* ARDSNetテーブル描画 */
+      function renderArdsTable() {
+        const rows = ARDSNET_TABLES[currentArdsMode];
+        const curFio2 = numOrNull(el.curFio2);
+
+        // 最も近い FiO2 行を検索
+        let closestFio2 = null;
+        if (curFio2 !== null) {
+          let bestDiff = Infinity;
+          rows.forEach(r => {
+            const d = Math.abs(r.fio2 - curFio2);
+            if (d < bestDiff) {
+              bestDiff = d;
+              closestFio2 = r.fio2;
+            }
+          });
+        }
+
+        el.ardsTableBody.innerHTML = '';
+        rows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.className = 'ards-row';
+          if (closestFio2 !== null && row.fio2 === closestFio2) {
+            tr.classList.add('highlight-fio2');
+          }
+          if (selectedArdsPair && selectedArdsPair.fio2 === row.fio2) {
+            tr.classList.add('selected-row');
+          }
+
+          const tdF = document.createElement('td');
+          tdF.innerHTML = `<strong>${row.fio2.toFixed(1)}</strong>`;
+          tr.appendChild(tdF);
+
+          const tdP = document.createElement('td');
+          row.peeps.forEach(p => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'peep-pill';
+            btn.textContent = `${p}`;
+            if (selectedArdsPair && selectedArdsPair.fio2 === row.fio2 && selectedArdsPair.peep === p) {
+              btn.classList.add('active');
+            }
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              applyArdsPair(row.fio2, p);
+            });
+            tdP.appendChild(btn);
+          });
+          tr.appendChild(tdP);
+
+          el.ardsTableBody.appendChild(tr);
+        });
+      }
+
+      function applyArdsPair(fio2, peep) {
+        clearMeasurements();
+        selectedArdsPair = { fio2, peep };
+        el.curFio2.value = fio2.toFixed(1);
+        el.curPeep.value = String(peep);
+        el.ardsSelectedBadge.className = 'badge badge-primary';
+        el.ardsSelectedBadge.textContent = `選択中：FiO₂ ${fio2.toFixed(1)} / PEEP ${peep} cmH₂O`;
+        evaluateAll();
+      }
+
+      /* 全体再計算・描画 */
+      function evaluateAll() {
+        const invalid = [...document.querySelectorAll('input[type=number]')].filter(x => !x.validity.valid);
+        document.getElementById('validation').textContent = invalid.map(x =>
+          (x.labels[0]?.textContent || x.id) + ' は ' + x.min + '〜' + x.max + (x.step === '1' ? ' の整数' : '') + ' で入力してください。').join(' ');
+        const h = numOrNull(el.heightInput);
+        const w = numOrNull(el.weightInput);
+        const rawPbw = calcPbw(h);
+        const pbwValid = rawPbw !== null && rawPbw >= 25;
+        const pbw = pbwValid ? rawPbw : null;
+        el.btnApplyInitial.disabled = !pbwValid;
+        if (selectedArdsPair && (numOrNull(el.curFio2) !== selectedArdsPair.fio2 || numOrNull(el.curPeep) !== selectedArdsPair.peep)) {
+          selectedArdsPair = null;
+          el.ardsSelectedBadge.textContent = '表から再選択可';
+        }
+        // PBW バッジ
+        if (rawPbw !== null && rawPbw < 25) {
+          el.badgePbw.className = 'badge badge-danger';
+          el.badgePbw.textContent = '⚠ 予測体重 < 25 kg：身長を要確認';
+        } else if (pbw !== null) {
+          el.badgePbw.className = 'badge badge-primary';
+          el.badgePbw.textContent = `予測体重 (PBW)：${pbw.toFixed(1)} kg`;
+        } else {
+          el.badgePbw.className = 'badge badge-neutral';
+          el.badgePbw.textContent = '予測体重 (PBW)：身長・性別を確認';
+        }
+
+        // BMI & 肥満警告
+        if (h !== null && h >= 100 && w !== null && w > 0) {
+          const bmi = w / Math.pow(h / 100, 2);
+          el.badgeBmi.style.display = 'inline-flex';
+          if (bmi >= 30) {
+            el.badgeBmi.className = 'badge badge-warning';
+            el.badgeBmi.textContent = `BMI ${bmi.toFixed(1)}（肥満）`;
+            el.obesityAlert.classList.remove('alert-hidden');
+            el.obesityAlert.innerHTML = '⚠ <strong>肥満（BMI ≥ 30）：</strong>実測体重ではなく<strong>必ず予測体重（PBW）でVtを設定</strong>してください。無気肺予防のためランプ体位（頭高位）やPEEPやや高め設定を検討します。';
+          } else {
+            el.badgeBmi.className = 'badge badge-neutral';
+            el.badgeBmi.textContent = `BMI ${bmi.toFixed(1)}`;
+            el.obesityAlert.classList.add('alert-hidden');
+          }
+        } else {
+          el.badgeBmi.style.display = 'none';
+          el.obesityAlert.classList.add('alert-hidden');
+        }
+
+        // 補助トグル状態
+        const isShock = el.flagShock.checked;
+        const isChronicCo2 = el.flagChronicCo2.checked;
+        el.chipShock.classList.toggle('active-warn', isShock);
+        el.chipChronicCo2.classList.toggle('active-warn', isChronicCo2);
+
+        const modMsgs = [];
+        if (isShock) {
+          modMsgs.push('<strong>ショック・循環不安定 / 右室不全：</strong>過大なPEEPによる静脈還流低下・血圧低下に注意し、昇圧薬準備と慎重なPEEP漸増を行ってください。');
+        }
+        if (isChronicCo2) {
+          modMsgs.push('<strong>慢性高CO₂貯留（II型呼吸不全・重症COPD等）：</strong>目標SpO₂は<strong>88〜92%</strong>とし、PaCO₂の過剰低下（代謝性アルカローシス・離脱困難）に警戒してください。');
+        }
+        if (modMsgs.length > 0) {
+          el.modifierAlert.classList.remove('alert-hidden');
+          el.modifierAlert.innerHTML = modMsgs.join('<br>');
+        } else {
+          el.modifierAlert.classList.add('alert-hidden');
+        }
+
+        // プリセット反映（セクション2）
+        const preset = PRESETS[currentPresetKey];
+        el.activePresetBadge.textContent = preset.name;
+
+        if (pbw !== null) {
+          const vtLow = Math.round(pbw * preset.vtMin);
+          const vtHigh = Math.round(pbw * preset.vtMax);
+          el.kpiVt.textContent = preset.vtMin === preset.vtMax ? `${vtLow} mL` : `${vtLow}〜${vtHigh} mL`;
+          el.kpiVtNote.textContent = preset.vtMin === preset.vtMax
+            ? `${preset.vtMin} mL/kg PBW`
+            : `${preset.vtMin}〜${preset.vtMax} mL/kg PBW`;
+
+          const mvLow = (vtLow * preset.rrMin) / 1000;
+          const mvHigh = (vtHigh * preset.rrMax) / 1000;
+          el.kpiMv.textContent = `${mvLow.toFixed(1)}〜${mvHigh.toFixed(1)} L/min`;
+          el.kpiMvNote.textContent = `推奨Vt × RR (${preset.rrMin}〜${preset.rrMax}/分)`;
+        } else {
+          el.kpiVt.textContent = '身長・性別を確認';
+          el.kpiVtNote.textContent = preset.vtMin === preset.vtMax
+            ? `${preset.vtMin} mL/kg PBW`
+            : `${preset.vtMin}〜${preset.vtMax} mL/kg PBW`;
+          el.kpiMv.textContent = '身長・性別を確認';
+          el.kpiMvNote.textContent = '推奨Vt × 推奨RR';
+        }
+
+        el.kpiRr.textContent = `${preset.rrMin}〜${preset.rrMax} /分`;
+        el.kpiRrNote.textContent = preset.rrNote;
+        el.kpiPeep.textContent = isShock && currentPresetKey === 'edema' ? '5 cmH₂O〜慎重' : preset.peepText;
+        el.kpiPeepNote.textContent = isShock ? '循環不安定時は過度なPEEPを回避' : preset.peepNote;
+        el.kpiFio2Note.textContent = isChronicCo2 ? '過剰酸素に注意・目標SpO₂ 88〜92%' : '安定後速やかに減量';
+        el.kpiTargets.textContent = isChronicCo2 ? 'SpO₂ 88〜92%' : preset.targetSpo2;
+        el.kpiTargetsNote.textContent = isChronicCo2
+          ? 'ベースラインPaCO₂付近を目標（急激に下げない）'
+          : preset.targetDetail;
+        el.presetClinicalNote.innerHTML = preset.clinicalNote;
+
+        // PBW早見表
+        [4, 5, 6, 7, 8].forEach(factor => {
+          const th = document.getElementById(`thVt${factor}`);
+          const td = document.getElementById(`tdVt${factor}`);
+          const inRange = factor >= preset.vtMin && factor <= preset.vtMax;
+          th.classList.toggle('vt-col-active', inRange);
+          td.classList.toggle('vt-col-active', inRange);
+          td.textContent = pbw !== null ? `${Math.round(pbw * factor)}` : '—';
+        });
+
+        // ARDSNet表更新
+        renderArdsTable();
+
+        // セクション4：肺力学・ABG微調整計算
+        const curVt = numOrNull(el.curVt);
+        const curRr = numOrNull(el.curRr);
+        const curPeep = numOrNull(el.curPeep);
+        const curFio2 = numOrNull(el.curFio2);
+        const pPeak = numOrNull(el.pPeak);
+        const pPlat = numOrNull(el.pPlat);
+        const rawPeepTot = numOrNull(el.peepTot);
+        const abgPh = numOrNull(el.abgPh);
+        const abgPaco2 = numOrNull(el.abgPaco2);
+        const abgPao2 = numOrNull(el.abgPao2);
+        const targetPaco2 = numOrNull(el.targetPaco2);
+
+        const hasPeepTot = rawPeepTot !== null;
+        const pressureError = [el.pPeak, el.pPlat, el.peepTot, el.curPeep].some(x=>!x.validity.valid)
+          || (hasPeepTot && curPeep !== null && rawPeepTot < curPeep)
+          || (pPlat !== null && ((pPeak !== null && pPeak < pPlat) || (hasPeepTot && pPlat <= rawPeepTot) || (curPeep !== null && pPlat <= curPeep)));
+        const effectivePeepTot = pressureError ? null : rawPeepTot;
+
+
+        const majorAlerts = [];
+        const actions = [];
+        if (pressureError) {
+          majorAlerts.push('圧の整合性を確認');
+          actions.push('Ppeak ≥ Pplat > 総PEEP ≥ 設定PEEP を確認。圧差・静的コンプライアンスは保留。');
+        }
+        if (invalid.length) actions.push('範囲外の入力を修正してください。関連する計算を保留します。');
+        // 1. 実測 Vt / PBW
+        if (curVt !== null && pbw !== null) {
+          const vtPerKg = curVt / pbw;
+          if (vtPerKg < 4) {
+            setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'warn', '低値・要確認', vtPerKg.toFixed(2) + ' mL/kg', '意図した設定か確認');
+            actions.push('Vtが4 mL/kg PBW未満です。実測呼気量・リーク・換気量と血液ガスを再評価。');
+          } else if (vtPerKg > 8.0) {
+            setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'danger', '過大警告', `${vtPerKg.toFixed(1)} mL/kg`, '8 mL/kg PBWを超過しています');
+            actions.push(`Vtが ${vtPerKg.toFixed(1)} mL/kg PBW と過大です。肺保護のため 6〜8 mL/kg（${Math.round(pbw * 6)}〜${Math.round(pbw * 8)} mL）へ減量を検討してください。`);
+          } else if (currentPresetKey === 'ards' && vtPerKg > 6.5) {
+            setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'warn', 'ARDS減量検討', `${vtPerKg.toFixed(1)} mL/kg`, 'ARDSでは6 mL/kg PBW以下が目標');
+            actions.push(`ARDS設定としてVtがやや大きめ（${vtPerKg.toFixed(1)} mL/kg）です。6 mL/kg（${Math.round(pbw * 6)} mL）への減量を検討してください。`);
+          } else {
+            setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'ok', '適正', `${vtPerKg.toFixed(1)} mL/kg`, '肺保護レンジ内です');
+          }
+        } else {
+          setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, '', '未入力', '—', '身長とVt入力で自動判定');
+        }
+
+        // 2. 分時換気量 MV
+        if (curVt !== null && curRr !== null) {
+          const mv = (curVt * curRr) / 1000;
+          setMetric(el.mMv, el.mMvBadge, el.mMvVal, el.mMvDesc, 'ok', '算出済', `${mv.toFixed(1)} L/min`, `${curVt} mL × ${curRr}/分`);
+        } else {
+          setMetric(el.mMv, el.mMvBadge, el.mMvVal, el.mMvDesc, '', '未入力', '—', 'Vt × RR ÷ 1000');
+        }
+
+        // 3. Driving Pressure (ΔP)
+        let dp = null;
+        if (pPlat !== null && effectivePeepTot !== null) {
+          dp = pPlat - effectivePeepTot;
+          if (dp >= 15) {
+            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'danger', '高値警告', `${dp.toFixed(1)} cmH₂O`, `15 cmH₂Oは注意の目安`);
+            majorAlerts.push(`ΔP ${dp.toFixed(1)} cmH₂O（≥15）`);
+            actions.push('ΔP高値。測定条件、Vt、PEEPと循環への影響を再評価。15は注意の目安です。');
+          } else if (dp >= 0) {
+            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'ok', '参考値', `${dp.toFixed(1)} cmH₂O`, `15 cmH₂Oは注意の目安`);
+          } else {
+            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'warn', '値要確認', `${dp.toFixed(1)} cmH₂O`, 'Pplat < PEEPtot になっています');
+          }
+        } else {
+          setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, '', '未入力', '—', 'Pplat − 実測総PEEP（両方必要）');
+        }
+
+        // 4. プラトー圧 Pplat
+        if (pPlat !== null) {
+          if (pPlat > 30) {
+            setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'danger', '上限超過', `${pPlat.toFixed(1)} cmH₂O`, '肺損傷リスク：Vt減量・原因検索');
+            majorAlerts.push(`Pplat ${pPlat.toFixed(1)} cmH₂O（>30）`);
+            actions.push(`Pplatが ${pPlat.toFixed(1)} cmH₂O（>30）です。Vt・測定条件を確認し、気胸・無気肺・胸壁硬化・腹圧上昇を評価してください。`);
+          } else if (pPlat >= 28) {
+            setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'warn', '上限付近', `${pPlat.toFixed(1)} cmH₂O`, 'ARDSでは30 cmH₂O未満を目標に確認');
+          } else {
+            setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'ok', '適正', `${pPlat.toFixed(1)} cmH₂O`, '肺保護上限（≤30）以内');
+          }
+        } else {
+          setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, '', '未入力', '—', '肺保護上限：≤ 30 cmH₂O');
+        }
+
+        // 5. 抵抗成分 (Ppeak - Pplat)
+        if (!pressureError && pPeak !== null && pPlat !== null) {
+          const diff = pPeak - pPlat;
+          if (diff >= 5 && pPlat <= 30) {
+            setMetric(el.mRes, el.mResBadge, el.mResVal, el.mResDesc, 'warn', '気道抵抗上昇', `${diff.toFixed(1)} cmH₂O`, '吸引・気管支拡張薬・屈曲/噛み込み・小径チューブ確認');
+            actions.push(`Ppeak − Pplat = ${diff.toFixed(1)} cmH₂O（Pplat ≤ 30）は気道抵抗上昇パターンです。分泌物吸引、気管支拡張薬、チューブ屈曲/噛み込みを確認してください。`);
+          } else if (pPlat > 30) {
+            setMetric(el.mRes, el.mResBadge, el.mResVal, el.mResDesc, 'danger', 'C低下パターン', `${diff.toFixed(1)} cmH₂O`, 'ARDS悪化・肺水腫・気胸・無気肺・腹圧上昇・片肺挿管');
+            actions.push('Ppeak・Pplatともに高値はコンプライアンス低下パターンです（ARDS悪化・肺水腫・気胸・無気肺・腹圧上昇・片肺挿管・胸壁硬化を確認）。');
+          } else {
+            setMetric(el.mRes, el.mResBadge, el.mResVal, el.mResDesc, 'ok', '正常範囲', `${diff.toFixed(1)} cmH₂O`, '気道抵抗の明らかな上昇なし');
+          }
+        } else {
+          setMetric(el.mRes, el.mResBadge, el.mResVal, el.mResDesc, '', '未入力', '—', '気道抵抗 vs コンプライアンス低下の鑑別');
+        }
+
+        // 6. Auto-PEEP
+        if (!pressureError && hasPeepTot && curPeep !== null) {
+          const autoPeep = rawPeepTot - curPeep;
+          if (autoPeep >= 5) {
+            setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'danger', '強警告', `${autoPeep.toFixed(1)} cmH₂O`, 'RR低下・呼気延長・血圧低下時は一時回路開放');
+            majorAlerts.push(`Auto-PEEP ${autoPeep.toFixed(1)} cmH₂O（≥5）`);
+            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥5）と高値です。RR低下・吸気流速増加/Ti短縮・呼気延長を行い、血圧低下時は一時回路開放を検討してください。`);
+          } else if (autoPeep >= 3) {
+            setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'warn', '警告', `${autoPeep.toFixed(1)} cmH₂O`, '呼気時間延長・RR低下を検討');
+            majorAlerts.push(`Auto-PEEP ${autoPeep.toFixed(1)} cmH₂O（≥3）`);
+            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥3）あります。RR低下・Ti短縮・気管支拡張薬を検討してください。`);
+          } else if (autoPeep >= 0) {
+            setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'ok', '許容範囲', `${autoPeep.toFixed(1)} cmH₂O`, '明らかな過膨張なし');
+          } else {
+            setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'warn', '値要確認', `${autoPeep.toFixed(1)} cmH₂O`, 'PEEPtot < 設定PEEP になっています');
+          }
+        } else {
+          setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, '', '未入力', '—', 'PEEPtotと設定PEEP入力で算出');
+        }
+
+        // 7. 静的コンプライアンス Cst
+        if (curVt !== null && dp !== null && dp > 0) {
+          const cst = curVt / dp;
+          if (cst < 30) {
+            setMetric(el.mCst, el.mCstBadge, el.mCstVal, el.mCstDesc, 'danger', '著明低下', `${cst.toFixed(1)} mL/cmH₂O`, `肺・胸壁の著明な硬化 `);
+          } else if (cst < 40) {
+            setMetric(el.mCst, el.mCstBadge, el.mCstVal, el.mCstDesc, 'warn', '低下', `${cst.toFixed(1)} mL/cmH₂O`, `参考：正常50〜80 `);
+          } else {
+            setMetric(el.mCst, el.mCstBadge, el.mCstVal, el.mCstDesc, 'ok', '参考範囲', `${cst.toFixed(1)} mL/cmH₂O`, `正常目安 50〜80 `);
+          }
+        } else {
+          setMetric(el.mCst, el.mCstBadge, el.mCstVal, el.mCstDesc, '', '未入力', '—', 'Vt ÷ ΔP（参考：正常50〜80 mL/cmH₂O）');
+        }
+
+        // 8. P/F比
+        if (abgPao2 !== null && curFio2 !== null && curFio2 > 0) {
+          const pf = abgPao2 / curFio2;
+          setMetric(el.mPf, el.mPfBadge, el.mPfVal, el.mPfDesc, pf < 150 ? 'danger' : 'warn', '参考値', String(Math.round(pf)), '同時点のPaO₂とFiO₂を使用。P/F単独でARDSの診断・重症度を確定しません。');
+          if (pf < 150) {
+            majorAlerts.push('P/F低値');
+            actions.push('酸素化と呼吸補助条件を再評価。画像・発症経過・肺水腫の原因を確認。');
+          }
+        } else {
+          setMetric(el.mPf, el.mPfBadge, el.mPfVal, el.mPfDesc, '', '未入力', '—', 'PaO₂ ÷ FiO₂（Berlin基準はPEEP≥5等）');
+        }
+
+        // 9. 目標PaCO2 必要RR試算
+        if (curRr !== null && abgPaco2 !== null && targetPaco2 !== null && targetPaco2 > 0) {
+          const reqRr = curRr * (abgPaco2 / targetPaco2);
+          const reqMv = curVt !== null ? (curVt * reqRr) / 1000 : null;
+          const mvText = reqMv !== null ? ` ／ 目標MV ${reqMv.toFixed(1)} L/min` : '';
+          const warnOver35 = reqRr > 35;
+          const warnObs = currentPresetKey === 'obstructive';
+          if (reqRr < 4 || warnOver35 || (warnObs && reqRr > 16) || isChronicCo2 || (hasPeepTot && curPeep !== null && rawPeepTot > curPeep) || pressureError) {
+            setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'warn', '個別評価', '—', '慢性高CO₂・過膨張リスク・圧や試算範囲を再確認');
+            actions.push('RR自動試算を保留。呼気時間、pH、換気量と目標PaCO₂を確認。');
+          } else {
+            setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'ok', '試算完了', `${Math.round(reqRr)} /分`, `目標PaCO₂ ${targetPaco2} mmHg${mvText}`);
+            if (Math.abs(abgPaco2 - targetPaco2) >= 5) {
+              actions.push('RRはVt・死腔・CO₂産生一定と仮定した概算。直接の設定指示ではありません。');
+            }
+          }
+        } else {
+          setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, '', '未入力', '—', '現RR × (現PaCO₂ ÷ 目標PaCO₂)');
+        }
+
+        // pH補足警告
+        if (abgPh !== null) {
+          if (abgPh < 7.20) {
+            actions.push(`pH ${abgPh.toFixed(2)}（著明なアシデミア）：低換気・代謝性原因を確認し、早急に是正とABG再検を行ってください。`);
+          } else if (abgPh > 7.50) {
+            actions.push(`pH ${abgPh.toFixed(2)}（アルカレミア）：過換気の可能性あり。RR減量や鎮静/疼痛評価を検討してください。`);
+          }
+        }
+
+        // 追従警告バナー
+        if (majorAlerts.length > 0) {
+          el.globalAlertBanner.classList.add('active');
+          el.globalAlertText.textContent = '🚨 肺保護・酸素化アラート：' + majorAlerts.join(' ／ ');
+        } else {
+          el.globalAlertBanner.classList.remove('active');
+        }
+
+        // アクション提案サマリー
+        if (actions.length > 0) {
+          el.actionSummaryBox.className = majorAlerts.length > 0 ? 'alert-box alert-danger' : 'alert-box alert-warning';
+          el.actionSummaryBox.innerHTML =
+            '<strong>調整アクション提案：</strong><ul class="action-list">' +
+            actions.map(a => `<li>${a}</li>`).join('') +
+            '</ul>';
+        } else {
+          el.actionSummaryBox.className = 'alert-box alert-info';
+          el.actionSummaryBox.textContent = '未入力項目は未評価です。実測値と患者の状態を確認してください。';
+        }
+
+        // セクション5：RSBI計算
+        const sbtRr = numOrNull(el.sbtRr);
+        const sbtVt = numOrNull(el.sbtVt);
+        if (sbtRr !== null && sbtVt !== null && sbtVt > 0) {
+          const rsbi = sbtRr / (sbtVt / 1000);
+          setMetric(el.rsbiCard, el.rsbiBadge, el.rsbiVal, el.rsbiDesc, '', '参考値', rsbi.toFixed(1), 'SBT開始の必須条件ではありません。単独で抜管を判断しません。');
+        } else {
+          setMetric(el.rsbiCard, el.rsbiBadge, el.rsbiVal, el.rsbiDesc, '', '未入力', '—', 'SBT中の実測値を入力');
+        }
+
+        // SBTチェック進捗
+        const sbtDone = sbtChecks.filter(cb => cb.checked).length;
+        el.sbtProgressBadge.textContent = `${sbtDone} / ${sbtChecks.length} 完了`;
+        el.sbtProgressBadge.className = sbtDone === sbtChecks.length ? 'badge badge-success' : 'badge badge-neutral';
+      }
+
+      /* ========================================================================
+         イベントリスナー設定
+         ======================================================================== */
+      // 性別ボタン
+      [el.sexMale, el.sexFemale].forEach(btn => {
+        btn.addEventListener('click', () => {
+          sex = btn.dataset.sex;
+          el.sexMale.classList.toggle('active', sex === 'male');
+          el.sexFemale.classList.toggle('active', sex === 'female');
+          evaluateAll();
+        });
+      });
+
+      // 病態プリセット選択
+      el.presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentPresetKey = btn.dataset.preset;
+          el.presetBtns.forEach(b => b.classList.toggle('active', b === btn));
+          el.targetPaco2.value = '';
+          evaluateAll();
+        });
+      });
+
+      // 補助トグル
+      [el.flagShock, el.flagChronicCo2].forEach(cb => {
+        cb.addEventListener('change', evaluateAll);
+      });
+
+      // ARDSNet タブ切替
+      [el.tabLowerPeep, el.tabHigherPeep].forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentArdsMode = btn.dataset.table;
+          el.tabLowerPeep.classList.toggle('active', currentArdsMode === 'lower');
+          el.tabHigherPeep.classList.toggle('active', currentArdsMode === 'higher');
+          selectedArdsPair = null;
+          el.ardsSelectedBadge.className = 'badge badge-neutral';
+          el.ardsSelectedBadge.textContent = '選択時に圧・ABGを消去';
+          renderArdsTable();
+        });
+      });
+
+      function clearMeasurements() {
+        for (const x of [el.abgPao2,el.abgPaco2,el.abgPh,el.pPlat,el.pPeak,el.peepTot]) x.value = '';
+      }
+      el.btnApplyInitial.addEventListener('click', () => {
+        const preset = PRESETS[currentPresetKey];
+        const pbw = calcPbw(numOrNull(el.heightInput));
+        if (pbw === null || pbw < 25) return;
+        clearMeasurements();
+        const factor = (preset.vtMin + preset.vtMax) / 2;
+        el.curVt.value = String(Math.round(pbw * factor));
+        el.curRr.value = String(Math.round((preset.rrMin + preset.rrMax) / 2));
+        el.curPeep.value = String(el.flagShock.checked && currentPresetKey === 'edema' ? 5 : preset.peepDefault);
+        el.curFio2.value = String(preset.fio2Default);
+        el.targetPaco2.value = '';
+        evaluateAll();
+      });
+
+      // 数値入力すべて
+      [
+        el.heightInput, el.weightInput,
+        el.curVt, el.curRr, el.curPeep, el.curFio2,
+        el.pPeak, el.pPlat, el.peepTot,
+        el.abgPh, el.abgPaco2, el.abgPao2, el.targetPaco2,
+        el.sbtRr, el.sbtVt
+      ].forEach(inp => inp.addEventListener('input', evaluateAll));
+
+      // SBTチェックリスト
+      sbtChecks.forEach(cb => {
+        cb.addEventListener('change', () => {
+          const item = cb.closest('.check-item');
+          if (item) item.classList.toggle('is-done', cb.checked);
+          evaluateAll();
+        });
+      });
+
+      // リセット確認モーダル
+      el.btnOpenReset.addEventListener('click', () => el.resetModal.classList.add('show'));
+      el.btnCancelReset.addEventListener('click', () => el.resetModal.classList.remove('show'));
+      el.resetModal.addEventListener('click', (e) => {
+        if (e.target === el.resetModal) el.resetModal.classList.remove('show');
+      });
+
+      el.btnConfirmReset.addEventListener('click', () => {
+        [
+          el.heightInput, el.weightInput,
+          el.curVt, el.curRr, el.curPeep, el.curFio2,
+          el.pPeak, el.pPlat, el.peepTot,
+          el.abgPh, el.abgPaco2, el.abgPao2,
+          el.sbtRr, el.sbtVt
+        ].forEach(inp => { inp.value = ''; });
+
+        sex = '';
+        el.sexMale.classList.remove('active');
+        el.sexFemale.classList.remove('active');
+
+        currentPresetKey = 'standard';
+        el.presetBtns.forEach(b => b.classList.toggle('active', b.dataset.preset === 'standard'));
+        el.targetPaco2.value = '';
+
+        el.flagShock.checked = false;
+        el.flagChronicCo2.checked = false;
+
+        sbtChecks.forEach(cb => {
+          cb.checked = false;
+          const item = cb.closest('.check-item');
+          if (item) item.classList.remove('is-done');
+        });
+
+        currentArdsMode = 'lower';
+        el.tabLowerPeep.classList.add('active');
+        el.tabHigherPeep.classList.remove('active');
+        selectedArdsPair = null;
+        el.ardsSelectedBadge.className = 'badge badge-neutral';
+        el.ardsSelectedBadge.textContent = '選択時に圧・ABGを消去';
+
+        evaluateAll();
+        el.resetModal.classList.remove('show');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // 初期描画
+      evaluateAll();
+    })();
+  </script>
+</body>
+</html>

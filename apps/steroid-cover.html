@@ -535,51 +535,6 @@
       margin-top: 12px;
     }
 
-    /* カルテコピーセクション */
-    .summary-box {
-      width: 100%;
-      min-height: 145px;
-      padding: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      line-height: 1.5;
-      color: var(--text);
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin-bottom: 10px;
-    }
-    .action-row {
-      display: flex;
-      gap: 10px;
-    }
-    .btn-primary {
-      flex: 1;
-      background: var(--primary);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-    .btn-primary:active {
-      transform: scale(0.98);
-      background: var(--primary-dark);
-    }
-    .btn-primary.copied {
-      background: var(--safe);
-    }
-
     .hidden {
       display: none !important;
     }
@@ -844,20 +799,6 @@
       <div id="pitfallAlerts" class="pitfall-list"></div>
     </section>
 
-    <!-- 5. カルテ記載用サマリー -->
-    <section class="card" aria-labelledby="sec5-title">
-      <h2 class="card-title" id="sec5-title">
-        <span class="step-badge">5</span>
-        カルテ記載用サマリー
-      </h2>
-      <div id="summaryPreview" class="summary-box" aria-label="カルテ記載用テキスト"></div>
-      <div class="action-row">
-        <button type="button" id="copyBtn" class="btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span id="copyBtnText">カルテ用にコピー</span>
-        </button>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -865,7 +806,7 @@
     <div>ステロイドカバー計算ツール 第3C弾（成人用）</div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -881,23 +822,6 @@
         TRM:  { name: "トリアムシノロン (TRM)", pslFactor: 1.25, hcFactor: 5.0 }
       };
 
-      const STRESS_LABELS = {
-        minor: "軽度（Minor）",
-        moderate: "中等度（Moderate）",
-        major: "高度（Major）"
-      };
-
-      const DURATION_LABELS = {
-        lt3w: "3週間未満",
-        ge3w: "3週間以上",
-        stopped1y: "中止後1年以内"
-      };
-
-      const TIMING_LABELS = {
-        morning: "朝単回",
-        evening_split: "夕方・就寝前・分割",
-        alternate: "隔日投与"
-      };
 
       // アプリ状態
       const state = {
@@ -936,9 +860,6 @@
         riskReason: document.getElementById("riskReason"),
         timelineContainer: document.getElementById("timelineContainer"),
         pitfallAlerts: document.getElementById("pitfallAlerts"),
-        summaryPreview: document.getElementById("summaryPreview"),
-        copyBtn: document.getElementById("copyBtn"),
-        copyBtnText: document.getElementById("copyBtnText"),
         resetBtn: document.getElementById("resetBtn"),
         toast: document.getElementById("toast")
       };
@@ -1090,13 +1011,11 @@
         const invalidDose = external && !stopped && (!Number.isFinite(hc * 10) || dose <= 0 || psl <= 0);
         const invalidLab = external && (el.cortisolInput.validity.badInput || el.cortisolInput.valueAsNumber < 0);
         const invalid = invalidDose || invalidLab;
-        el.copyBtn.disabled = invalid;
         byId("emergency").classList.toggle("hidden", !crisis.checked);
         byId("emergency").textContent = crisis.checked ? emergencyText + (state.aia ? " NSAIDs過敏喘息あり。製剤選択に注意。" : "") : "";
         el.pslEquiv.textContent = invalidDose ? "—" : fmt(psl);
         el.hcEquiv.textContent = invalidDose ? "—" : fmt(hc);
         el.timelineContainer.textContent = "";
-        el.summaryPreview.textContent = "";
         const pitfalls = buildPitfalls();
         el.pitfallAlerts.innerHTML = pitfalls.map(p =>
           '<div class="alert-box ' + p.type + '"><div class="alert-box-title">' + p.title + '</div>' + p.text + '</div>').join("");
@@ -1109,38 +1028,20 @@
           return;
         }
 
-        const risk = crisis.checked ? {level:"high",label:"副腎クリーゼ疑い",reason:"緊急対応を優先。通常の評価は保留。" + (invalid ? "入力不備のためコピー不可。" : "")}
+        const risk = crisis.checked ? {level:"high",label:"副腎クリーゼ疑い",reason:"緊急対応を優先。通常の評価は保留。" + (invalid ? "入力値を再確認。" : "")}
           : evaluateRisk(psl, dose, stopped);
         el.riskBanner.className = "risk-banner " + risk.level;
         el.riskTitle.textContent = risk.label;
         el.riskReason.textContent = risk.reason;
 
         const steps = buildRegimen(risk, dose, hc, stopped);
-        const lines = ["【成人・ステロイドカバー評価】"];
-        if (external && !invalid) {
-          if (stopped) lines.push("中止後1年以内。現在の維持量なし。");
-          else lines.push(drug.name + " " + exact(dose) + (alternate ? " mg/投与日" : " mg/日") +
-            "（PSL換算 " + fmt(psl) + " mg、HC換算 " + fmt(hc) + " mg）" +
-            " / " + DURATION_LABELS[state.duration] + " / " + TIMING_LABELS[state.timing]);
-          lines.push("減量・反復歴：" + historyField.selectedOptions[0].textContent);
-          if (state.cushing) lines.push("クッシング様徴候あり");
-          if (state.topical) lines.push("吸入・外用・関節内注射などの追加曝露あり");
-          if (el.cortisolInput.value !== "" && !crisis.checked)
-            lines.push("早朝コルチゾール " + el.cortisolInput.valueAsNumber + " μg/dL（採血条件" + (sample.checked ? "確認済み" : "未確認") + "）");
-        } else if (!external) lines.push(state.indication === "primary_ai" ? "原発性副腎不全" : "中枢性副腎不全");
-        lines.push(STRESS_LABELS[state.stress] + " / " + (anesthesia.checked ? "全身・区域麻酔あり" : "全身・区域麻酔の選択なし") +
-          " / " + (state.oral === "po" ? "経口可能" : "経口不可・吸収不良"));
-        lines.push(risk.label + "：" + risk.reason);
         for (const step of steps) {
           const item = document.createElement("div");
           item.className = "tl-item";
           item.innerHTML = '<span class="tl-dot"></span><div class="tl-phase"></div><div class="tl-main"></div><div class="tl-detail"></div>';
           for (const key of ["phase","main","detail"]) item.querySelector(".tl-" + key).textContent = step[key];
           el.timelineContainer.append(item);
-          lines.push("・" + step.phase + "：" + step.main + step.detail);
         }
-        for (const p of pitfalls) lines.push("・" + p.title + "：" + p.text);
-        if (!invalid) el.summaryPreview.textContent = lines.join("\n");
       }
 
       function clearSample() {
@@ -1225,38 +1126,6 @@
           el.toast.classList.remove("show");
         }, 2000);
       }
-
-      // カルテ用コピー（iFrame・オフライン対応）
-      el.copyBtn.addEventListener("click", () => {
-        if (el.copyBtn.disabled) return;
-        const text = el.summaryPreview.textContent;
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed";
-        ta.style.left = "-9999px";
-        document.body.appendChild(ta);
-        ta.select();
-        let ok = false;
-        try {
-          ok = document.execCommand("copy");
-        } catch (err) {
-          ok = false;
-        }
-        document.body.removeChild(ta);
-
-        if (ok) {
-          el.copyBtn.classList.add("copied");
-          el.copyBtnText.textContent = "コピー完了";
-          showToast("カルテ用サマリーをコピーしました");
-          setTimeout(() => {
-            el.copyBtn.classList.remove("copied");
-            el.copyBtnText.textContent = "カルテ用にコピー";
-          }, 1800);
-        } else {
-          showToast("コピーできませんでした。テキストを直接選択してください");
-        }
-      });
 
       // リセットボタン
       el.resetBtn.addEventListener("click", () => {

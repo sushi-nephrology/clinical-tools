@@ -937,6 +937,9 @@ check('sedation',async function preparations(p,text,fill){
     assert.ok((await text('astep')).includes('＋'+25/c+' mL/h → '+75/c+' mL/h'));
     assert.ok((await text('astep')).includes('−'+25/c+' mL/h → '+25/c+' mL/h'));
   }
+  await fill('anow',4);
+  assert.match(await text('astep'),/増量　保留/);
+  assert.match(await text('astep'),/減量　−0.5 mL\/h → 3.5/);
   await p.selectOption('#bp','low');
   assert.doesNotMatch(await text('astart'),/mL\/h/);
   assert.equal(await text('astep'),'');

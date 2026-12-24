@@ -640,3 +640,120 @@ check('acs-checklist', async function safetyContext(p, text, fill) {
   await p.click('#btnConfirmReset');
   for (const id of ['rio','baselineSbp','severeAS']) assert.equal(await p.inputValue('#'+id),'');
 });
+
+async function resetGuide(p) {
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+}
+
+check('ventilator', async function gasAndSize(p, text, fill) {
+  await fill('heightInput', 170);
+  assert.ok(await p.isDisabled('#btnApplyInitial'));
+  await p.click('#sexMale');
+  assert.match(await text('badgePbw'), /66\.0 kg/);
+  await p.click('[data-preset="ards"]');
+  assert.equal(await text('kpiVt'), '396 mL');
+  await p.click('#sexFemale');
+  assert.equal(await text('kpiVt'), '369 mL');
+  await fill('abgPao2', 80);
+  await fill('curFio2', 0.4);
+  assert.equal(await text('mPfVal'), '200');
+  for (const bad of [40, 0.2, 1.1, '']) {
+    await fill('curFio2', bad);
+    assert.equal(await text('mPfVal'), '—');
+  }
+  await fill('curFio2', 1);
+  assert.equal(await text('mPfVal'), '80');
+  await p.click('#btnApplyInitial');
+  assert.equal(await p.inputValue('#abgPao2'), '');
+  assert.equal(await text('mPfVal'), '—');
+  await resetGuide(p);
+  assert.equal(await p.inputValue('#heightInput'), '');
+  assert.ok(await p.isDisabled('#btnApplyInitial'));
+});
+
+check('ventilator', async function mechanics(p, text, fill) {
+  await fill('curVt', 420);
+  await fill('pPlat', 22);
+  await fill('curPeep', 5);
+  assert.equal(await text('mDpVal'), '—');
+  await fill('peepTot', 8);
+  assert.match(await text('mDpVal'), /14\.0/);
+  assert.match(await text('mCstVal'), /30\.0/);
+  for (const v of [4,22,30,'']) {
+    await fill('peepTot',v);
+    assert.equal(await text('mCstVal'),'—');
+  }
+  await fill('peepTot', 8);
+  await fill('pPeak', 18);
+  assert.equal(await text('mDpVal'), '—');
+  await fill('pPeak', 25);
+  assert.match(await text('mDpVal'), /14\.0/);
+  await fill('sbtRr', 21);
+  await fill('sbtVt', 200);
+  assert.equal(await text('rsbiVal'), '105.0');
+  assert.doesNotMatch(await text('rsbiBadge'), /成功|失敗/);
+});
+
+async function prepareAdult(fill) {
+  for (const [id,v] of Object.entries({weightInput:60,heightInput:170,ageInput:45,sbpInput:120,hrInput:75})) await fill(id,v);
+}
+check('rsi', async function doseAndConcentration(p,text,fill) {
+  await prepareAdult(fill);
+  assert.match(await text('doseKetamine'), /保留/);
+  await p.check('#doseReady');
+  assert.match(await text('doseKetamine'), /60〜120 mg.*6〜12 mL/);
+  assert.match(await text('doseFentanyl'), /60〜120 µg.*6〜12 mL/);
+  assert.match(await text('doseRocuronium'), /36 mg.*3\.6 mL/);
+  await p.check('#rocProtocol');
+  assert.match(await text('doseRocuronium'), /国内上限超過.*60〜72 mg/);
+  await p.selectOption('#concFentanyl','50');
+  assert.equal(await p.isChecked('#rocProtocol'),false);
+  assert.match(await text('doseFentanyl'), /保留/);
+  await p.check('#doseReady');
+  assert.match(await text('doseFentanyl'), /1\.2〜2\.4 mL/);
+  await fill('sbpInput', 80);
+  await p.check('#doseReady');
+  assert.match(await text('dosePropofol'), /回避/);
+  assert.match(await text('doseKetamine'), /30〜60 mg/);
+  await fill('sbpInput', 160);
+  await p.check('#doseReady');
+  assert.match(await text('doseKetamine'), /禁忌/);
+  await resetGuide(p);
+  assert.equal(await p.inputValue('#weightInput'),'');
+  assert.equal(await p.inputValue('#concFentanyl'),'10');
+  assert.equal(await p.isChecked('#doseReady'),false);
+});
+
+check('rsi',async function limits(p,text,fill) {
+  await prepareAdult(fill);
+  for (const [id,bad,good] of [['weightInput',500,60],['ageInput',6,18],['weightInput','',60],['hrInput',0,75],['sbpInput','',120],['heightInput',130,170]]) {
+    await fill(id,bad);
+    await p.check('#doseReady');
+    assert.match(await text('doseRocuronium'), /保留/);
+    await fill(id,good);
+    assert.equal(await p.isChecked('#doseReady'),false);
+  }
+  await fill('kInput',5);
+  await p.check('#doseReady');
+  assert.match(await text('doseSux'), /回避/);
+  assert.match(await text('revSugammadex'), /960 mg/);
+  await p.check('#flagRenalHepatic');
+  await p.check('#doseReady');
+  assert.match(await text('revSugammadex'), /保留/);
+  await p.check('#flagAcidosis');
+  await p.check('#flagAsthma');
+  assert.equal(await text('ventRr'),'個別評価');
+});
+
+test('portal includes all six local tools without chart export', () => {
+  const fs = require('node:fs');
+  const index = fs.readFileSync('index.html','utf8');
+  const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
+  assert.equal(files.length,6);
+  for (const f of files) {
+    assert.ok(index.includes('./apps/'+f));
+    const body = fs.readFileSync('apps/'+f,'utf8');
+    assert.doesNotMatch(body,/カルテ|コピー|clipboard|execCommand|chartSummary|summaryPreview/i);
+  }
+});

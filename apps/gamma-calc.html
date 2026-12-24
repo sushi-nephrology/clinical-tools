@@ -550,29 +550,6 @@
       display: block;
     }
 
-    /* コピーボタン */
-    .copy-btn {
-      margin-top: 12px;
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background: #0f766e;
-      color: #fff;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: background 0.15s;
-    }
-
-    .copy-btn:active {
-      background: #115e59;
-    }
-
     /* 早見表 */
     .table-wrap {
       overflow-x: auto;
@@ -907,10 +884,6 @@
       <!-- 常用域・上限超過警告 -->
       <div id="limitAlert" class="alert-banner" role="alert"></div>
 
-      <!-- カルテ・指示メモ用コピー -->
-      <button type="button" id="btnCopyMemo" class="copy-btn">
-        📋 カルテ・指示メモ用にコピー
-      </button>
     </section>
 
     <!-- 5. 選択中薬剤の開始量・増減・注意点ガイド -->
@@ -965,7 +938,7 @@
   </footer>
 
   <!-- トースト -->
-  <div id="toast" class="toast" role="status" aria-live="polite">コピーしました</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -1247,7 +1220,6 @@
         subDuration: document.getElementById("subDuration"),
         subHourlyDose: document.getElementById("subHourlyDose"),
         limitAlert: document.getElementById("limitAlert"),
-        btnCopyMemo: document.getElementById("btnCopyMemo"),
         guideHeaderTitle: document.getElementById("guideHeaderTitle"),
         guideStart: document.getElementById("guideStart"),
         guideRange: document.getElementById("guideRange"),
@@ -1258,7 +1230,7 @@
         toast: document.getElementById("toast")
       };
 
-      // 適応を変更したときだけ上書きする項目。単位は換算・逆算・早見表・コピーで共有。
+      // 適応を変更したときだけ上書きする項目。単位は換算・逆算・早見表で共有。
       const variants = {
         doa: {
           brady: { context: "症候性徐脈（AHA 2025）", defaultGamma: 5, limits: [5,20],
@@ -1542,7 +1514,6 @@
         const { ml, weight } = state;
         const dose = calculateDose();
         const validBase = dose !== null;
-        el.btnCopyMemo.disabled = !validBase;
         const concMgMl = dose?.conc ?? 0;
         const concUgMl = concMgMl * 1000;
 
@@ -1674,43 +1645,6 @@
         recalculate();
       }
 
-      /**
-       * カルテ・指示メモ用コピー
-       */
-      function copyMemo() {
-        const drug = getCurrentDrug();
-        const preset = getCurrentPreset();
-        const dose = calculateDose();
-        if (!dose) return;
-        const { conc, g, r } = dose;
-        const hours = r > 0 ? state.ml / r : 0;
-
-        const text = [
-          `【循環作動薬 持続投与換算】${drug.context}`,
-          `薬剤: ${drug.name}（${drug.brand}）`,
-          `規格: ${preset.custom ? "カスタム希釈" : preset.label}（${state.mg}mg / 全量${state.ml}mL, ${fmt(conc, 3)}mg/mL）`,
-          drug.fixed ? "固定単位（体重換算なし）" : `体重: ${fmt(state.weight, 1)} kg`,
-          `投与量: ${fmtGamma(g, drug)} ${doseUnit(drug)} ＝ 流量 ${fmtFixed(r, 2)} mL/h`,
-          `交換目安: 約 ${hours > 0 ? fmtFixed(hours, 1) : "—"} 時間 / 本`,
-          ...warnings(drug, dose)
-        ].join("\n");
-
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, 99999);
-        try {
-          if (!document.execCommand("copy")) throw new Error("copy failed");
-          showToast("カルテ・指示メモをコピーしました");
-        } catch (e) {
-          showToast("コピーに失敗しました");
-        }
-        document.body.removeChild(ta);
-      }
-
       // --- イベント登録 ---
       el.presetSelect.addEventListener("change", (e) => selectPreset(e.target.value));
 
@@ -1814,7 +1748,6 @@
         recalculate();
       });
 
-      el.btnCopyMemo.addEventListener("click", copyMemo);
 
       // 初期起動
       selectDrug("nad");

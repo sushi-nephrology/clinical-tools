@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#103653">
 <meta name="app-title" content="挿管後の持続鎮痛・鎮静">
 <meta name="app-categories" content="ICU,救急,呼吸器">
-<meta name="app-description" content="成人の維持投与用。鎮痛薬と鎮静薬の現在量・変更候補・ポンプ流量を比較し、痛みとRASSを確認します。">
+<meta name="app-description" content="成人の人工呼吸中に使う鎮痛薬・鎮静薬の調製例、持続開始量、増減幅と変更後の流量を確認します。">
 <meta name="app-keywords" content="鎮痛 鎮静 analgosedation RASS CPOT NRS フェンタニル レミフェンタニル プロポフォール デクスメデトミジン プレセデックス ミダゾラム ドルミカム 人工呼吸">
 <meta name="app-updated" content="2026-12-24">
 <title>挿管後の持続鎮痛・鎮静</title>
@@ -33,13 +33,17 @@ button,summary{cursor:pointer;font-weight:bold}button{font-size:14px;padding:8px
 .check{display:flex;gap:6px;align-items:center;min-height:44px}.sub{margin-top:12px}
 nav{justify-content:flex-start;margin:20px 0}summary{color:#164973}details p{margin-top:10px}
 @media(max-width:740px){.cards{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:10px}section,.top{padding:12px}.top{gap:6px}.pair,.four{gap:9px}.cards .pair{grid-template-columns:1fr}.top button{min-height:38px}}
+.example{background:var(--wash);color:var(--ink);padding:12px;border-left:4px solid var(--ink);border-radius:6px;margin:12px 0;white-space:pre-line;font-variant-numeric:tabular-nums}
+.example:first-line,[id$=prep]:first-line{font-weight:750}
+.example:empty{display:none}
 </style>
 </head>
 <body>
 <header><div class="top"><div><a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
 <h1>挿管後の持続鎮痛・鎮静</h1></div><button type="button" id="btnOpenReset">全てリセット</button></div></header>
 <main>
-<p><b>成人の人工呼吸中・維持投与専用</b>　導入・負荷・急速静注・小児は対象外。薬剤と濃度をポンプのラベルで照合。濃度が選択肢にない場合は使用しないでください。</p>
+<p><b>成人の人工呼吸中・持続投与の開始・調整</b>　導入・負荷・急速静注・小児は対象外。薬剤と濃度をポンプのラベルで照合。濃度が選択肢にない場合は使用しないでください。</p>
+<p class="note">生食は0.9%塩化ナトリウム液。調製例は記載規格に限ります。院内の採用製剤・適応・配合可否を確認。開始例は挿管時の投与歴・残存効果や臓器障害、併用薬に応じた補正を含みません。</p>
 <form autocomplete="off" id="form">
 <section>
 <h2>患者と投与条件</h2>
@@ -79,6 +83,8 @@ nav{justify-content:flex-start;margin:20px 0}summary{color:#164973}details p{mar
 <p>時間量 ＝ 流量 × 濃度。体重当たり毎時量 ＝ 時間量 ÷ 投与体重。毎分量への変換はさらに60で割ります。逆算は逆の順です。比較は同じ製剤・同じ濃度の場合のみ。</p>
 <p>値は表示用に小数第4位まで丸めます。入力範囲は計算上の制限です。参考範囲内でも安全性を保証しません。禁忌、相互作用、施設の手順を別途確認してください。</p>
 <p>参照　日本集中治療医学会 J-PAD、SCCM PADIS 2018・2025、各製剤の国内電子添文（2026年12月照合）。用量と変更幅は医師が決定します。</p>
+<p>国内電子添文　<a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068271">フェンタニル</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00066143">レミフェンタニル</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068388">プロポフォール1%</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068390">2%</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00067723">デクスメデトミジン</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00051314">ミダゾラム</a></p>
+<p>米国施設の例　<a href="https://health.uconn.edu/policies/wp-content/uploads/sites/28/2023/08/IV-Medication-Guidelines.pdf#page=81">UConn（フェンタニル）</a> ／ <a href="https://hca.venturacounty.gov/hospitals/wp-content/uploads/sites/18/2025/12/20230528_ICU.23_Attachment_A_Adult_IV_titration_final.pdf">Ventura（プロポフォールの調整幅）</a> ／ <a href="https://xconnect.adventisthealthcare.com/hmcpolicies/HRMC/Pharmacy/PN.04.pdf#page=4">HRMC（デクスメデトミジン・ミダゾラムの調整幅）</a>。各施設の用量幅を選択濃度で換算。国内承認用法や院内標準を意味しません。</p>
 </details>
 <nav><a href="./rsi.html">緊急気管挿管</a><a href="./ventilator.html">人工呼吸器設定</a><a href="./gamma-calc.html">循環作動薬</a></nav>
 <dialog id="dialog"><p>患者情報と両方の薬剤入力を消去しますか？</p><div class="row sub"><button id="cancel">キャンセル</button><button id="clear">消去する</button></div></dialog>
@@ -88,9 +94,9 @@ const $ = id => document.getElementById(id);
 const meds = {
   f:['フェンタニル','µg',[10,20,25,50],null,'µg/h と µg/kg/h を併記。10 µg/kg/hを超える候補は単位確認のため非表示。これは推奨量ではありません。術後痛の用量をICU全例に適用しません。長期投与時の蓄積・呼吸抑制、他の鎮静薬との併用に注意。指示上限を確認。'],
   r:['レミフェンタニル','µg',[20,50,100],null,'毎分単位。集中治療の適応がある製剤を確認。肥満時は標準体重を検討。効果消失が速く、終了前に次の鎮痛を確保。終了時の漸減は別手順。'],
-  p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
+  p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%・2%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
   d:['デクスメデトミジン','µg',[4],[0.2,0.7],'国内成人維持量 0.2〜0.7 µg/kg/h。徐脈・低血圧を監視。濃縮製剤の原液と調製後の液を区別。負荷投与は対象外。'],
-  m:['ミダゾラム','mg',[1,5],[0.03,0.18],'国内成人維持開始例 0.03〜0.06、推奨範囲 0.03〜0.18 mg/kg/h。ショック・昏睡は禁忌。活性代謝物の蓄積、覚醒遅延・相互作用に注意。']
+  m:['ミダゾラム','mg',[1,5],[0.03,0.18],'国内成人維持の推奨範囲 0.03〜0.18 mg/kg/h。ショック・昏睡は禁忌。活性代謝物の蓄積、覚醒遅延・相互作用に注意。']
 };
 const options = (arr, label) => '<option value="">'+label+'</option>'+arr.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('');
 const seq = (min,max) => Array.from({length:max-min+1},(_,i)=>[min+i,min+i]);
@@ -106,9 +112,12 @@ function panel(id,title,keys) {
   $(id).innerHTML = '<h2>'+title+'</h2>'+
     '<div class="pair"><label>薬剤<select id="'+id+'drug">'+options(keys.map(k=>[k,meds[k][0]]),'選択してください')+'</select></label>'+
     '<label>調製後の濃度<select id="'+id+'conc"></select></label></div>'+
-    '<div id="'+id+'body" hidden><div class="info" id="'+id+'guide"></div>'+
+    '<div id="'+id+'body" hidden><div class="info" id="'+id+'prep"></div><div class="info" id="'+id+'guide"></div>'+
     '<div class="warn" id="'+id+'risk" role="alert"></div>'+
-    '<label class="sub">現在の流量（0〜999 mL/h）<input id="'+id+'now" type="number" min="0" max="999" step="any" inputmode="decimal"></label>'+
+    '<div class="example" id="'+id+'start"></div>'+
+    '<label class="sub">現在の流量（mL/h）・開始前は空欄<input id="'+id+'now" type="number" min="0" max="999" step="any" inputmode="decimal"></label>'+
+    '<div class="example" id="'+id+'step"></div>'+
+    '<small>上記は参考例。増減は一方向ずつ個別に判断。反復の指示ではありません。変更前に効果と循環を再評価。院内指示・ポンプ刻みを優先。</small>'+
     '<div class="pair"><label>変更方法・単位<select id="'+id+'mode"></select></label>'+
     '<label>変更候補 <span id="'+id+'unit"></span><input id="'+id+'next" type="number" min="0.0001" max="999" step="any" inputmode="decimal"></label></div>'+
     '<small>候補は0.0001〜999。入力上限は安全上限ではありません。中止・離脱は対象外。</small>'+
@@ -123,10 +132,75 @@ function choose(id) {
   $(id+'conc').innerHTML=options(m?m[2].map(c=>[c,c+' '+m[1]+'/mL']):[],'濃度を選択');
   $(id+'now').value=$(id+'next').value='';
   $(id+'result').textContent=$(id+'warning').textContent='';
+  for(const suffix of ['prep','start','step']) $(id+suffix).textContent='';
   if(!m) return;
   const unit=m[1]+'/kg/'+(key==='r'?'min':'h');
   $(id+'guide').textContent=m[4];
   $(id+'mode').innerHTML='<option value="kg">'+unit+'</option>'+(key==='f'?'<option value="hour">µg/h</option>':'')+'<option value="rate">変更後 mL/h</option><option value="up">増やす mL/h</option><option value="down">減らす mL/h</option>';
+}
+// Each preparation uses whole containers. Saline is additional volume.
+function mix(k,c){
+  if(!c) return '';
+  if(k==='r'){
+    const total=2000/c;
+    return '2 mg × 1バイアルを生食2 mLで完全に溶解（1 mg/mL）。さらに生食'+(total-2)+' mLで希釈。全量'+total+' mL。溶解液のまま投与不可。';
+  }
+  if(k==='p') return c/10+'%製剤（'+c*50+' mg / 50 mL）× 1本。原液、溶媒0 mL。全量50 mL。';
+  if(k==='d') return '濃縮液200 µg / 2 mL × 1本 ＋ 生食48 mL → 全量50 mL。調製済み200 µg / 50 mLシリンジなら追加希釈なし。';
+  const n=k==='f'?(c===20?2:1):5;
+  const ml=k==='f'?10*n:2*n;
+  const amount=ml*(k==='f'?50:5), total=amount/c;
+  const stock=k==='f'?'0.5 mg / 10 mL × '+n+'管（または0.1 mg / 2 mL × '+5*n+'管のいずれか一方）':'10 mg / 2 mL × '+n+'管';
+  return stock+'\n薬液'+ml+' mL ＋ 生食'+(total-ml)+' mL → 全量'+total+' mL（計'+amount+(k==='f'?' µg':' mg')+'）';
+}
+function bedside(id,k,c,kg,adult,current){
+  const prep=$(id+'prep'), start=$(id+'start'), step=$(id+'step');
+  prep.textContent=start.textContent=step.textContent='';
+  if(!c) return;
+  prep.textContent='調製例　'+c+' '+meds[k][1]+'/mL\n'+mix(k,c);
+  if(!adult||kg===null||val('bp')!=='stable'||val('block')!=='no'||$('coma').checked||
+     (k==='d'&&$('slow').checked)){
+    start.textContent='開始・増減例は保留。成人年齢・投与体重・循環安定・筋弛緩残存なしを確認。昏睡時とデクスメデトミジンでの徐脈・伝導障害時も保留。';
+    return;
+  }
+  const rate=x=>fmt(x)+' mL/h';
+  // Rates below are in mL/h. Only remifentanil is prescribed per minute.
+  const w=kg/c;
+  const [initial,label,delta,rule]={
+    f:[25/c,'25 µg/h（米UConnの例）',25/c,'25 µg/hずつ・30分間隔の例（米UConn）。200 µg/h超の増減例は保留'],
+    p:[0.3*w,'0.3 mg/kg/h（国内）',0.3*w,'0.3 mg/kg/hずつ・10分間隔の例（米Ventura）'],
+    d:[0.2*w,'0.2 µg/kg/h（国内維持域の下端）',0.1*w,'0.1 µg/kg/hずつ・30分間隔の例（米HRMC）'],
+    m:[0.03*w,'0.03〜0.06 mg/kg/h（国内）',0.5/c,'0.5 mg/h幅。米HRMCの増量例の下端（15〜30分後に評価）。減量は同幅での試算のみ'],
+    r:[1.5*w,'0.025 µg/kg/min（国内）',1.5*w,'0.1 µg/kg/minまでは最大0.025 µg/kg/minずつ。5分以上の間隔（国内）']
+  }[k];
+  if(k==='f' && 25/kg>10){start.textContent='投与体重・単位を確認。例を保留。';return;}
+  if((!val(id+'now')&&!$(id+'now').validity.badInput) || current===0)
+    start.textContent='持続開始の目安　'+label+'\n'+(k==='m'?fmt(initial)+'〜':'')+rate(k==='m'?2*initial:initial);
+  const range=meds[k][3];
+  const min=range?range[0]*w:0, max=range?range[1]*w:k==='r'?30*w:Math.min(10*w,200/c);
+  const eps=1e-9;
+  if(current===null && (val(id+'now')||$(id+'now').validity.badInput) || current>0 && (current<min-eps||current>max+eps)){
+    step.textContent='現在流量が例示範囲外。入力・指示を確認。増減例を保留。';return;
+  }
+  const high=k==='r'&&current>=6*w-eps;
+  if(!current){
+    step.textContent='1回の増減幅　'+(k==='r'?'最大':'')+rate(delta)+'\n'+rule+'。現在流量を入力すると変更後を試算します。';
+    return;
+  }
+  function trial(up,change){
+    const after=current+(up?change:-change);
+    if(after<0.0001||after<min-eps||after>max+eps||after>999||
+       (k==='r' && ((current<6*w-eps&&after>6*w+eps)||(current>6*w+eps&&after<6*w-eps)))) return '保留（境界・範囲を確認）';
+    return (up?'＋':'−')+rate(change)+' → '+rate(after);
+  }
+  const rows=['1回の変更幅 → 変更後の流量'];
+  if(high){
+    rows.push('増量 25%　'+trial(true,current*.25),'増量 50%　'+trial(true,current*.5));
+  }else rows.push('増量　'+trial(true,delta));
+  const pct=high&&current>6*w+eps;
+  rows.push((pct?'減量 25%　':'減量　')+trial(false,pct?current*.25:delta));
+  rows.push(high?'国内の調整例。5分以上の間隔。0.1を超える場合は増量25〜50%、減量最大25%。終了時は別手順。':rule);
+  step.textContent=rows.join('\n');
 }
 function render(id,kg,adult) {
   const key=val(id+'drug'), m=meds[key];
@@ -137,6 +211,7 @@ function render(id,kg,adult) {
   const mode=val(id+'mode'), result=$(id+'result'), warning=$(id+'warning');
   $(id+'unit').textContent='('+$(id+'mode').selectedOptions[0].textContent+')';
   result.textContent=warning.textContent='';
+  bedside(id,key,c,kg,adult,current);
   const notes=[];
   const contraindicated=key==='m' && (val('bp')==='shock'||$('coma').checked);
   if(contraindicated) notes.push('ミダゾラムはショック・昏睡で禁忌。投与中なら直ちに担当医に確認。変更候補は非表示。');
@@ -145,6 +220,10 @@ function render(id,kg,adult) {
   if(key==='p' && ['low','shock'].includes(val('bp'))) notes.push('循環不安定時の血圧低下に注意。投与継続の可否を再評価。');
   if(key==='r') notes.push('上限0.5 µg/kg/min。通常の調節は5分以上の間隔。0.1 µg/kg/minまでは1回最大0.025 µg/kg/min、超える場合は増量25〜50%・減量最大25%。終了時は10分以上の間隔で最大25%ずつ減量し、0.025 µg/kg/minを目安に終了。');
   $(id+'risk').textContent=notes.join('\n');
+  if(adult&&kg!==null&&c&&!val(id+'now')&&!$(id+'now').validity.badInput){
+    if(val(id+'next')) warning.textContent='比較には現在流量が必要です。';
+    return;
+  }
   if(!adult||kg===null||!c||current===null) {
     warning.textContent='成人年齢・投与体重・調製後の濃度・現在流量を範囲内で入力してください。';
     return;
@@ -168,7 +247,7 @@ function render(id,kg,adult) {
     if($(id+'next').validity.badInput || val(id+'next')) alerts.push('候補の範囲と単位を確認してください。');
   } else if(!contraindicated) {
     const delta=rate-current, from=dose(current), to=dose(rate);
-    if(current===0) alerts.push('新規開始は対象外です。維持中の流量を確認。');
+    if(current===0) alerts.push('新規開始は開始の目安を参照。変更比較には投与中の流量が必要です。');
     else if(key==='f' && to>10+1e-10) alerts.push('µg/h と µg/kg/h の取り違えを確認。候補流量は非表示。');
     else if(range && to>range[1]+1e-10 && to>=from) alerts.push('候補は参考範囲外。指示・単位を再確認。候補流量は非表示。');
     else if(rate>999 || rate<0.0001) alerts.push('変更後の流量が表示範囲外です。指示と濃度を確認。');

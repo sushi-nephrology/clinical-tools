@@ -923,3 +923,65 @@ check('sedation',async function rateChange(p,text,fill) {
   await fill('anow',-1);
   assert.equal(await text('aresult'),'');
 });
+
+check('sedation',async function preparations(p,text,fill){
+  await ventilated(p,fill);
+  for(const [c,n,saline,total] of [[10,5,40,50],[20,10,30,50],[25,5,10,20],[50,5,0,10]]){
+    await drip(p,fill,'a','f',c,0);
+    const prep=await text('aprep');
+    assert.ok(prep.includes('2 mL × '+n+'管'));
+    assert.ok(prep.includes('生食'+saline+' mL → 全量'+total+' mL'));
+    assert.ok((await text('astart')).includes(25/c+' mL/h'));
+    await fill('anow',50/c);
+    assert.equal(await text('astart'),'');
+    assert.ok((await text('astep')).includes('＋'+25/c+' mL/h → '+75/c+' mL/h'));
+    assert.ok((await text('astep')).includes('−'+25/c+' mL/h → '+25/c+' mL/h'));
+  }
+  await fill('anow',4);
+  assert.match(await text('astep'),/増量　保留/);
+  assert.match(await text('astep'),/減量　−0.5 mL\/h → 3.5/);
+  await p.selectOption('#bp','low');
+  assert.doesNotMatch(await text('astart'),/mL\/h/);
+  assert.equal(await text('astep'),'');
+  await p.selectOption('#adrug','r');
+  assert.equal(await text('aprep'),'');
+});
+check('sedation',async function practical(p,text,fill){
+  await ventilated(p,fill);
+  for(const [drug,c,prep,start,now,step] of [
+    ['p',10,'1%製剤','1.8',6,'＋1.8 mL/h → 7.8'],
+    ['p',20,'2%製剤','0.9',3,'−0.9 mL/h → 2.1'],
+    ['m',1,'生食40 mL','1.8〜3.6',3,'＋0.5 mL/h → 3.5'],
+    ['m',5,'生食0 mL','0.36〜0.72',0.6,'−0.1 mL/h → 0.5'],
+    ['d',4,'生食48 mL','3',6,'＋1.5 mL/h → 7.5']
+  ]){
+    await drip(p,fill,'b',drug,c,0);
+    await fill('bnow','');
+    assert.ok((await text('bprep')).includes(prep));
+    assert.ok((await text('bstart')).includes(start+' mL/h'));
+    await fill('bnow',now);
+    assert.ok((await text('bstep')).includes(step));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await p.check('#slow');
+  assert.equal(await text('bstep'),'');
+  await drip(p,fill,'b','m',1,0);
+  await p.check('#coma');
+  assert.doesNotMatch(await text('bstart'),/mL\/h/);
+  assert.equal(await text('bstep'),'');
+});
+check('sedation',async function remiExamples(p,text,fill){
+  await ventilated(p,fill);
+  for(const c of [20,50,100]){
+    await drip(p,fill,'a','r',c,0);
+    assert.ok((await text('aprep')).includes('さらに生食'+(2000/c-2)+' mL'));
+    assert.ok((await text('astart')).includes(90/c+' mL/h'));
+  }
+  await drip(p,fill,'a','r',50,7.2);
+  assert.match(await text('astep'),/＋1.8 mL\/h → 9 mL\/h/);
+  await fill('anow',28.8);
+  assert.match(await text('astep'),/25%　＋7.2 mL\/h → 36 mL\/h/);
+  assert.match(await text('astep'),/50%　保留/);
+  await fill('kg','');
+  assert.equal(await text('astep'),'');
+});

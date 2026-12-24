@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#103653">
+<meta name="app-title" content="挿管後の持続鎮痛・鎮静">
+<meta name="app-categories" content="ICU,救急,呼吸器">
+<meta name="app-description" content="成人の維持投与用。鎮痛薬と鎮静薬の現在量・変更候補・ポンプ流量を比較し、痛みとRASSを確認します。">
+<meta name="app-keywords" content="鎮痛 鎮静 analgosedation RASS CPOT NRS フェンタニル レミフェンタニル プロポフォール デクスメデトミジン プレセデックス ミダゾラム ドルミカム 人工呼吸">
+<meta name="app-updated" content="2026-12-24">
+<title>挿管後の持続鎮痛・鎮静</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#183247;font:15px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#103653;color:white}main,.top{max-width:1080px;margin:auto;padding:16px}
+.top,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#075987;text-underline-offset:4px}header a{color:#d7eefc;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(19px,4vw,26px)}h2{font-size:18px}h3{font-size:16px}
+section,details{background:white;border:1px solid #ccdae3;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 5px #142e4208}
+small,.note{font-size:13px;color:#476278}label{font-size:14px;font-weight:650;display:block;min-width:0}
+input,select,button{font:inherit;font-size:16px;min-height:46px;border:1px solid #a7bbc9;border-radius:8px;background:#fff;color:#102e47;padding:9px}
+input:not([type=checkbox]),select{width:100%;margin:4px 0}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:#086d71;flex-shrink:0}
+button,summary{cursor:pointer;font-weight:bold}button{font-size:14px;padding:8px 14px}header button{background:#224966;color:white}
+:focus-visible{outline:3px solid #e89524;outline-offset:2px}input:invalid{border-color:#c43934}
+.pair,.cards,.four{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}.cards section{min-width:0;margin:0;border-top:4px solid var(--ink)}
+#a{--ink:#006e69;--wash:#e6f6f3}#b{--ink:#284e96;--wash:#ebf1ff}
+.cards h2,.result strong{color:var(--ink)}.result{padding:12px;border-radius:10px;background:var(--wash);margin-top:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.result strong{display:block;font-size:21px;line-height:1.45}.result div+div{border-top:1px solid #79909e55;padding-top:9px;margin-top:9px}
+.warn,.bad,.info{margin-top:10px;padding:10px 12px;border-radius:8px;white-space:pre-line;font-size:14px}
+.warn{color:#784509;background:#fff3d9}.bad{color:#8c231a;background:#ffe9e7;font-weight:650}.info{background:#eef4fa;color:#164973}
+:empty:is(.warn,.bad,.info,.result),[hidden]{display:none!important}
+.check{display:flex;gap:6px;align-items:center;min-height:44px}.sub{margin-top:12px}
+nav{justify-content:flex-start;margin:20px 0}summary{color:#164973}details p{margin-top:10px}
+@media(max-width:740px){.cards{grid-template-columns:1fr}.four{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:10px}section,.top{padding:12px}.top{gap:6px}.pair,.four{gap:9px}.cards .pair{grid-template-columns:1fr}.top button{min-height:38px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
+<h1>挿管後の持続鎮痛・鎮静</h1></div><button type="button" id="btnOpenReset">全てリセット</button></div></header>
+<main>
+<p><b>成人の人工呼吸中・維持投与専用</b>　導入・負荷・急速静注・小児は対象外。薬剤と濃度をポンプのラベルで照合してください。</p>
+<form autocomplete="off" id="form">
+<section>
+<h2>患者と投与条件</h2>
+<div class="four">
+<label>年齢（18〜120歳）<input id="age" type="number" inputmode="numeric" min="18" max="120"></label>
+<label>投与体重（1〜250 kg）<input id="kg" type="number" inputmode="decimal" step="any" min="1" max="250"></label>
+<label>循環動態<select id="bp"><option value="">未確認</option><option value="stable">安定</option><option value="low">低血圧・昇圧薬使用</option><option value="shock">ショック・疑い</option></select></label>
+<label>筋弛緩の残存<select id="block"><option value="">未確認</option><option value="no">なしと確認</option><option value="yes">あり・疑い</option></select></label>
+</div>
+<p class="note">薬剤ごとに投与体重を確認。肥満・浮腫・透析時は特に注意。2剤で投与体重が異なる場合は1剤ずつ計算してください。</p>
+<div class="row">
+<label class="check"><input type="checkbox" id="renal">腎障害・透析</label>
+<label class="check"><input type="checkbox" id="liver">肝障害</label>
+<label class="check"><input type="checkbox" id="slow">徐脈・伝導障害</label>
+<label class="check"><input type="checkbox" id="coma">昏睡</label>
+</div>
+<div id="patientAlert" class="bad" role="alert"></div>
+<details><summary>疼痛・鎮静の評価　NRS / CPOT / RASS</summary>
+<p class="note">自己申告可能ならNRSを優先。行動評価可能な場合にCPOTを使用。目標は病態と治療方針に合わせて個別に設定。</p>
+<div class="four">
+<label>疼痛尺度<select id="scale"><option value="">未評価</option><option>NRS</option><option>CPOT</option></select></label>
+<label>痛みの評価値<select id="pain" disabled></select></label>
+<label>現在のRASS<select id="actual"></select></label>
+<label>目標RASS<select id="goal"></select></label>
+</div>
+<div id="assessment" class="info" aria-live="polite"></div>
+</details>
+</section>
+<div class="cards"><section id="a"></section><section id="b"></section></div>
+</form>
+<section>
+<h2>変更前後の確認</h2>
+<p>痛み・低酸素・換気不良・人工呼吸器との非同調・せん妄などの原因を評価。鎮痛を確認してから鎮静を見直します。併用時は呼吸・循環抑制に注意。</p>
+<p class="sub">指示量、濃度、投与経路、ポンプの設定単位と最小刻みを照合。変更時刻を記録し、作用発現を踏まえて血圧・心拍・換気・疼痛・鎮静深度を再評価してください。</p>
+</section>
+<details><summary>換算式・適用範囲・参考資料</summary>
+<p>時間量 ＝ 流量 × 濃度。体重当たり毎時量 ＝ 時間量 ÷ 投与体重。毎分量への変換はさらに60で割ります。逆算は逆の順です。比較は同じ製剤・同じ濃度の場合のみ。</p>
+<p>値は表示用に小数第4位まで丸めます。入力範囲は計算上の制限です。参考範囲内でも安全性を保証しません。禁忌、相互作用、施設の手順を別途確認してください。</p>
+<p>参照　日本集中治療医学会 J-PAD、SCCM PADIS 2018・2025、各製剤の国内電子添文（2026年12月照合）。用量と変更幅は医師が決定します。</p>
+</details>
+<nav><a href="./rsi.html">緊急気管挿管</a><a href="./ventilator.html">人工呼吸器設定</a><a href="./gamma-calc.html">循環作動薬</a></nav>
+<dialog id="dialog"><p>患者情報と両方の薬剤入力を消去しますか？</p><div class="row sub"><button id="cancel">キャンセル</button><button id="clear">消去する</button></div></dialog>
+</main><script>
+'use strict';
+const $ = id => document.getElementById(id);
+const meds = {
+  f:['フェンタニル','µg',[10,20,25,50],null,'µg/h と µg/kg/h を併記。術後痛の用量をICU全例に適用しません。長期投与時の蓄積・呼吸抑制、他の鎮静薬との併用に注意。指示上限を確認。'],
+  r:['レミフェンタニル','µg',[20,50],null,'毎分単位。集中治療の適応がある製剤を確認。肥満時は標準体重を検討。効果消失が速く、終了前に次の鎮痛を確保。終了時の漸減は別手順。'],
+  p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
+  d:['デクスメデトミジン','µg',[4],[0.2,0.7],'国内成人維持量 0.2〜0.7 µg/kg/h。徐脈・低血圧を監視。濃縮製剤の原液と調製後の液を区別。負荷投与は対象外。'],
+  m:['ミダゾラム','mg',[1,5],[0.03,0.18],'国内成人維持開始例 0.03〜0.06、推奨範囲 0.03〜0.18 mg/kg/h。ショック・昏睡は禁忌。活性代謝物の蓄積、覚醒遅延・相互作用に注意。']
+};
+const options = (arr, label) => '<option value="">'+label+'</option>'+arr.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('');
+const seq = (min,max) => Array.from({length:max-min+1},(_,i)=>[min+i,min+i]);
+const val = id => $(id).value;
+function number(id) {
+  const x=$(id);
+  return x.validity.valid && Number.isFinite(x.valueAsNumber) ? x.valueAsNumber : null;
+}
+function fmt(n) {
+  return n>0 && n<0.0001 ? '0.0001未満' : String(Number(n.toFixed(4)));
+}
+function panel(id,title,keys) {
+  $(id).innerHTML = '<h2>'+title+'</h2>'+
+    '<div class="pair"><label>薬剤<select id="'+id+'drug">'+options(keys.map(k=>[k,meds[k][0]]),'選択してください')+'</select></label>'+
+    '<label>調製後の濃度<select id="'+id+'conc"></select></label></div>'+
+    '<div id="'+id+'body" hidden><div class="info" id="'+id+'guide"></div>'+
+    '<div class="warn" id="'+id+'risk" role="alert"></div>'+
+    '<label class="sub">現在の流量（0〜999 mL/h）<input id="'+id+'now" type="number" min="0" max="999" step="any" inputmode="decimal"></label>'+
+    '<div class="pair"><label>変更候補の単位<select id="'+id+'mode"></select></label>'+
+    '<label>変更候補 <span id="'+id+'unit"></span><input id="'+id+'next" type="number" min="0.0001" max="999" step="any" inputmode="decimal"></label></div>'+
+    '<small>候補は0.0001〜999。入力上限は安全上限ではありません。中止・離脱は対象外。</small>'+
+    '<div class="result" aria-live="polite" id="'+id+'result"></div>'+
+    '<div class="bad" role="alert" id="'+id+'warning"></div></div>';
+  choose(id);
+}
+function choose(id) {
+  const key=val(id+'drug'), m=meds[key];
+  $(id+'body').hidden=!m;
+  $(id+'conc').disabled=!m;
+  $(id+'conc').innerHTML=options(m?m[2].map(c=>[c,c+' '+m[1]+'/mL']):[],'濃度を選択');
+  $(id+'now').value=$(id+'next').value='';
+  $(id+'result').textContent=$(id+'warning').textContent='';
+  if(!m) return;
+  const unit=m[1]+'/kg/'+(key==='r'?'min':'h');
+  $(id+'guide').textContent=m[4];
+  $(id+'mode').innerHTML='<option value="kg">'+unit+'</option>'+(key==='f'?'<option value="hour">µg/h</option>':'')+'<option value="rate">mL/h</option>';
+}
+function render(id,kg,adult) {
+  const key=val(id+'drug'), m=meds[key];
+  if(!m) return;
+  const [name,unit,,range]=m;
+  const scale=key==='r'?60:1, per=unit+'/kg/'+(scale===60?'min':'h');
+  const current=number(id+'now'), next=number(id+'next'), c=Number(val(id+'conc'));
+  const mode=val(id+'mode'), result=$(id+'result'), warning=$(id+'warning');
+  $(id+'unit').textContent='('+$(id+'mode').selectedOptions[0].textContent+')';
+  result.textContent=warning.textContent='';
+  const notes=[];
+  const contraindicated=key==='m' && (val('bp')==='shock'||$('coma').checked);
+  if(contraindicated) notes.push('ミダゾラムはショック・昏睡で禁忌。投与中なら直ちに担当医に確認。変更候補は非表示。');
+  if(key==='m' && $('renal').checked) notes.push('腎障害では活性代謝物が蓄積し鎮静が遷延し得ます。透析中も覚醒を再評価。');
+  if(key==='d' && $('slow').checked) notes.push('徐脈・伝導障害の悪化に注意。循環を再評価。');
+  if(key==='p' && ['low','shock'].includes(val('bp'))) notes.push('循環不安定時の血圧低下に注意。投与継続の可否を再評価。');
+  if(key==='r') notes.push('上限0.5 µg/kg/min。通常の調節は5分以上の間隔。0.1までは1回最大0.025、超える場合は増量25〜50%・減量最大25%。終了時は10分以上の間隔で最大25%ずつ減量。');
+  $(id+'risk').textContent=notes.join('\n');
+  if(!adult||kg===null||!c||current===null) {
+    warning.textContent='成人年齢・投与体重・調製後の濃度・現在流量を範囲内で入力してください。';
+    return;
+  }
+  const alerts=[];
+  const dose=rate=>rate*c/kg/scale;
+  function line(label,rate) {
+    const d=dose(rate);
+    if(range && rate>0 && (d<range[0]-1e-10||d>range[1]+1e-10)) alerts.push(label+'は参考範囲外。指示と単位を再確認。');
+    if(key==='r' && d>0.5+1e-10) alerts.push(label+'は国内の上限超過。直ちに確認。');
+    const box=document.createElement('div'), lead=document.createElement('strong');
+    lead.textContent=label+'　'+fmt(rate)+' mL/h';
+    box.append(lead,name+'　'+fmt(d)+' '+per+' ／ '+fmt(rate*c)+' '+unit+'/h');
+    result.append(box);
+  }
+  line('現在',current);
+  const rate=next===null?null:mode==='rate'?next:mode==='hour'?next/c:next*kg*scale/c;
+  if(!val('bp')||!val('block')) alerts.push('変更比較には循環動態と筋弛緩残存の確認が必要です。');
+  else if(next===null) {
+    if($(id+'next').validity.badInput || val(id+'next')) alerts.push('候補の範囲と単位を確認してください。');
+  } else if(!contraindicated) {
+    const delta=rate-current, from=dose(current), to=dose(rate);
+    if(rate>999 || rate<0.0001) alerts.push('変更後の流量が表示範囲外です。指示と濃度を確認。');
+    else if(key==='r' && to>0.5+1e-10) alerts.push('変更候補はレミフェンタニルの上限超過。流量は非表示。');
+    else if(key==='r' && current===0) alerts.push('レミフェンタニルの新規開始は対象外。維持中の流量を確認。');
+    else if(key==='r' && Math.abs(to-from)>1e-10 && (Math.max(from,to)<=0.1+1e-10
+      ? Math.abs(to-from)>0.025+1e-10
+      : (Math.min(from,to)<0.1-1e-10 || (to>from ? to<from*1.25-1e-10||to>from*1.5+1e-10 : to<from*0.75-1e-10))))
+      alerts.push('調節幅または0.1をまたぐ変更を個別確認。候補流量は非表示。');
+    else {
+      line('候補',rate);
+      const diff=document.createElement('div');
+      diff.textContent=Math.abs(delta)<1e-10?'流量変更なし':(delta>0?'増加 ':'減少 ')+fmt(Math.abs(delta))+' mL/h'+(current?'（'+fmt(Math.abs(delta/current*100))+'%）':'');
+      result.append(diff);
+    }
+  }
+  warning.textContent=alerts.join('\n');
+}
+function assess() {
+  const blocked=val('block')!=='no';
+  for(const id of ['actual','scale','pain']){
+    const off=blocked || (id==='pain'&&!val('scale'));
+    $(id).disabled=off;
+    if(off) $(id).value='';
+  }
+  const msg=[];
+  if(blocked) msg.push('筋弛緩中・残存未確認では行動に基づく評価を保留。無動を鎮静十分と解釈しない。');
+  else {
+    if(val('pain')==='') msg.push('痛みを先に評価してください。');
+    else msg.push(val('scale')+' '+val('pain')+'。痛みの原因・鎮痛効果を再確認。');
+    if(val('actual')!=='' && val('goal')!==''){
+      const gap=Number(val('actual'))-Number(val('goal'));
+      msg.push(gap>0?'目標より浅い。痛み・呼吸・せん妄などを評価。':gap<0?'目標より深い。薬剤蓄積・意識障害や深鎮静の必要性を確認。':'現在のRASSは目標と一致。');
+    } else msg.push('RASSの比較には現在値と目標値が必要です。');
+  }
+  $('assessment').textContent=msg.join('\n');
+}
+function update() {
+  const age=number('age'),kg=number('kg'),msg=[];
+  if(age===null||kg===null) msg.push('成人の年齢・投与体重を確認。');
+  if(age>=65) msg.push('高齢者では過鎮静・循環抑制に注意。');
+  if(val('block')==='yes') msg.push('筋弛緩中の覚醒を防ぐため鎮痛・鎮静の投与継続、ラインと適切な監視を直ちに確認。');
+  if(['shock','low'].includes(val('bp'))) msg.push('循環不安定。投与変更前に血行動態と原因を再評価。');
+  if($('renal').checked) msg.push('腎障害・透析時は投与体重、蓄積、透析条件を確認。自動減量なし。');
+  if($('liver').checked) msg.push('肝障害による代謝遅延、減量の要否を確認。');
+  if($('slow').checked) msg.push('徐脈・伝導障害あり。心電図と循環を確認。');
+  if($('coma').checked) msg.push('昏睡の原因と薬剤の禁忌を確認。');
+  $('patientAlert').textContent=msg.join('\n');
+  assess();
+  for(const id of ['a','b']) render(id,kg,age!==null);
+}
+function painScale(){
+  $('pain').innerHTML=options(val('scale')?seq(0,val('scale')==='NRS'?10:8):[],'未評価');
+}
+function init(){
+  $('form').reset();
+  for(const id of ['actual','goal']) $(id).innerHTML=options(seq(-5,4),'未入力');
+  painScale();
+  panel('a','01　持続鎮痛',['f','r']);
+  panel('b','02　持続鎮静',['p','d','m']);
+  update();
+}
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('form').addEventListener('input',e=>{
+  const id=e.target.id,side=id[0];
+  if(id==='scale') painScale();
+  if(id.endsWith('drug')) choose(side);
+  if(id.endsWith('conc')) $(side+'now').value='';
+  if(/^[ab](conc|mode|now)$/.test(id)) $(side+'next').value='';
+  if(['age','kg','bp','block','renal','liver','slow','coma'].includes(id)) {
+    $('anext').value=$('bnext').value='';
+  }
+  update();
+});
+$('btnOpenReset').onclick=()=>$('dialog').showModal();
+$('cancel').onclick=()=>$('dialog').close();
+$('clear').onclick=()=>{ $('dialog').close(); init(); };
+init();
+</script></body></html>

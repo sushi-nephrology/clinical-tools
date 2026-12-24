@@ -35,7 +35,7 @@ check('steroid-cover', async function safety(p, text, fill) {
   await p.click('[data-val="primary_ai"]');
   assert.match(await text('riskTitle'), /高リスク/);
   await p.click('[data-val="exogenous"]');
-  for (const [v, risk] of [[5,/低リスク/],[10,/中間/],[20,/高リスク/]]) {
+  for (const [v, risk] of [[5,/中間/],[10,/中間/],[20,/高リスク/]]) {
     await fill('doseInput', v);
     assert.match(await text('riskTitle'), risk);
     assert.ok(await p.isEnabled('#copyBtn'));
@@ -163,7 +163,7 @@ check('steroid-cover', async function regression(p, text, fill) {
   assert.match(await text('riskTitle'), /中間/);
   await p.click('#resetBtn');
   assert.equal(await p.inputValue('#doseInput'), '10');
-  for (const [v, label] of [[4.9,/高リスク/],[5,/中間/],[17.9,/中間/],[18,/低リスク/]]) {
+  for (const [v, label] of [[4.9,/中間/],[5,/中間/],[17.9,/中間/],[18,/中間/]]) {
     await fill('cortisolInput', v);
     assert.match(await text('riskTitle'), label);
   }

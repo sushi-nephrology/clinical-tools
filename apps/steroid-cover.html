@@ -9,7 +9,7 @@
   <meta name="app-categories" content="内分泌,周術期" />
   <meta name="app-description" content="HPA軸抑制リスクとストレス度から周術期・ストレス時のステロイド補充レジメンと注意点を提示します。" />
   <meta name="app-keywords" content="ステロイド カバー 周術期 コルチゾール 副腎不全 HPA PSL HC" />
-  <meta name="app-updated" content="v2.0" />
+  <meta name="app-updated" content="第3C弾" />
   <title>ステロイドカバー計算ツール</title>
   <style>
     :root {
@@ -728,7 +728,7 @@
             </label>
             <label class="chip-label" id="chipTopical">
               <input type="checkbox" id="chkTopical" />
-              高用量吸入・外用、直近2か月の関節内注射、複数経路併用など
+              高用量吸入・外用、直近2か月の関節内注射、複数経路併用・強いCYP3A4阻害薬併用など
             </label>
           </div>
         </div>
@@ -743,7 +743,7 @@
           <span class="input-unit">μg/dL</span>
         </div>
         <label class="chip-label"><input id="sampleOk" type="checkbox" />回復評価の採血条件をすべて確認済み</label>
-        <p class="clinical-help">安定期・生理量まで減量後、朝8〜9時、医師の指示下で最終投与から24時間以上。長時間作用薬・交差反応、睡眠リズム、低Alb・ネフローゼ、エストロゲン等による影響も確認。自己判断で休薬しないでください。</p>
+        <p class="clinical-help">中止を検討できる安定期・生理量まで減量後、朝8〜9時、医師の指示下で最終投与から24時間以上。長時間作用薬・交差反応、睡眠リズム、低Alb・ネフローゼ、エストロゲン等による影響も確認。自己判断で休薬しないでください。自動評価は3週間以上の朝単回でPSL 4〜6、HC 15〜25、mPSL 3〜5 mg/日に限定。</p>
       </div>
     </section>
 
@@ -836,12 +836,6 @@
         </div>
         <div id="riskReason" class="risk-reason"></div>
       </div>
-
-      <!-- 維持量上回り安全チェック警告 -->
-      <div id="maintenanceWarning" class="alert-box danger hidden"></div>
-
-      <!-- 中間リスク・シックデイ等の補足ガイド -->
-      <div id="guidanceNotice" class="alert-box info hidden"></div>
 
       <!-- タイムライン形式レジメン -->
       <div id="timelineContainer" class="timeline"></div>
@@ -940,8 +934,6 @@
         riskBanner: document.getElementById("riskBanner"),
         riskTitle: document.getElementById("riskTitle"),
         riskReason: document.getElementById("riskReason"),
-        maintenanceWarning: document.getElementById("maintenanceWarning"),
-        guidanceNotice: document.getElementById("guidanceNotice"),
         timelineContainer: document.getElementById("timelineContainer"),
         pitfallAlerts: document.getElementById("pitfallAlerts"),
         summaryPreview: document.getElementById("summaryPreview"),
@@ -952,6 +944,7 @@
       };
 
       function fmt(num) {
+        if (num > 0 && num < 0.05) return "0.05未満";
         return Number.isFinite(num) ? (Math.round(num * 10) / 10).toFixed(1) : "—";
       }
 
@@ -992,6 +985,7 @@
           state.drug === "mPSL" && dose >= 3 && dose <= 5;
         if (!sample.checked || !physiologic || !chronic || state.cushing || state.topical ||
             history === "repeat" || state.timing !== "morning") {
+          if (risk.level === "low" && c <= 10) risk = result("intermediate", "曝露歴と検査所見を再確認。");
           risk.reason += " 採血条件未確認または自動評価対象外。コルチゾールは判定に使用せず。";
           return risk;
         }
@@ -1019,7 +1013,7 @@
           const schedule = state.timing === "alternate" ? "投与日の合計量" : "通常の維持量";
           const name = minor && regular && stablePO
             ? "通常量（" + drug + " " + exact(dose) + " mg）"
-            : schedule + "（" + drug + " " + exact(dose) + " mg/日）";
+            : schedule + "（" + drug + " " + exact(dose) + (state.timing === "alternate" ? " mg/投与日）" : " mg/日）");
           add("維持薬の確認", name, regular ? "既投与分と原疾患の治療必要量を確認。" :
             "隔日・夕方・分割では当日の予定と既投与分を確認。全量を朝にまとめない。");
           if (!stablePO && state.timing !== "alternate")
@@ -1038,7 +1032,7 @@
             add("軽度・経口可能", "製剤・投与日・分割方法に応じて当日の総量を個別に確認。自動で倍量にしない。");
           } else {
             const target = regular && state.drug === "PSL" ? "PSL 10 mg" : "HC 40 mg（分割）";
-            add("軽度・経口可能", "当日の総量例は" + target + "。既投与分を含む。追加量ではありません。",
+            add("軽度・経口可能", "抑制を想定した場合の当日の総量例は" + target + "。既投与分を含む。追加量ではありません。",
               "局所麻酔の小手術は術前のタイミングを確認。発熱時は回復まで再評価。経口困難・循環悪化時は緊急対応。");
           }
           return steps;
@@ -1054,7 +1048,7 @@
         } else if (anesthesia.checked || state.stress === "major") {
           add(anesthesia.checked ? "麻酔導入時" : "大手術・重症時",
             (anesthesia.checked ? "導入時" : "大手術は導入時、重症感染で入院時は直ちに") +
-            " HC初回100 mg静注。初回とは別に直ちに200 mg/24時間を持続静注する指針例。",
+            " HC初回100 mg静注。初回とは別に直ちにHC 200 mg/24時間を持続静注する指針例。",
             "維持薬を機械的に加算しない。麻酔科と投与済み分・必要総量を照合。");
           add("再評価", "絶食中は静注を継続し、循環・合併症を再評価。経口再開後は原疾患の必要量を確保。",
             "術後経過良好なら経口でのストレス用量を通常48時間とし、その後の補充を再評価。重症感染では経過で個別化。");
@@ -1082,6 +1076,9 @@
         el.exogenousFields.classList.toggle("hidden", !external);
         byId("sampleFields").classList.toggle("hidden", !external);
         el.doseInput.disabled = stopped;
+        const units = alternate && !stopped ? "mg/投与日" : "mg/日";
+        el.doseInput.nextElementSibling.textContent = units;
+        for (const span of [el.pslEquiv, el.hcEquiv]) span.nextSibling.textContent = " " + units;
         byId("stoppedNote").hidden = !stopped;
         document.querySelector('[aria-label="投与タイミング"]').parentElement.classList.toggle("hidden", stopped);
         document.querySelector('label[for="drugSelect"]').textContent = stopped ? "中止した製剤" :
@@ -1090,7 +1087,7 @@
         const dose = external && !stopped ? el.doseInput.valueAsNumber : 0;
         const psl = dose * drug.pslFactor;
         const hc = dose * drug.hcFactor;
-        const invalidDose = external && !stopped && (!Number.isFinite(hc * 10) || dose <= 0 || psl < 0.05);
+        const invalidDose = external && !stopped && (!Number.isFinite(hc * 10) || dose <= 0 || psl <= 0);
         const invalidLab = external && (el.cortisolInput.validity.badInput || el.cortisolInput.valueAsNumber < 0);
         const invalid = invalidDose || invalidLab;
         el.copyBtn.disabled = invalid;
@@ -1098,8 +1095,6 @@
         byId("emergency").textContent = crisis.checked ? emergencyText + (state.aia ? " NSAIDs過敏喘息あり。製剤選択に注意。" : "") : "";
         el.pslEquiv.textContent = invalidDose ? "—" : fmt(psl);
         el.hcEquiv.textContent = invalidDose ? "—" : fmt(hc);
-        el.maintenanceWarning.classList.add("hidden");
-        el.guidanceNotice.classList.add("hidden");
         el.timelineContainer.textContent = "";
         el.summaryPreview.textContent = "";
         const pitfalls = buildPitfalls();
@@ -1109,7 +1104,7 @@
           el.riskBanner.className = "risk-banner intermediate";
           el.riskTitle.textContent = "判定保留";
           el.riskReason.textContent = invalidDose
-            ? "正の投与量を確認してください。換算表示が0になる微量・数値範囲外は判定できません。"
+            ? "正の投与量を確認してください。数値範囲外は判定できません。"
             : "早朝コルチゾールは0以上で入力。未測定なら空欄にしてください。";
           return;
         }
@@ -1194,7 +1189,7 @@
         state.drug = e.target.value;
         render();
       });
-      el.doseInput.addEventListener("input", () => { sample.checked = false; render(); });
+      el.doseInput.addEventListener("input", () => { clearSample(); render(); });
       el.cortisolInput.addEventListener("input", () => {
         if (!el.cortisolInput.value) sample.checked = false;
         render();
@@ -1213,6 +1208,7 @@
 
       checkBindings.forEach(({ input, key }) => {
         input.addEventListener("change", () => {
+          if (key === "cushing" || key === "topical") sample.checked = false;
           state[key] = input.checked;
           input.closest(".chip-label").classList.toggle("checked", input.checked);
           render();

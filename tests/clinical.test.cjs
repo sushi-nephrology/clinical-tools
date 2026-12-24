@@ -514,3 +514,44 @@ check('steroid-cover', async function adrenalTypes(p, text, fill) {
   await p.click('#resetBtn');
   assert.equal(await p.isChecked('#crisis'), false);
 });
+
+check('steroid-cover', async function nonDailyAndSwitch(p, text, fill) {
+  await p.click('[data-val="alternate"]');
+  await fill('doseInput', 15);
+  assert.match(await text('summaryPreview'), /15\.0 mg\/投与日/);
+  assert.doesNotMatch(await text('summaryPreview'), /15\.0 mg\/日/);
+  await p.selectOption('#drugSelect','HC');
+  assert.equal(await p.inputValue('#doseInput'),'');
+  assert.ok(await p.isDisabled('#copyBtn'));
+  await p.click('[data-val="morning"]');
+  await fill('doseInput', 20);
+  await fill('cortisolInput', 12);
+  await p.check('#sampleOk');
+  assert.match(await text('riskReason'), /回復を示唆/);
+  await p.check('#chkTopical');
+  assert.doesNotMatch(await text('riskReason'), /回復を示唆/);
+  assert.equal(await p.isChecked('#sampleOk'),false);
+  await fill('doseInput', 40);
+  assert.equal(await p.inputValue('#cortisolInput'),'');
+  await p.click('[data-stress="minor"]');
+  assert.match(await text('summaryPreview'), /追加増量は通常不要/);
+  await p.click('[data-val="stopped1y"]');
+  assert.doesNotMatch(await text('summaryPreview'), /通常量を継続|自動再開する/);
+});
+
+check('steroid-cover', async function emergencyOverride(p, text, fill) {
+  await fill('doseInput', 60);
+  await p.click('[data-stress="major"]');
+  assert.match(await text('summaryPreview'), /高用量投与中/);
+  await p.check('#chkCkdHf');
+  await p.check('#crisis');
+  assert.match(await text('summaryPreview'), /副腎クリーゼ.*疑い/);
+  assert.match(await text('summaryPreview'), /100 mg.*200 mg/);
+  assert.match(await text('summaryPreview'), /CKD/);
+  assert.doesNotMatch(await text('summaryPreview'), /高用量投与中|追加増量は通常不要/);
+  await p.uncheck('#crisis');
+  assert.ok(await p.isHidden('#emergency'));
+  await p.click('[data-val="central_ai"]');
+  await p.check('#chkFludro');
+  assert.doesNotMatch(await text('summaryPreview'), /休薬可能/);
+});

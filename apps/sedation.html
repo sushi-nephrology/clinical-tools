@@ -94,9 +94,9 @@ const $ = id => document.getElementById(id);
 const meds = {
   f:['フェンタニル','µg',[10,20,25,50],null,'µg/h と µg/kg/h を併記。10 µg/kg/hを超える候補は単位確認のため非表示。これは推奨量ではありません。術後痛の用量をICU全例に適用しません。長期投与時の蓄積・呼吸抑制、他の鎮静薬との併用に注意。指示上限を確認。'],
   r:['レミフェンタニル','µg',[20,50,100],null,'毎分単位。集中治療の適応がある製剤を確認。肥満時は標準体重を検討。効果消失が速く、終了前に次の鎮痛を確保。終了時の漸減は別手順。'],
-  p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
+  p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%・2%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
   d:['デクスメデトミジン','µg',[4],[0.2,0.7],'国内成人維持量 0.2〜0.7 µg/kg/h。徐脈・低血圧を監視。濃縮製剤の原液と調製後の液を区別。負荷投与は対象外。'],
-  m:['ミダゾラム','mg',[1,5],[0.03,0.18],'国内成人維持開始例 0.03〜0.06、推奨範囲 0.03〜0.18 mg/kg/h。ショック・昏睡は禁忌。活性代謝物の蓄積、覚醒遅延・相互作用に注意。']
+  m:['ミダゾラム','mg',[1,5],[0.03,0.18],'国内成人維持の推奨範囲 0.03〜0.18 mg/kg/h。ショック・昏睡は禁忌。活性代謝物の蓄積、覚醒遅延・相互作用に注意。']
 };
 const options = (arr, label) => '<option value="">'+label+'</option>'+arr.map(([v,s])=>'<option value="'+v+'">'+s+'</option>').join('');
 const seq = (min,max) => Array.from({length:max-min+1},(_,i)=>[min+i,min+i]);
@@ -167,20 +167,20 @@ function bedside(id,k,c,kg,adult,current){
   // Rates below are in mL/h. Only remifentanil is prescribed per minute.
   const w=kg/c;
   const [initial,label,delta,rule]={
-    f:[25/c,'25 µg/h（米UConnの例）',25/c,'25 µg/hずつ・30分間隔の例（米UConn）'],
+    f:[25/c,'25 µg/h（米UConnの例）',25/c,'25 µg/hずつ・30分間隔の例（米UConn）。200 µg/h超の増減例は保留'],
     p:[0.3*w,'0.3 mg/kg/h（国内）',0.3*w,'0.3 mg/kg/hずつ・10分間隔の例（米Ventura）'],
     d:[0.2*w,'0.2 µg/kg/h（国内維持域の下端）',0.1*w,'0.1 µg/kg/hずつ・30分間隔の例（米HRMC）'],
     m:[0.03*w,'0.03〜0.06 mg/kg/h（国内）',0.5/c,'0.5 mg/h幅。米HRMCの増量例の下端（15〜30分後に評価）。減量は同幅での試算のみ'],
     r:[1.5*w,'0.025 µg/kg/min（国内）',1.5*w,'0.1 µg/kg/minまでは最大0.025 µg/kg/minずつ。5分以上の間隔（国内）']
   }[k];
   if(k==='f' && 25/kg>10){start.textContent='投与体重・単位を確認。例を保留。';return;}
-  if(!val(id+'now')&&!$(id+'now').validity.badInput || current===0)
+  if((!val(id+'now')&&!$(id+'now').validity.badInput) || current===0)
     start.textContent='持続開始の目安　'+label+'\n'+(k==='m'?fmt(initial)+'〜':'')+rate(k==='m'?2*initial:initial);
   const range=meds[k][3];
-  const min=range?range[0]*w:0, max=range?range[1]*w:k==='r'?30*w:10*w;
+  const min=range?range[0]*w:0, max=range?range[1]*w:k==='r'?30*w:Math.min(10*w,200/c);
   const eps=1e-9;
   if(current===null && (val(id+'now')||$(id+'now').validity.badInput) || current>0 && (current<min-eps||current>max+eps)){
-    step.textContent='現在流量が範囲外。入力・指示を確認。増減例を保留。';return;
+    step.textContent='現在流量が例示範囲外。入力・指示を確認。増減例を保留。';return;
   }
   const high=k==='r'&&current>=6*w-eps;
   if(!current){

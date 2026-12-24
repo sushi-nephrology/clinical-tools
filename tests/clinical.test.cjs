@@ -555,3 +555,87 @@ check('steroid-cover', async function emergencyOverride(p, text, fill) {
   await p.check('#chkFludro');
   assert.doesNotMatch(await text('summaryPreview'), /休薬可能/);
 });
+
+check('abg-analyzer', async function venous(p, text, fill) {
+  await p.click('[data-case="sepsis_lowalb"]');
+  const memo = () => p.inputValue('#chartSummary');
+  assert.match(await memo(), /P\/F 180/);
+  await p.click('#segVBG');
+  assert.match(await memo(), /PvCO2/);
+  assert.match(await memo(), /代償判定を保留/);
+  assert.match(await memo(), /cAG 16\.5/);
+  assert.doesNotMatch(await memo(), /P\/F|A-aDO2|呼吸性|混合性|PaCO2/);
+  assert.doesNotMatch(await text('bostonContent'), /Winter|PaCO2/);
+  assert.equal(await p.inputValue('#inPo2'), '');
+  await p.click('#segABG');
+  assert.equal(await p.inputValue('#inPco2'), '');
+  assert.equal(await memo(), '');
+  assert.ok(await p.isDisabled('#btnCopy'));
+  await fill('inPco2', 26);
+  assert.doesNotMatch(await memo(), /P\/F/);
+});
+
+check('abg-analyzer', async function oxygenContext(p, text, fill) {
+  await p.click('[data-case="sepsis_lowalb"]');
+  const memo = () => p.inputValue('#chartSummary');
+  assert.match(await memo(), /室内気の年齢/);
+  assert.doesNotMatch(await text('optionResultsContent'), /中等症|重症低酸素|正常範囲/);
+  if (!await p.isVisible('#inFio2')) await p.click('[data-acc="accOxy"]');
+  await fill('inFio2', 0.21);
+  await fill('inPo2', 180);
+  assert.match(await memo(), /負のA-a/);
+  await fill('inPo2', 0);
+  assert.ok(await p.isDisabled('#btnCopy'));
+  await fill('inPo2', 80);
+  await fill('inPh', 7.1);
+  assert.match(await text('consistencyAlert'), /再確認/);
+  assert.ok(await p.isDisabled('#btnCopy'));
+  assert.equal(await memo(), '');
+  await fill('inPh', 7.42);
+  assert.ok(await p.isEnabled('#btnCopy'));
+});
+
+check('acs-checklist', async function strategy(p, text, fill) {
+  const panel = () => text('heparinCalcPanel');
+  await fill('patientWeight', 100);
+  assert.doesNotMatch(await panel(), /6,000|7,000/);
+  await p.selectOption('#ufhStrategy', 'initial');
+  await p.selectOption('#priorAC', 'none');
+  assert.doesNotMatch(await panel(), /4,000/);
+  await p.selectOption('#ufhSafety', 'clear');
+  assert.match(await panel(), /4,000.*1,000/);
+  await fill('patientWeight', 50);
+  assert.match(await panel(), /3,000.*600/);
+  await p.selectOption('#ufhStrategy', 'pci');
+  assert.match(await panel(), /3,500.*5,000/);
+  await p.selectOption('#priorAC', 'yes');
+  assert.match(await panel(), /ACT/);
+  assert.doesNotMatch(await panel(), /3,500/);
+  await p.selectOption('#priorAC','none');
+  await p.selectOption('#ufhSafety','risk');
+  assert.doesNotMatch(await panel(), /3,500/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  for (const id of ['ufhSafety','priorAC','ufhStrategy']) assert.equal(await p.inputValue('#'+id),'');
+});
+
+check('acs-checklist', async function safetyContext(p, text, fill) {
+  const badge = () => text('nitrateStatusBadge');
+  for (const id of ['bpRight','bpLeft']) await fill(id,100);
+  await fill('vitalHr',75);
+  for (const id of ['chkPde5','chkRvInfarct']) await p.selectOption('#'+id,'no');
+  assert.match(await badge(), /未確認/);
+  await p.selectOption('#rio','yes');
+  assert.match(await text('nitrateSafetyPanel'), /リオシグアト/);
+  assert.match(await badge(), /禁忌/);
+  await p.selectOption('#rio','no');
+  await fill('baselineSbp',130);
+  assert.match(await badge(), /該当なし/);
+  await fill('baselineSbp',131);
+  assert.match(await text('nitrateSafetyPanel'), /30 mmHg/);
+  await fill('vitalSpo2',90);
+  assert.match(await text('oxygenStatusBadge'), /ルーチン不要/);
+  await p.click('#btnOpenReset');
+  await p.click('#btnConfirmReset');
+  for (const id of ['rio','baselineSbp']) assert.equal(await p.inputValue('#'+id),'');
+});

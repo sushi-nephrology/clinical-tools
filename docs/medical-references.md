@@ -84,3 +84,20 @@
 - [ACC/AHA 2025](https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309)の未分画ヘパリン参考換算。非血栓溶解の初期治療では60単位/kg（上限4,000）と12単位/kg/時（上限1,000）、以降aPTT等で調整。先行抗凝固のないPCI時は70〜100単位/kgをACT管理下で使用する場面に限定。[JCS](https://www.jstage.jst.go.jp/article/circj/83/5/83_CJ-19-0133/_html/-char/en)も参照。両案を加算しない。透析時のヘパリン等を含む先行抗凝固、[出血・HIT歴](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3041c04-0ea8-4d36-81ce-c5091c906316)等は個別判断。院内の初回量・製剤・追加投与・検査目標の確認が必要。
 - 架空例50 kgで初期3,000単位と600単位/時、PCI時3,500〜5,000単位。100 kgの初期は両方上限。先行投与あり・未確認は初回量なし。解離警告時はアスピリンとヘパリンの用量を隠す。警告がなくても解離を否定できない。
 - ACC/AHAのSpO₂ 90%境界はACSのみを理由とする酸素投与の目安。他の適応を別途評価。硝酸薬は収縮期血圧90未満、平時から30 mmHg超低下、右室梗塞、PDE5阻害薬等を確認。[国内製剤情報](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00052507)のリオシグアト、[ESC 2023](https://academic.oup.com/ehjacc/article/13/1/55/7280662)の重症AS・著明な徐脈や頻脈も参照。心拍数50未満・100超は再評価を促す運用上の目安。全禁忌を網羅せず、投与可否を保証しない。
+
+## 成人の呼吸管理・気管挿管（2026-12-24、医師確認待ち）
+
+### 人工呼吸器
+
+- [ARDSNet原表](https://icu.smhs.gwu.edu/sites/g/files/zaskib1161/files/2025-01/ardsnet_protocol_card.pdf)のPBW式と低・高PEEP表を照合。表は組み合わせの例。低PEEP表のFiO₂ 1.0では18〜24を2刻みで表示。性別の既定値を撤去。170 cmなら男性66.016 kg、女性61.516 kg、6 mL/kgで396、369 mL。成人の侵襲的人工呼吸のみ。身長100〜230 cm、PBW 25 kg未満は保留。
+- [ATS 2024](https://doi.org/10.1164/rccm.202311-2011ST)、[AARC 2024](https://www.aarc.org/wp-content/uploads/2024/10/patient-ventilator-assessment-aarc-cpg.pdf)。ARDSのVtは4〜8 mL/kg PBW、Pplat 30未満を目標に評価。4 mL/kg未満を適正とする旧表示を撤去。ΔP 15は警告用。受動換気での実測総PEEPを必要とし、圧の矛盾時は差分を保留。Vt 420、Pplat 22、総PEEP 8ならΔP 14、Cstat 30。設定PEEPを総PEEPの代用にしない。
+- FiO₂ 40を誤って実数として扱いPaO₂ 80でP/F 2となる旧動作を再現。0.21〜1に制限し0.4なら200。P/F単独でARDS重症度や治療を決めない。設定例の反映で旧条件の圧・ABGを消去。目標PaCO₂は個別入力。RR試算はVt・死腔・CO₂産生一定の近似。慢性高CO₂等では保留。
+- [AARCのSBT指針](https://www.aarc.org/wp-content/uploads/2023/11/CPG2024SpontaneousBreathingTrial.pdf)。RR 21、Vt 200 mLならRSBI 105。単独の成功・失敗予測を撤去。病態別のRR、酸素、PEEP、離脱チェックは原案の運用例で、全疾患共通の推奨値ではない。
+
+### 成人RSI
+
+- [SCCM 2023](https://www.sccm.org/clinical-resources/guidelines/guidelines/guidelines-rapid-sequence-intubation)、[RSII総説](https://pmc.ncbi.nlm.nih.gov/articles/PMC9669739/)、[救急気道管理](https://pmc.ncbi.nlm.nih.gov/articles/PMC6773646/)。原案は小児年齢・上限外体重でも成人量を表示。18〜120歳、体重・身長・収縮期血圧・脈拍および確認欄を必須化。BMI 30以上は投与体重を個別評価。年齢やSI等での減量幅は原案の参考例。全薬剤の承認用法を保証しない。入力・濃度・リスク変更時は換算を保留し再確認。
+- [ロクロニウム国内製剤](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00066890)。60 kg、10 mg/mLで国内通常0.6 mg/kgは36 mg、3.6 mL。上限0.9 mg/kg。海外例1〜1.2 mg/kg（60〜72 mg）は上限超過を表示し院内手順確認時のみ。国内通常量で海外RSI例の発現時間を保証しない。
+- [ケタラール静注](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00058297)の禁忌に留意。収縮期160以上、頭蓋内圧等のリスク選択時は換算保留。拡張期、痙攣歴等は手動確認。ショック時のプロポフォール自動用量と昇圧薬の急速静注希釈表を撤去。60 kgの標準例でフェンタニル60〜120 µg、10 µg/mLなら6〜12 mL、50 µg/mLなら1.2〜2.4 mL。表示は小数2桁までの換算で、シリンジでの丸めは別途確認。
+- [スキサメトニウム](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068042)はK未入力・5以上、リスク・腎肝障害・確認不足で換算保留。5は本ツールの注意値。[スガマデクス](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/170050_3929409A1023_1_13)は筋弛緩深度と緊急回復を区別。腎肝障害チェック時の保留は本ツールの制限。16 mg/kgはロクロニウム挿管用量投与直後の緊急回復に限る。[困難気道](https://pmc.ncbi.nlm.nih.gov/articles/PMC4650961/)では拮抗を待って酸素化・緊急気道確保を遅らせない。[PUMA](https://doi.org/10.1111/anae.15817)の持続呼気CO₂確認を参照。
+- 医師確認事項は製剤・希釈、鎮静薬の範囲と減量、投与体重、重度腎障害・透析時の個別判断、困難気道対応の施設手順。静的解説の全項目・実機・実患者は未検証。

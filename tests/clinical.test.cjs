@@ -754,6 +754,38 @@ test('portal includes all six local tools without chart export', () => {
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
+    for (const [,href] of body.matchAll(/href="(\.[^"]+\.html)"/g))
+      assert.ok(fs.existsSync('apps/'+href),f+' -> '+href);
     assert.doesNotMatch(body,/カルテ|コピー|clipboard|execCommand|chartSummary|summaryPreview/i);
+  }
+});
+
+check('ventilator', async function lowerBound(p,text,fill) {
+  await p.click('#sexMale');
+  await fill('heightInput',152.4);
+  await fill('curVt',199);
+  assert.match(await text('mVtPbwBadge'), /低値/);
+  await fill('curVt',200);
+  assert.doesNotMatch(await text('mVtPbwBadge'), /低値/);
+  await fill('curRr',16);
+  await fill('abgPaco2',50);
+  await fill('targetPaco2',40);
+  assert.match(await text('mTargetRrVal'),/20/);
+  await p.check('#flagChronicCo2');
+  assert.equal(await text('mTargetRrVal'),'—');
+});
+
+test('portal search and guide navigation offline', async t => {
+  const p = await browser.newPage({viewport:{width:390,height:844},offline:true});
+  t.after(()=>p.close());
+  p.setDefaultTimeout(4000);
+  await p.goto(pathToFileURL('index.html').href);
+  assert.equal(await p.locator('a.app-card').count(),6);
+  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator']]) {
+    await p.fill('#searchInput',term);
+    await p.click('a.app-card[href="./apps/'+app+'.html"]');
+    assert.ok(await p.isVisible('#btnOpenReset'));
+    await p.click('a.portal-back-link');
+    assert.ok(await p.isVisible('#searchInput'));
   }
 });

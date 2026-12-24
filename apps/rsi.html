@@ -1245,7 +1245,7 @@
         </div>
 
         <div class="alert-box alert-warning alert-hidden" id="acidosisPrepAlert">
-          ⚠ <strong>高度代謝性アシドーシス注意：</strong>無呼吸時間の最小化が生命線です。重度アシデミア（pH &lt; 7.1〜7.2等）では筋弛緩中の完全無呼吸でpHが急落し心停止に至るリスクがあるため、BVM穏やかな補助換気またはDSI/覚醒下挿管も専門医と検討し、挿管後は<strong>挿管前以上の分時換気量（過換気）</strong>を即座に維持してください。
+          ⚠ <strong>高度代謝性アシドーシス注意：</strong>無呼吸時間の最小化が生命線です。重度アシデミア（pH &lt; 7.1〜7.2等）では筋弛緩中の完全無呼吸でpHが急落し心停止に至るリスクがあるため、BVM穏やかな補助換気またはDSI/覚醒下挿管も専門医と検討し、挿管前の代償換気を踏まえ、過膨張や圧上昇を避けながら換気量を確保し、早期にABGを再検。
         </div>
         <div class="alert-box alert-danger alert-hidden" id="difficultPrepAlert">
           🚨 <strong>気道困難予測：</strong>鎮静・筋弛緩前に必ず麻酔科／救急科の応援を要請してください。自発呼吸を残す<strong>覚醒下ファイバー挿管</strong>の適応を検討し、Plan B（声門上器具）・Plan C（2人法BVM）・Plan D（輪状甲状靭帯切開）の物品を事前開封せず即使用できる位置に置いてください。
@@ -1443,8 +1443,8 @@
           <label class="check-item">
             <input type="checkbox" class="task-check">
             <div class="check-content">
-              <div class="check-title">波形カプノグラフィ（EtCO₂）の持続波形を確認（6換気以上）</div>
-              <div class="check-sub">食道挿管除外の最重要所見（心停止時は低波形〜無波形の可能性あり、喉頭視認・聴診と総合判断）</div>
+              <div class="check-title">波形カプノグラフィ（EtCO₂）の持続波形を確認（呼気で上昇し吸気で下降、持続性・振幅も評価）</div>
+              <div class="check-sub">持続する呼気CO₂を確認できなければ、心停止中も食道挿管を直ちに除外。聴診だけで判断せず、機器・換気を確認し、原則抜管して再酸素化。抜管自体が危険なら直ちに別法で位置確認。</div>
             </div>
           </label>
           <label class="check-item">
@@ -1494,6 +1494,7 @@
           </div>
         </div>
         <div class="alert-box alert-info alert-hidden" id="ventScenarioNote"></div>
+        <a class="inline-link" href="./ventilator.html">人工呼吸器 初期設定・調整ガイドを開く →</a>
       </div>
     </section>
 
@@ -1701,13 +1702,13 @@
           (x.labels[0]?.textContent || x.id) + ' は ' + x.min + '〜' + x.max + (x.step === '1' ? ' の整数' : '') + ' で入力してください。').join(' ');
         updateProgress();
 
-        const w = parseFloat(el.weightInput.value);
-        const h = parseFloat(el.heightInput.value);
-        const age = parseFloat(el.ageInput.value);
-        const sbp = parseFloat(el.sbpInput.value);
-        const hr = parseFloat(el.hrInput.value);
-        const spo2 = parseFloat(el.spo2Input.value);
-        const k = parseFloat(el.kInput.value);
+        const w = el.weightInput.validity.valid ? el.weightInput.valueAsNumber : NaN;
+        const h = el.heightInput.validity.valid ? el.heightInput.valueAsNumber : NaN;
+        const age = el.ageInput.validity.valid ? el.ageInput.valueAsNumber : NaN;
+        const sbp = el.sbpInput.validity.valid ? el.sbpInput.valueAsNumber : NaN;
+        const hr = el.hrInput.validity.valid ? el.hrInput.valueAsNumber : NaN;
+        const spo2 = el.spo2Input.validity.valid ? el.spo2Input.valueAsNumber : NaN;
+        const k = el.kInput.validity.valid ? el.kInput.valueAsNumber : NaN;
 
         const hasW = !isNaN(w) && w > 0;
         const hasH = !isNaN(h) && h >= 100;
@@ -1806,8 +1807,8 @@
             el.badgeK.className = 'badge badge-danger';
             el.badgeK.textContent = `🚨 K ${k} mEq/L（スキサメトニウム回避）`;
           } else {
-            el.badgeK.className = 'badge badge-success';
-            el.badgeK.textContent = `✓ K ${k} mEq/L`;
+            el.badgeK.className = 'badge badge-neutral';
+            el.badgeK.textContent = `K ${k} mEq/L`;
           }
         } else {
           el.badgeK.style.display = 'none';
@@ -2081,7 +2082,7 @@
           sex = btn.dataset.sex;
           el.sexMale.classList.toggle('active', sex === 'male');
           el.sexFemale.classList.toggle('active', sex === 'female');
-          evaluateAll();
+          revoke();
         });
       });
 

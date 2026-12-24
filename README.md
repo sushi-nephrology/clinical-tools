@@ -8,6 +8,10 @@
 | [ACS](apps/acs-checklist.html) | 初期対応、硝酸薬の確認、体重換算 |
 | [循環作動薬](apps/gamma-calc.html) | γとmL/hの相互換算 |
 | [ステロイド](apps/steroid-cover.html) | HPA軸リスクと補充案 |
+| [人工呼吸器](apps/ventilator.html) | 成人のPBW・初期設定例・肺力学・離脱評価 |
+| [緊急気管挿管](apps/rsi.html) | 成人RSIの準備・薬剤参考換算・挿管後確認 |
+
+カルテ用の文章生成・コピー機能は全ツールで使用しません。
 
 ## 開発と検証
 

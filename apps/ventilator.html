@@ -1178,7 +1178,7 @@
         </details>
 
         <div class="link-row">
-          <a class="inline-link" href="./rsi-intubation.html">緊急気管挿管（RSI）ガイドを開く →</a>
+          <a class="inline-link" href="./rsi.html">緊急気管挿管（RSI）ガイドを開く →</a>
           <a class="inline-link" href="./abg-analyzer.html">血液ガス・酸塩基平衡 統合解釈を開く →</a>
         </div>
       </div>
@@ -1786,11 +1786,6 @@
           });
           tr.appendChild(tdP);
 
-          // 行タップ時は先頭の推奨PEEP候補を反映
-          tr.addEventListener('click', () => {
-            applyArdsPair(row.fio2, row.peeps[0]);
-          });
-
           el.ardsTableBody.appendChild(tr);
         });
       }
@@ -1950,7 +1945,10 @@
         // 1. 実測 Vt / PBW
         if (curVt !== null && pbw !== null) {
           const vtPerKg = curVt / pbw;
-          if (vtPerKg > 8.0) {
+          if (vtPerKg < 4) {
+            setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'warn', '低値・要確認', vtPerKg.toFixed(2) + ' mL/kg', '意図した設定か確認');
+            actions.push('Vtが4 mL/kg PBW未満です。実測呼気量・リーク・換気量と血液ガスを再評価。');
+          } else if (vtPerKg > 8.0) {
             setMetric(el.mVtPbw, el.mVtPbwBadge, el.mVtPbwVal, el.mVtPbwDesc, 'danger', '過大警告', `${vtPerKg.toFixed(1)} mL/kg`, '8 mL/kg PBWを超過しています');
             actions.push(`Vtが ${vtPerKg.toFixed(1)} mL/kg PBW と過大です。肺保護のため 6〜8 mL/kg（${Math.round(pbw * 6)}〜${Math.round(pbw * 8)} mL）へ減量を検討してください。`);
           } else if (currentPresetKey === 'ards' && vtPerKg > 6.5) {
@@ -1976,11 +1974,11 @@
         if (pPlat !== null && effectivePeepTot !== null) {
           dp = pPlat - effectivePeepTot;
           if (dp >= 15) {
-            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'danger', '高値警告', `${dp.toFixed(1)} cmH₂O`, `目標 < 15 `);
+            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'danger', '高値警告', `${dp.toFixed(1)} cmH₂O`, `15 cmH₂Oは注意の目安`);
             majorAlerts.push(`ΔP ${dp.toFixed(1)} cmH₂O（≥15）`);
             actions.push('ΔP高値。測定条件、Vt、PEEPと循環への影響を再評価。15は注意の目安です。');
           } else if (dp >= 0) {
-            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'ok', '肺保護目標内', `${dp.toFixed(1)} cmH₂O`, `目標 < 15 `);
+            setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'ok', '参考値', `${dp.toFixed(1)} cmH₂O`, `15 cmH₂Oは注意の目安`);
           } else {
             setMetric(el.mDp, el.mDpBadge, el.mDpVal, el.mDpDesc, 'warn', '値要確認', `${dp.toFixed(1)} cmH₂O`, 'Pplat < PEEPtot になっています');
           }
@@ -1993,9 +1991,9 @@
           if (pPlat > 30) {
             setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'danger', '上限超過', `${pPlat.toFixed(1)} cmH₂O`, '肺損傷リスク：Vt減量・原因検索');
             majorAlerts.push(`Pplat ${pPlat.toFixed(1)} cmH₂O（>30）`);
-            actions.push(`Pplatが ${pPlat.toFixed(1)} cmH₂O（>30）です。Vtを1 mL/kgずつ減量し、気胸・無気肺・胸壁硬化・腹圧上昇を評価してください。`);
+            actions.push(`Pplatが ${pPlat.toFixed(1)} cmH₂O（>30）です。Vt・測定条件を確認し、気胸・無気肺・胸壁硬化・腹圧上昇を評価してください。`);
           } else if (pPlat >= 28) {
-            setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'warn', '上限付近', `${pPlat.toFixed(1)} cmH₂O`, '30 cmH₂O以下に維持');
+            setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'warn', '上限付近', `${pPlat.toFixed(1)} cmH₂O`, 'ARDSでは30 cmH₂O未満を目標に確認');
           } else {
             setMetric(el.mPplat, el.mPplatBadge, el.mPplatVal, el.mPplatDesc, 'ok', '適正', `${pPlat.toFixed(1)} cmH₂O`, '肺保護上限（≤30）以内');
           }
@@ -2179,10 +2177,8 @@
         const pbw = calcPbw(numOrNull(el.heightInput));
         if (pbw === null || pbw < 25) return;
         clearMeasurements();
-        {
-          const factor = (preset.vtMin + preset.vtMax) / 2;
-          el.curVt.value = String(Math.round(pbw * factor));
-        }
+        const factor = (preset.vtMin + preset.vtMax) / 2;
+        el.curVt.value = String(Math.round(pbw * factor));
         el.curRr.value = String(Math.round((preset.rrMin + preset.rrMax) / 2));
         el.curPeep.value = String(el.flagShock.checked && currentPresetKey === 'edema' ? 5 : preset.peepDefault);
         el.curFio2.value = String(preset.fio2Default);

@@ -69,3 +69,18 @@
 - 全身・区域麻酔または高度ストレスで補充を要する場合、初回HC 100 mgと後続200 mg/24時間を分離。従来の中等度手術一律50 mg案を撤回。低用量の実務案もあるため、麻酔・絶食時間・既投与量を確認し院内手順を優先。PSL 50 mg/日、HC 200 mg/日相当以上やDEX 6 mg以上は別途個別照合。重複加算しない。経口再開後48時間の記載は合併症のない術後の目安。
 - [原発性](https://www.endocrine.org/clinical-practice-guidelines/primary-adrenal-insufficiency)と[中枢性 §2.4](https://www.endocrine.org/clinical-practice-guidelines/hormone-replacement-in-hypopituitarism)を区別。換算値によるフルドロコルチゾンの休薬指示を廃止。[副腎クリーゼ](https://www.endocrinology.org/clinical-practice/clinical-guidance/adrenal-crisis/)疑いでは通常案より緊急対応を優先。入力不備時はコピー不可でも緊急表示を維持。
 - 架空例の境界・期待値は tests/clinical.test.cjs。スマートフォン幅とPC幅のChromeを対象。実機Safari、院内製剤・麻酔科手順、検査室の測定法は別途確認。
+
+## 第3D弾（2026-12-24 照合、医師レビュー待ち）
+
+### 血液ガス
+
+- [Bloomらの系統的レビュー](https://pubmed.ncbi.nlm.nih.gov/23903783/)で末梢静脈血と動脈血のPCO₂には個人差が大きい。PvCO₂は実測値として残し、動脈血を前提とした代償・呼吸性・混合性判定と酸素化評価を保留。静脈血でも電解質由来の指標は残す。採血部位、循環状態、同時採血かを確認。
+- [酸塩基評価](https://www.merckmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders)の整合性確認では同一検体の実測pHとPCO₂・actual HCO₃からの計算値を比較。差の絶対値0.04以上は既存の入力確認用の目安。診断閾値ではない。生化学の総CO₂やstandard HCO₃との取り違えを確認。再入力まで判定とコピーを停止。
+- [肺胞気式](https://www.msdmanuals.com/professional/pulmonary-disorders/tests-of-pulmonary-function-pft/measurement-of-gas-exchange)は海面気圧、呼吸商0.8の近似。A-aの年齢目安は室内気のみ。推定FiO₂や負値は要確認。[ARDSの定義](https://pubmed.ncbi.nlm.nih.gov/37487152/)には経過・画像・呼吸補助条件等も必要。P/F単独の重症度表示を削除。[浸透圧ギャップ](https://pubmed.ncbi.nlm.nih.gov/8433417/)のみで中毒を除外しない。
+- 架空例 sepsis_lowalb でP/F 180、静脈血に変更後は補正AG 16.5を維持しP/Fを消去。pH 7.10、PCO₂ 26、HCO₃ 16.5の組合せでコピー停止。
+
+### 成人ACS
+
+- [ACC/AHA 2025](https://www.ahajournals.org/doi/10.1161/CIR.0000000000001309)の未分画ヘパリン参考換算。非血栓溶解の初期治療では60単位/kg（上限4,000）と12単位/kg/時（上限1,000）、以降aPTT等で調整。先行抗凝固のないPCI時は70〜100単位/kgをACT管理下で使用する場面に限定。[JCS](https://www.jstage.jst.go.jp/article/circj/83/5/83_CJ-19-0133/_html/-char/en)も参照。両案を加算しない。透析時のヘパリン等を含む先行抗凝固、[出血・HIT歴](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a3041c04-0ea8-4d36-81ce-c5091c906316)等は個別判断。院内の初回量・製剤・追加投与・検査目標の確認が必要。
+- 架空例50 kgで初期3,000単位と600単位/時、PCI時3,500〜5,000単位。100 kgの初期は両方上限。先行投与あり・未確認は初回量なし。解離警告時はアスピリンとヘパリンの用量を隠す。警告がなくても解離を否定できない。
+- ACC/AHAのSpO₂ 90%境界はACSのみを理由とする酸素投与の目安。他の適応を別途評価。硝酸薬は収縮期血圧90未満、平時から30 mmHg超低下、右室梗塞、PDE5阻害薬等を確認。[国内製剤情報](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00052507)のリオシグアト、[ESC 2023](https://academic.oup.com/ehjacc/article/13/1/55/7280662)の重症AS・著明な徐脈や頻脈も参照。心拍数50未満・100超は再評価を促す運用上の目安。全禁忌を網羅せず、投与可否を保証しない。

@@ -869,6 +869,12 @@ check('sedation',async function organRisk(p,text,fill) {
   assert.match(await text('brisk'),/徐脈/);
   await p.selectOption('#bmode','rate');
   await fill('bnext',10.5);
+  assert.doesNotMatch(await text('bresult'),/候補/);
+  assert.match(await text('bwarning'),/徐脈/);
+  await p.uncheck('#slow');
+  await fill('bnext',10.5);
+  assert.ok(await p.isVisible('#breview'));
+  await p.check('#back');
   assert.match(await text('bresult'),/0\.4 µg\/kg\/h.*0\.7 µg\/kg\/h/);
   assert.equal(await text('bwarning'),'');
   await drip(p,fill,'b','m',1,3);
@@ -1380,4 +1386,114 @@ check('rsi',async function ketamineAndRv(p,text,fill) {
   assert.equal(await p.inputValue('#ketSafety'),'');
   assert.equal(await text('globalAlertText'),'');
   assert.equal(await text('ventScenarioNote'),'');
+});
+
+check('sedation',async function manualSafety(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'b','p',10,3);
+  await p.selectOption('#bp','shock');
+  for (const [mode,v] of [['kg',2],['rate',12],['up',9]]) {
+    await p.selectOption('#bmode',mode);
+    await fill('bnext',v);
+    assert.match(await text('bresult'),/現在.*3 mL\/h/);
+    assert.doesNotMatch(await text('bresult'),/候補|12 mL\/h/);
+    assert.match(await text('bwarning'),/ショック/);
+    assert.ok(await p.isHidden('#breview'));
+  }
+  await p.selectOption('#bmode','down');
+  await fill('bnext',1);
+  assert.match(await text('bresult'),/候補.*2 mL\/h/);
+  await p.selectOption('#bp','stable');
+  await p.selectOption('#bmode','rate');
+  await fill('bnext',4.5);
+  assert.match(await text('bresult'),/候補/);
+  await fill('bnext',12);
+  assert.match(await text('bchange'),/300%/);
+  assert.doesNotMatch(await text('bresult'),/候補/);
+  await p.check('#back');
+  assert.match(await text('bresult'),/12 mL\/h.*300%/);
+  await fill('bnext',11);
+  assert.ok(!await p.isChecked('#back'));
+  assert.doesNotMatch(await text('bresult'),/候補/);
+  await p.selectOption('#block','yes');
+  await fill('bnext',4);
+  assert.match(await text('bchange'),/筋弛緩/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('#btnOpenReset');
+  await p.click('#clear');
+  assert.ok(await p.isHidden('#breview'));
+  assert.equal(await text('bresult'),'');
+});
+
+check('sedation',async function fentanylUnits(p,text,fill) {
+  await ventilated(p,fill);
+  await drip(p,fill,'a','f',10,15);
+  await fill('anext',4);
+  assert.match(await text('awarning'),/200 µg\/h/);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await p.selectOption('#amode','hour');
+  await fill('anext',200);
+  assert.match(await text('aresult'),/候補.*20 mL\/h.*200 µg\/h/);
+  await fill('anext',201);
+  assert.doesNotMatch(await text('aresult'),/候補/);
+  await p.selectOption('#amode','kg');
+  assert.equal(await p.inputValue('#anext'),'');
+  await fill('anext',2.5);
+  assert.match(await text('aresult'),/150 µg\/h.*流量変更なし/);
+});
+
+check('gamma-calc', async function simultaneousUnits(p,text,fill) {
+  await fill('weightInput',60);
+  await fill('gammaInput',0.1);
+  assert.match(await text('unitSummary'),/60 kg.*0\.1 γ.*6 µg\/min.*0\.36 mg\/h.*6 mL\/h/);
+  assert.match(await text('weightReview'),/体重変更/);
+  await p.click('#tabMlToGamma');
+  await fill('weightInput',50);
+  assert.match(await text('unitSummary'),/0\.12 γ.*6 µg\/min.*6 mL\/h/);
+  await fill('rateInput','');
+  assert.equal(await text('unitSummary'),'');
+  await p.click('#tabGammaToMl');
+  await p.click('[data-id="ad"]');
+  await p.selectOption('#indication','brady');
+  await fill('gammaInput',5);
+  await fill('weightInput','');
+  assert.match(await text('unitSummary'),/固定量.*5 µg\/min.*0\.3 mg\/h/);
+  assert.doesNotMatch(await text('unitSummary'),/γ/);
+  assert.ok(await p.isHidden('#weightReview'));
+  await fill('weightInput',50);
+  await p.click('[data-id="ntg"]');
+  assert.equal(await p.inputValue('#gammaInput'),'0.05');
+  assert.equal(await text('resultBig'),'0.30');
+  await p.click('#ntgHigh');
+  assert.equal(await text('resultBig'),'0.60');
+  await p.selectOption('#indication','angina');
+  assert.equal(await text('unitSummary'),'');
+  await p.click('#ntgLow');
+  assert.equal(await p.inputValue('#gammaInput'),'0.1');
+  await p.click('#ntgHigh');
+  assert.equal(await p.inputValue('#gammaInput'),'0.2');
+  await p.click('[data-id="mil"]');
+  assert.match(await text('routeNote'),/残腎機能/);
+  await p.click('#tabMlToGamma');
+  await resetGuide(p);
+  assert.equal(await text('resultBig'),'2.50');
+  assert.match(await text('routeNote'),/漏出/);
+  assert.ok(await p.isHidden('#ntgChoices'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+check('gamma-calc',async function tinyRates(p,text,fill) {
+  await fill('gammaInput',0.00001);
+  assert.match(await text('resultBig'),/未満/);
+  await p.click('#tabMlToGamma');
+  assert.equal(await p.inputValue('#rateInput'),'');
+  assert.equal(await text('unitSummary'),'');
+  await fill('rateInput',0.0001);
+  assert.match(await text('resultBig'),/桁確認/);
+  await p.click('#tabGammaToMl');
+  assert.equal(await p.inputValue('#gammaInput'),'');
+  assert.equal(await text('resultBig'),'—');
+  await fill('gammaInput',0);
+  await p.click('#tabMlToGamma');
+  assert.equal(await p.inputValue('#rateInput'),'0');
 });

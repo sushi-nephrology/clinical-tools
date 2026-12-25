@@ -82,6 +82,7 @@ nav{justify-content:flex-start;margin:20px 0}summary{color:#164973}details p{mar
 <details><summary>換算式・適用範囲・参考資料</summary>
 <p>時間量 ＝ 流量 × 濃度。体重当たり毎時量 ＝ 時間量 ÷ 投与体重。毎分量への変換はさらに60で割ります。逆算は逆の順です。比較は同じ製剤・同じ濃度の場合のみ。</p>
 <p>値は表示用に小数第4位まで丸めます。入力範囲は計算上の制限です。参考範囲内でも安全性を保証しません。禁忌、相互作用、施設の手順を別途確認してください。</p>
+<p>2026年12月26日確認　<a href="https://www.uptodate.com/contents/sedative-analgesia-in-ventilated-adults-management-strategies-agent-selection-monitoring-and-withdrawal">UpToDate 人工呼吸中の鎮痛・鎮静</a>。増減例の間隔は反復指示ではありません。変更直後から血圧・心拍・呼吸を監視し、悪化時は予定時刻を待たず再評価してください。</p>
 <p>参照　日本集中治療医学会 J-PAD、SCCM PADIS 2018・2025、各製剤の国内電子添文（2026年12月照合）。用量と変更幅は医師が決定します。</p>
 <p>国内電子添文　<a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068271">フェンタニル</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00066143">レミフェンタニル</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068388">プロポフォール1%</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00068390">2%</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00067723">デクスメデトミジン</a> ／ <a href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00051314">ミダゾラム</a></p>
 <p>米国施設の例　<a href="https://health.uconn.edu/policies/wp-content/uploads/sites/28/2023/08/IV-Medication-Guidelines.pdf#page=81">UConn（フェンタニル）</a> ／ <a href="https://hca.venturacounty.gov/hospitals/wp-content/uploads/sites/18/2025/12/20230528_ICU.23_Attachment_A_Adult_IV_titration_final.pdf">Ventura（プロポフォールの調整幅）</a> ／ <a href="https://xconnect.adventisthealthcare.com/hmcpolicies/HRMC/Pharmacy/PN.04.pdf#page=4">HRMC（デクスメデトミジン・ミダゾラムの調整幅）</a>。各施設の用量幅を選択濃度で換算。国内承認用法や院内標準を意味しません。</p>
@@ -92,7 +93,7 @@ nav{justify-content:flex-start;margin:20px 0}summary{color:#164973}details p{mar
 'use strict';
 const $ = id => document.getElementById(id);
 const meds = {
-  f:['フェンタニル','µg',[10,20,25,50],null,'µg/h と µg/kg/h を併記。10 µg/kg/hを超える候補は単位確認のため非表示。これは推奨量ではありません。術後痛の用量をICU全例に適用しません。長期投与時の蓄積・呼吸抑制、他の鎮静薬との併用に注意。指示上限を確認。'],
+  f:['フェンタニル','µg',[10,20,25,50],null,'体重当たり（µg/kg/h）と総量（µg/h）を区別。候補の表示制限は単位誤入力を防ぐためで、安全上限ではありません。術後痛の用量をICU全例に適用しません。長期投与時の蓄積・呼吸抑制と鎮静薬の併用に注意。'],
   r:['レミフェンタニル','µg',[20,50,100],null,'毎分単位。集中治療の適応がある製剤を確認。肥満時は標準体重を検討。効果消失が速く、終了前に次の鎮痛を確保。終了時の漸減は別手順。'],
   p:['プロポフォール','mg',[10,20],[0.3,3],'国内1%・2%製剤の通常例 0.3〜3 mg/kg/h。低血圧、脂質負荷に注意。高用量・長時間や原因不明のアシドーシス等では注入症候群を評価。鎮痛作用はありません。'],
   d:['デクスメデトミジン','µg',[4],[0.2,0.7],'国内成人維持量 0.2〜0.7 µg/kg/h。徐脈・低血圧を監視。濃縮製剤の原液と調製後の液を区別。負荷投与は対象外。'],
@@ -121,6 +122,8 @@ function panel(id,title,keys) {
     '<div class="pair"><label>変更方法・単位<select id="'+id+'mode"></select></label>'+
     '<label>変更候補 <span id="'+id+'unit"></span><input id="'+id+'next" type="number" min="0.0001" max="999" step="any" inputmode="decimal"></label></div>'+
     '<small>候補は0.0001〜999。入力上限は安全上限ではありません。中止・離脱は対象外。</small>'+
+    '<div class="warn" id="'+id+'review" hidden><div id="'+id+'change"></div>'+
+    '<label class="check"><input type="checkbox" id="'+id+'ack">指示量・単位・変更幅を再確認して試算を表示</label></div>'+
     '<div class="result" aria-live="polite" id="'+id+'result"></div>'+
     '<div class="bad" role="alert" id="'+id+'warning"></div></div>';
   choose(id);
@@ -132,11 +135,14 @@ function choose(id) {
   $(id+'conc').innerHTML=options(m?m[2].map(c=>[c,c+' '+m[1]+'/mL']):[],'濃度を選択');
   $(id+'now').value=$(id+'next').value='';
   $(id+'result').textContent=$(id+'warning').textContent='';
+  $(id+'review').hidden=true;
+  $(id+'ack').checked=false;
+  $(id+'risk').textContent=$(id+'change').textContent='';
   for(const suffix of ['prep','start','step']) $(id+suffix).textContent='';
   if(!m) return;
   const unit=m[1]+'/kg/'+(key==='r'?'min':'h');
   $(id+'guide').textContent=m[4];
-  $(id+'mode').innerHTML='<option value="kg">'+unit+'</option>'+(key==='f'?'<option value="hour">µg/h</option>':'')+'<option value="rate">変更後 mL/h</option><option value="up">増やす mL/h</option><option value="down">減らす mL/h</option>';
+  $(id+'mode').innerHTML='<option value="kg">'+unit+(key==='f'?'（体重当たり）':'')+'</option>'+(key==='f'?'<option value="hour">µg/h（総量）</option>':'')+'<option value="rate">変更後 mL/h</option><option value="up">増やす mL/h</option><option value="down">減らす mL/h</option>';
 }
 // Each preparation uses whole containers. Saline is additional volume.
 function mix(k,c){
@@ -191,7 +197,7 @@ function bedside(id,k,c,kg,adult,current){
     const after=current+(up?change:-change);
     if(after<0.0001||after<min-eps||after>max+eps||after>999||
        (k==='r' && ((current<6*w-eps&&after>6*w+eps)||(current>6*w+eps&&after<6*w-eps)))) return '保留（境界・範囲を確認）';
-    return (up?'＋':'−')+rate(change)+' → '+rate(after);
+    return (up?'＋':'−')+rate(change)+' → '+rate(after)+(largeChange(change,current)?'（50%超・要再確認）':'');
   }
   const rows=['1回の変更幅 → 変更後の流量'];
   if(high){
@@ -202,6 +208,10 @@ function bedside(id,k,c,kg,adult,current){
   rows.push(high?'国内の調整例。5分以上の間隔。0.1を超える場合は増量25〜50%、減量最大25%。終了時は別手順。':rule);
   step.textContent=rows.join('\n');
 }
+// 臨床上の上限ではなく、入力した変更幅を再確認するための表示条件。
+function largeChange(delta,current) {
+  return Math.abs(delta)>current*0.5+1e-10;
+}
 function render(id,kg,adult) {
   const key=val(id+'drug'), m=meds[key];
   if(!m) return;
@@ -211,6 +221,9 @@ function render(id,kg,adult) {
   const mode=val(id+'mode'), result=$(id+'result'), warning=$(id+'warning');
   $(id+'unit').textContent='('+$(id+'mode').selectedOptions[0].textContent+')';
   result.textContent=warning.textContent='';
+  const review=$(id+'review'), ack=$(id+'ack');
+  review.hidden=true;
+  $(id+'change').textContent='';
   bedside(id,key,c,kg,adult,current);
   const notes=[];
   const contraindicated=key==='m' && (val('bp')==='shock'||$('coma').checked);
@@ -218,6 +231,8 @@ function render(id,kg,adult) {
   if(key==='m' && $('renal').checked) notes.push('腎障害では活性代謝物が蓄積し鎮静が遷延し得ます。透析中も覚醒を再評価。');
   if(key==='d' && $('slow').checked) notes.push('徐脈・伝導障害の悪化に注意。循環を再評価。');
   if(key==='p' && ['low','shock'].includes(val('bp'))) notes.push('循環不安定時の血圧低下に注意。投与継続の可否を再評価。');
+  if(key==='f') notes.push(mode==='kg'?'入力は体重当たりの毎時量。総量を入力する場合は µg/h を選択。':mode==='hour'?'入力は総量 µg/h。体重を掛けません。':'流量の単位は mL/h。ポンプの濃度を確認。');
+  if(val('block')==='yes') notes.push('筋弛緩中は無動でも覚醒を否定できません。鎮痛・鎮静の継続、ルート、監視を直ちに確認。');
   if(key==='r') notes.push('上限0.5 µg/kg/min。通常の調節は5分以上の間隔。0.1 µg/kg/minまでは1回最大0.025 µg/kg/min、超える場合は増量25〜50%・減量最大25%。終了時は10分以上の間隔で最大25%ずつ減量し、0.025 µg/kg/minを目安に終了。');
   $(id+'risk').textContent=notes.join('\n');
   if(adult&&kg!==null&&c&&!val(id+'now')&&!$(id+'now').validity.badInput){
@@ -248,7 +263,10 @@ function render(id,kg,adult) {
   } else if(!contraindicated) {
     const delta=rate-current, from=dose(current), to=dose(rate);
     if(current===0) alerts.push('新規開始は開始の目安を参照。変更比較には投与中の流量が必要です。');
+    else if(delta>1e-10 && key==='p' && val('bp')==='shock') alerts.push('ショック・疑いのためプロポフォール増量候補は非表示。循環動態と鎮静方針を至急再評価。');
+    else if(delta>1e-10 && key==='d' && $('slow').checked) alerts.push('徐脈・伝導障害のためデクスメデトミジン増量候補は非表示。心拍・心電図と循環を再評価。');
     else if(key==='f' && to>10+1e-10) alerts.push('µg/h と µg/kg/h の取り違えを確認。候補流量は非表示。');
+    else if(key==='f' && rate*c>200+1e-10 && delta>1e-10) alerts.push('総量が施設例の200 µg/hを超える増量です。単位の取り違えと院内指示を再確認。候補は非表示。');
     else if(range && to>range[1]+1e-10 && to>=from) alerts.push('候補は参考範囲外。指示・単位を再確認。候補流量は非表示。');
     else if(rate>999 || rate<0.0001) alerts.push('変更後の流量が表示範囲外です。指示と濃度を確認。');
     else if(key==='r' && to>0.5+1e-10) alerts.push('変更候補はレミフェンタニルの上限超過。流量は非表示。');
@@ -257,6 +275,19 @@ function render(id,kg,adult) {
       : (Math.min(from,to)<0.1-1e-10 || (to>from ? to<from*1.25-1e-10||to>from*1.5+1e-10 : to<from*0.75-1e-10))))
       alerts.push('調節幅または0.1をまたぐ変更を個別確認。候補流量は非表示。');
     else {
+      const concerns=[];
+      if(largeChange(delta,current)) concerns.push('現在流量から'+fmt(Math.abs(delta/current*100))+'%の'+(delta>0?'増量':'減量')+'。50%超は本ツールの確認条件です。');
+      if(delta>1e-10 && val('bp')!=='stable') concerns.push('循環不安定時の増量。血圧と昇圧薬の推移を確認。');
+      if(Math.abs(delta)>1e-10 && val('block')==='yes') concerns.push('筋弛緩中の変更。鎮痛・鎮静の不足を避けるため担当医と確認。');
+      if(key==='f' && Math.abs(delta)>1e-10 && (from>10 || current*c>200)) concerns.push('現在の総量が例示範囲外です。単位と減量計画を照合。');
+      if(concerns.length) {
+        review.hidden=false;
+        $(id+'change').textContent=concerns.join('\n');
+        if(!ack.checked) {
+          warning.textContent=alerts.concat('再確認まで候補流量を保留。現在の投与量のみ表示。').join('\n');
+          return;
+        }
+      }
       line('候補',rate);
       const diff=document.createElement('div');
       diff.textContent=Math.abs(delta)<1e-10?'流量変更なし':(delta>0?'増加 ':'減少 ')+fmt(Math.abs(delta))+' mL/h'+(current?'（'+fmt(Math.abs(delta/current*100))+'%）':'');
@@ -312,6 +343,10 @@ function init(){
 $('form').addEventListener('submit',e=>e.preventDefault());
 $('form').addEventListener('input',e=>{
   const id=e.target.id,side=id[0];
+  // 再確認はその薬剤の直近の入力にだけ有効。
+  for(const s of ['a','b']) {
+    if(id!==s+'ack' && (!/^[ab](drug|conc|mode|now|next|ack)$/.test(id) || side===s)) $(s+'ack').checked=false;
+  }
   if(id==='scale') painScale();
   if(id.endsWith('drug')) choose(side);
   if(id.endsWith('conc')) $(side+'now').value='';

@@ -746,11 +746,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all eight local tools without chart export', () => {
+test('portal includes all nine local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,8);
+  assert.equal(files.length,9);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -780,8 +780,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),8);
-  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh']]) {
+  assert.equal(await p.locator('a.app-card').count(),9);
+  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -1085,4 +1085,56 @@ check('tsh',async function hospitalDefaults(p,text,fill){
   await fill('current-tsh-input',4.24);
   assert.match(await text('status'),/基準上限超過/);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+check('vasopressin',async function infusion(p,text,fill){
+  const choose=(id,v)=>p.selectOption('#'+id,v);
+  const held=async()=>{
+    assert.equal(await text('rate'),'');
+    assert.ok(await p.isHidden('#calc'));
+  };
+  await held();
+  await choose('shock','yes');
+  await choose('nad','up');
+  await fill('map',64);
+  await fill('goal',65);
+  await choose('mix','1');
+  await held();
+  await choose('contra','no');
+  await held();
+  await choose('risk','no');
+  assert.match(await text('message'),/目標未達/);
+  assert.match(await text('recipe'),/生食49 mL/);
+  assert.equal(await text('rate'),'4.5 mL/h');
+  await choose('mix','5');
+  assert.match(await text('recipe'),/100単位.*生食45 mL/);
+  assert.equal(await text('rate'),'0.9 mL/h');
+  assert.ok(await p.isVisible('#rate'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const x of [65,66]){
+    await fill('map',x);
+    assert.match(await text('message'),/下限以上/);
+  }
+  for(const x of ['',0,251,65.5]){
+    await fill('map',x);
+    await held();
+  }
+  await fill('map',60);
+  await fill('goal',39);
+  await held();
+  await fill('goal',65);
+  for(const [id,bad,good] of [['shock','no','yes'],['nad','none','up'],['nad','flat','up'],['mix','','5'],['contra','yes','no'],['risk','yes','no']]){
+    await choose(id,bad);
+    await held();
+    await choose(id,good);
+    assert.equal(await text('rate'),'0.9 mL/h');
+  }
+  await choose('contra','yes');
+  await fill('map','');
+  assert.match(await text('warning'),/投与せず/);
+  await p.click('#btnOpenReset');
+  for(const id of ['shock','nad','map','goal','mix','contra','risk'])assert.equal(await p.inputValue('#'+id),'');
+  await held();
+  await p.reload();
+  await held();
 });

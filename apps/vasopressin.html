@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103653">
+<meta name="app-title" content="ピトレシン開始ガイド">
+<meta name="app-categories" content="ICU,救急,循環器">
+<meta name="app-description" content="成人の敗血症性ショックでバソプレシンの追加を検討する際に、禁忌・調製・持続流量を確認します。">
+<meta name="app-keywords" content="敗血症性ショック ピトレシン バソプレシン vasopressin AVP NAD ノルアドレナリン 昇圧薬 MAP">
+<meta name="app-updated" content="2026-12-25">
+<title>ピトレシン開始ガイド</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#17354a;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#103653;color:white}nav,main{max-width:1020px;margin:auto;padding:18px}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav a,button{color:white}button{font:inherit;border:1px solid #91aabf;border-radius:10px;padding:7px 14px;background:#244965;cursor:pointer}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,4vw,29px)}h2{font-size:19px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+i{font:700 15px system-ui;color:white;background:#14698a;border-radius:9px;padding:6px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+section,details{background:white;border:1px solid #d9e4eb;border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 9px #10365308}
+small,footer{font-size:14px;color:#476478}nav small{color:#b7e3ec;letter-spacing:.06em}
+label{display:block;font-weight:650;margin-top:12px}.row label{flex:1;min-width:125px}
+input,select{display:block;width:100%;min-width:0;font:inherit;padding:11px 8px;border-radius:9px;border:1px solid #9db4c4;background:#fbfdff;color:#103653;margin-top:4px}
+:focus-visible{outline:3px solid #159fba;outline-offset:2px}
+.box,aside{padding:12px 14px;border-radius:10px;background:#eaf3fa;margin-top:14px;white-space:pre-line}
+aside{margin:0 0 16px;background:#fff3dd;color:#774308;border-left:4px solid #d48815}
+.danger{background:#ffebea;color:#962d23}.good{background:#dff5f1;color:#095953}
+ul{padding-left:21px;margin:10px 0}li+li{margin-top:7px}
+summary,a{color:#10618a;font-weight:650;cursor:pointer}
+#calc{background:#103653;color:white;padding:16px;border-radius:12px;margin-top:14px}
+#rate{font-size:32px;color:#83efdf;display:block;font-variant-numeric:tabular-nums}
+hr{border:none;border-top:1px solid #547288;margin:12px 0}
+@media(max-width:760px){.grid{display:block}nav,main{padding:12px}section,details{padding:15px}nav div{order:3;width:100%}}
+</style></head><body>
+<header><nav><a class="portal-back-link" href="../index.html">‹ 一覧</a><div><small>成人　/　敗血症性ショック</small><h1>ピトレシン開始ガイド</h1></div><button id="btnOpenReset" type="button">リセット</button></nav></header>
+<main>
+<aside><b>国内適応外 ｜ バソプレシン持続静注</b><br>成人の血管拡張性ショックでの併用に限定。小児・妊産婦は対象外。急変時は蘇生・集中治療チームへの連絡を優先してください。</aside>
+<form id="guide" autocomplete="off">
+<div class="grid"><div>
+<section><h2><i>1</i>追加を検討する場面</h2>
+<p>第一選択はノルアドレナリン（NAD）。輸液反応性・うっ血を再評価し、抗菌薬・感染源制御を並行します。</p>
+<label>初期蘇生とショックの評価
+<select id="shock"><option value="">選択してください</option><option value="yes">成人・初期蘇生後も血管拡張性</option><option value="no">未評価・別の病態・対象外</option></select></label>
+<label>NADの投与状況（<a href="./gamma-calc.html">γ換算</a>）</label>
+<select aria-label="NADの投与状況" id="nad"><option value="">選択してください</option><option value="up">増量中・維持に増量が必要</option><option value="flat">一定または減量中</option><option value="none">未使用</option></select>
+<div class="row"><label>現在のMAP<input type="number" inputmode="numeric" id="map" min="1" max="250" placeholder="mmHg"></label><label>目標MAP下限<input type="number" inputmode="numeric" id="goal" min="40" max="120" placeholder="mmHg"></label></div>
+<small>mmHg・整数（現在 1–250、目標 40–120）。初期目標は通常65、65歳以上は60–65も選択肢。灌流所見に応じて個別化。</small>
+<div class="box" id="message" role="status"></div>
+</section>
+<section><h2><i>2</i>禁忌と虚血の確認</h2>
+<b>国内電子添文の禁忌（第2項）</b>
+<ul><li>成分に対する過敏症・アナフィラキシーの既往</li><li>冠動脈硬化症（心筋梗塞・狭心症など）</li><li>急な細胞外水分増加が危険な病態（心不全、喘息、妊娠高血圧症候群、片頭痛、てんかんなど）</li><li>血中窒素貯留を伴う慢性腎炎</li></ul>
+<label>上記4項目のいずれか
+<select id="contra"><option value="">未確認・不明</option><option value="yes">該当あり</option><option value="no">すべて非該当と確認</option></select></label>
+<label>心筋・腸管・四肢虚血や低心拍出の疑い
+<select id="risk"><option value="">未評価・不明</option><option value="yes">疑いあり</option><option value="no">評価済み・疑いなし</option></select></label>
+<div id="warning" role="alert" class="box"></div>
+</section></div>
+<div><section><h2><i>3</i>調製と開始流量</h2>
+<p><b>ピトレシン注射液20</b>　1 A ＝ 20単位 / 1 mL。体重換算なし。シリンジポンプで持続静注し、ボーラスやラインの急速フラッシュを避けます。</p>
+<label>院内手順と一致する調製例を選択
+<select id="mix"><option value="">未選択・該当なし</option><option value="1">1 A ＋ 生食49 mL</option><option value="5">5 A ＋ 生食45 mL</option></select></label>
+<div class="box" id="recipe"></div>
+<p style="margin-top:12px">参考方式は<b>0.03 単位/分の固定投与</b>（SSC 2021）。院内で別の開始量・濃度を使う場合はこの換算を使用しないでください。</p>
+<div id="lock" class="box" role="status"></div>
+<div id="calc" hidden aria-live="polite"><b>持続開始例 ｜ 全量 50 mL</b><br><span id="strength"></span><strong id="rate"></strong>0.03 単位/分 ＝ 1.8 単位/時<hr>1.8 単位/時 ÷ 濃度（単位/mL）<br>投与前に原液本数・全量・分と時・ポンプ設定をダブルチェック。</div>
+</section>
+<section><h2><i>4</i>開始後に見ること</h2>
+<b>血圧と灌流をセットで再評価</b>
+<p>連続血圧（可能なら動脈圧）・心電図、意識、末梢冷感、毛細血管再充満、尿量・乳酸の推移を確認。水分出納と血清Naも追跡します。</p>
+<div class="box danger"><b>虚血・低心拍出を疑う変化</b><br>指趾の色調悪化、腹痛・腹部膨満、心電図変化、灌流悪化なら直ちに再評価。減量・中止を含め集中治療医と対応。</div>
+<ul><li><b>目標に到達</b>　過昇圧を避け、NADの減量余地を再検討。離脱順は院内手順に従います。</li><li><b>目標未達</b>　投与経路、循環血液量、心機能、感染源を再確認。固定量を機械的に増やさず、NAD併用下でも低血圧が続けばアドレナリン追加を検討します。</li></ul></section></div></div></form>
+<details><summary>根拠・調製例の位置づけ</summary><ul>
+<li>SSC 2026「Vasopressors」・J-SSCG 2024 CQ3-7。NAD増量時の追加は条件付き。特定のγを開始条件にしません。</li>
+<li>SSC 2021「Vasoactive agents」の固定量例。UpToDate「Evaluation and management of suspected sepsis and septic shock in adults」の公開抜粋でも併用の位置づけを確認。</li>
+<li>ピトレシン注射液20 電子添文 第2・3・4・11項。調製は換算例で、院内標準や安定性を保証しません。1 Aと5 Aでは流量が5倍異なります。</li></ul></details>
+<footer>2026-12-25 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function render(){
+  const {shock,nad,map,goal,contra,risk,mix}=el('guide').elements;
+  const valid=x=>x.value!=='' && x.validity.valid && /^\d+$/.test(x.value);
+  const ready=valid(map)&&valid(goal);
+  const low=ready && map.valueAsNumber<goal.valueAsNumber;
+  const candidate=shock.value==='yes' && nad.value==='up' && ready;
+  const notes=[];
+  if(shock.value!=='yes') notes.push('対象と初期蘇生を確認。循環血液量不足・心原性・閉塞性要因も評価。');
+  if(!nad.value) notes.push('NADの状況を選択してください。');
+  if(nad.value==='none') notes.push('原則NADを先行。単独開始は本ガイドの対象外です。');
+  if(!ready) notes.push('現在と目標のMAPを範囲内の整数で入力してください。');
+  else notes.push(low?'目標未達。低灌流と測定・投与系を直ちに確認。':'目標下限以上。過昇圧と臓器灌流を確認。');
+  if(candidate) notes.push(low?'NAD増量中。禁忌・虚血を確認して併用を検討。':'維持に増量が必要ならNAD節減目的の併用を検討。到達のみで追加しません。');
+  if(nad.value==='flat') notes.push(low?'NAD調整の要否とショックの原因を再評価。':'NADが安定し灌流良好なら一律の追加は不要。');
+  el('message').textContent=notes.join('\n');
+  const problems=[];
+  if(contra.value==='yes') problems.push('禁忌に該当。投与せず代替策を検討してください。');
+  if(!contra.value) problems.push('禁忌の確認が必要です。');
+  if(risk.value==='yes') problems.push('虚血・低心拍出の疑い。投与判断を保留し至急専門医に相談。');
+  if(!risk.value) problems.push('虚血・心拍出の評価が必要です。');
+  el('warning').textContent=problems.join('\n')||'入力上、禁忌・虚血懸念なし。最終判断は担当医が行います。';
+  el('warning').className='box '+(problems.length?'danger':'good');
+  const a=Number(mix.value);
+  const concentration=20*a/50;
+  el('recipe').textContent=a ? a+' A（'+20*a+'単位・'+a+' mL）＋ 生食'+(50-a)+' mL\n全量50 mL → '+concentration+' 単位/mL':'原液を含めて全量50 mL。生食50 mLへの追加ではありません。';
+  const show=candidate && !problems.length && [1,5].includes(a);
+  el('lock').hidden=show;
+  el('lock').textContent=show?'':'流量表示を保留中。'+[!candidate?'① 対象・NAD増量・MAPを確認。':'',problems.length?'② 禁忌・虚血の評価を確認。':'',!a?'③ 調製例を選択。':''].join('');
+  el('calc').hidden=!show;
+  el('strength').textContent=show?a+' A ｜ '+concentration+' 単位/mL':'';
+  el('rate').textContent=show?(1.8/concentration).toFixed(1)+' mL/h':'';
+}
+el('guide').addEventListener('input',render);
+el('guide').addEventListener('submit',e=>e.preventDefault());
+function resetGuide(){ el('guide').reset(); render(); }
+el('btnOpenReset').onclick=resetGuide;
+window.addEventListener('pageshow',resetGuide);
+render();
+</script></body></html>

@@ -118,3 +118,13 @@
 
 - 依頼医申告の検査基準 0.61〜4.23 μU/mL（2026-12-25）。[国内ハーモナイゼーション資料](https://www.japanthyroid.jp/doctor/img/tsh_harmo.pdf)の20〜60歳の値と数値は一致。院内検査票そのものは未照合。μU/mLを院内TSH表記として扱い、表示単位の変更で数値は変えない。
 - 従来の手入力・参考値ボタンから自動入力に変更。0.61と4.23は範囲内、0.609は下限未満、4.231は上限超過。丸めずに判定。非妊娠の比較可能な分岐でのみ使い、高齢者の個別目標や癌術後の抑制目標を規定しない。妊娠中は時期別基準を優先。中枢性はTSHで判定しない。医師確認待ち。
+
+## 第8弾 · ピトレシン開始ガイド 2026-12-25 · 担当医確認待ち
+
+成人の初期蘇生後の血管拡張性敗血症性ショック、NAD増量時の併用検討用。妊産婦・小児・他病型は対象外。新設、既存薬剤計算の変更なし。以下を2026-12-25に参照。
+
+- [SSC 2026](https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) MAP・Vasopressors、[J-SSCG 2024 CQ3-7](https://www.jsicm.org/pdf/cq/J-SSCG2024/J-SSCG2024_Main.pdf#page=77)。NADの増量時に検討。目標維持に増量を要する例も含める。MAP下限は手入力。入力制約は誤入力対策で治療閾値ではない。
+- [SSC 2021 Vasoactive agents](https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/) の通常固定量例。 [UpToDate 成人の敗血症管理](https://www.uptodate.com/contents/evaluation-and-management-of-suspected-sepsis-and-septic-shock-in-adults) 昇圧薬の公開抜粋のみ照合。NAD節減の位置づけ。原文全体・改訂版日は未確認。
+- [国内電子添文 2022年12月 第2版](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/672212_2414402A1035_2_02) 第2・3・4・11項。国内適応外。第2項禁忌、未確認、虚血や低心拍出疑いでは換算停止。慢性腎炎の禁忌をCKD全体に拡張しない。
+- [国内調製資料](https://kyoudou-hp.com/DInews/2024/660a-2.pdf) ピトレシン欄の5 A例。[CHEO 希釈濃度](https://outreach.cheo.on.ca/manual/1731) は0.4単位/mLの参考のみ。1 A例は算術上の換算例。施設標準、適合性、安定性、経路、ポンプ精度、固定開始方式は医師・薬剤師と要確認。
+- 架空例 0.03単位/分 × 60 = 1.8単位/時。20単位1 mL＋生食49 mLなら4.5 mL/h、100単位5 mL＋生食45 mLなら0.9 mL/h。体重非依存、小数1桁で両例とも端数なし。逆算 4.5×0.4＝0.9×2＝1.8。MAP 64/65/66、目標下限65なら64のみ未達。

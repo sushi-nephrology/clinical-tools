@@ -152,6 +152,7 @@ check('acs-checklist', async function regression(p, text, fill) {
   assert.doesNotMatch(await text('heparinCalcPanel'), /3,000/);
   await p.selectOption('#ufhStrategy','initial');
   await p.selectOption('#priorAC','none');
+  await clearCommonRisk(p);
   await p.selectOption('#ufhSafety','clear');
   assert.match(await text('heparinCalcPanel'), /3,000.*600/);
   await fill('patientWeight', 251);
@@ -282,7 +283,9 @@ check('acs-checklist', async function hold(p, text, fill) {
   assert.doesNotMatch(await panel(), /6,000/);
   await p.selectOption('#ufhStrategy','pci');
   await p.selectOption('#priorAC','none');
+  await clearCommonRisk(p);
   await p.selectOption('#ufhSafety','clear');
+  await p.selectOption('#asaRisk','clear');
   await p.check('#asaSafety');
   assert.match(await panel(), /7,000/);
   assert.match(await p.locator('body').innerText(), /162〜325/);
@@ -600,6 +603,7 @@ check('acs-checklist', async function strategy(p, text, fill) {
   await p.selectOption('#ufhStrategy', 'initial');
   await p.selectOption('#priorAC', 'none');
   assert.doesNotMatch(await panel(), /4,000/);
+  await clearCommonRisk(p);
   await p.selectOption('#ufhSafety', 'clear');
   assert.match(await panel(), /4,000.*1,000/);
   await fill('patientWeight', 50);
@@ -696,11 +700,12 @@ check('ventilator', async function mechanics(p, text, fill) {
 });
 
 async function prepareAdult(fill) {
-  for (const [id,v] of Object.entries({weightInput:60,heightInput:170,ageInput:45,sbpInput:120,hrInput:75})) await fill(id,v);
+  for (const [id,v] of Object.entries({weightInput:60,heightInput:170,ageInput:45,sbpInput:120,dbpInput:60,hrInput:75})) await fill(id,v);
 }
 check('rsi', async function doseAndConcentration(p,text,fill) {
   await prepareAdult(fill);
   assert.match(await text('doseKetamine'), /保留/);
+  await p.selectOption('#ketSafety','clear');
   await p.check('#doseReady');
   assert.match(await text('doseKetamine'), /60〜120 mg.*6〜12 mL/);
   assert.match(await text('doseFentanyl'), /60〜120 µg.*6〜12 mL/);
@@ -1282,4 +1287,97 @@ check('ventilator', async function protectCompensation(p,text,fill) {
   await fill('peepTot','');
   await fill('targetPaco2',50);
   assert.equal(await text('mTargetRrVal'),'—');
+});
+
+async function clearCommonRisk(p) {
+  for (const id of ['aortaRisk','bleedRisk','plateletRisk']) await p.selectOption('#'+id,'clear');
+}
+
+check('acs-checklist',async function sharedSafety(p,text,fill) {
+  const asa = () => p.locator('[data-antithrombotic-dose]').isVisible();
+  const ufh = async () => /3,000/.test(await text('heparinCalcPanel'));
+  await fill('patientWeight',50);
+  await p.selectOption('#ufhStrategy','initial');
+  await p.selectOption('#priorAC','none');
+  assert.ok(await p.isDisabled('#asaSafety'));
+  await p.selectOption('#asaRisk','clear');
+  for (const key of ['bleedRisk','plateletRisk','aortaRisk']) {
+    await clearCommonRisk(p);
+    await p.selectOption('#ufhSafety','clear');
+    await p.check('#asaSafety');
+    assert.ok(await asa() && await ufh());
+    await p.selectOption('#'+key,'risk');
+    assert.ok(!await asa() && !await ufh());
+    assert.ok(await p.isDisabled('#asaSafety'));
+    await p.selectOption('#'+key,'clear');
+    assert.ok(!await asa() && !await ufh());
+  }
+  await p.selectOption('#ufhSafety','clear');
+  await p.check('#asaSafety');
+  await p.selectOption('#ufhSafety','risk');
+  assert.ok(!await asa() && !await ufh());
+  await p.check('#asaSafety');
+  assert.ok(await asa() && !await ufh());
+  await p.selectOption('#bleedRisk','risk');
+  assert.equal(await p.inputValue('#ufhSafety'),'risk');
+  await p.selectOption('#bleedRisk','clear');
+  await p.selectOption('#ufhSafety','clear');
+  await p.check('#asaSafety');
+  await p.selectOption('#asaRisk','risk');
+  assert.ok(!await asa() && await ufh());
+  await p.selectOption('#asaRisk','clear');
+  assert.ok(!await asa());
+  await p.check('#asaSafety');
+  await fill('bpRight',130);
+  await fill('bpLeft',110);
+  assert.ok(!await asa() && !await ufh());
+  await fill('bpLeft',111);
+  assert.equal(await p.inputValue('#aortaRisk'),'');
+  await resetGuide(p);
+  for (const id of ['aortaRisk','bleedRisk','plateletRisk','asaRisk','ufhSafety']) assert.equal(await p.inputValue('#'+id),'');
+  assert.ok(!await asa() && !await ufh());
+});
+
+check('rsi',async function ketamineAndRv(p,text,fill) {
+  await prepareAdult(fill);
+  const held = async () => {
+    assert.match(await text('doseKetamine'),/保留/);
+    assert.doesNotMatch(await text('doseKetamine'),/mg|mL/);
+  };
+  await p.check('#doseReady');
+  await held();
+  await p.selectOption('#ketSafety','clear');
+  await fill('sbpInput',150);
+  for (const v of [110,100,'',0,150,151]) {
+    await fill('dbpInput',v);
+    assert.ok(!await p.isChecked('#doseReady'));
+    await p.check('#doseReady');
+    await held();
+    if (v===110) assert.match(await text('doseKetamine'),/拡張期血圧/);
+  }
+  await fill('dbpInput',99);
+  await fill('sbpInput',159);
+  await p.check('#doseReady');
+  assert.match(await text('doseKetamine'),/60〜120 mg/);
+  await p.selectOption('#ketSafety','risk');
+  await p.check('#doseReady');
+  await held();
+  await p.selectOption('#ketSafety','clear');
+  await p.check('#flagIcp');
+  await p.check('#doseReady');
+  await held();
+  await p.uncheck('#flagIcp');
+  assert.equal(await p.inputValue('#ketSafety'),'');
+  await p.check('#flagRv');
+  assert.match(await text('scenarioAdviceBox'),/右心不全/);
+  assert.equal(await text('ventPeep'),'個別評価');
+  await p.uncheck('#flagRv');
+  await p.check('#flagAcidosis');
+  assert.equal(await text('ventRr'),'個別評価');
+  assert.match(await text('scenarioAdviceBox'),/自発呼吸/);
+  await resetGuide(p);
+  assert.equal(await p.inputValue('#dbpInput'),'');
+  assert.equal(await p.inputValue('#ketSafety'),'');
+  assert.equal(await text('globalAlertText'),'');
+  assert.equal(await text('ventScenarioNote'),'');
 });

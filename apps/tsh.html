@@ -51,7 +51,7 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
             </svg>目標TSHナビゲーター</h1></div><button id="btnOpenReset">リセット</button></div></header>
 <main>
 <p>成人の外来フォロー用。レボチロキシン（LT4）補充中の目標と、分化型甲状腺癌術後の管理方針を確認します。未治療例の診断・投与開始や急性重症期の判断には使用しません。</p>
-<nav class="row sub"><div><button id="tab-simulator" aria-pressed="true">シミュレーター</button> <button id="tab-table" aria-pressed="false">目標値早見表</button></div><button id="unit-toggle">mIU/L ⇄ μIU/mL</button></nav>
+<nav class="row sub"><div><button id="tab-simulator" aria-pressed="true">シミュレーター</button> <button id="tab-table" aria-pressed="false">目標値早見表</button></div><button id="unit-toggle">単位切替 · μU/mL</button></nav>
 <div id="sheet">
 <form autocomplete="off" id="form">
 <section><h2>1　病態と背景</h2>
@@ -62,9 +62,11 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
 <label class="check"><input type="checkbox" id="risk-bone">骨粗鬆症・骨折リスクあり</label>
 </section>
 <section id="compare"><h2>2　現在値の照合（任意）</h2>
+<p id="rangeLabel" style="color:#075987;font-weight:700"></p>
 <p class="note" id="hint"></p>
+<details id="rangeSettings"><summary>基準範囲の変更</summary>
 <div class="pair"><label>基準下限<input id="low" inputmode="decimal"></label><label>基準上限<input id="high" inputmode="decimal"></label></div>
-<button type="button" id="standard">国内参考値を入力（20〜60歳）</button>
+<button type="button" id="standard">院内基準に戻す</button></details>
 <label class="sub">現在のTSH（<span id="unit"></span>）<input id="current-tsh-input" inputmode="decimal" placeholder="例　3.20"></label>
 <button type="button" id="clear-tsh-btn">現在値を消去</button><label id="slideBox" hidden>現在値の微調整（0.01〜12）<input id="current-tsh-slider" style="padding:0;accent-color:#08766d" type="range" min="0.01" max="12" step="0.01"></label><p class="note">検出限界付きの値（&lt;0.01など）は比較対象外。単位を切り替えても数値は同じです。</p>
 </section></form>
@@ -74,7 +76,7 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
 <h3>臨床管理のポイント</h3><p id="notes"></p><div id="warning"></div>
 <p class="note sub" id="follow"></p></section>
 </div>
-<section id="guide" hidden><h2>目標値早見表</h2><p class="note">行を選ぶと条件が切り替わり、検査値と基準範囲はクリアされます。</p><div id="rows"></div></section>
+<section id="guide" hidden><h2>目標値早見表</h2><p class="note">行を選ぶと条件が切り替わり、現在値と基準範囲の個別変更はクリアされます。</p><div id="rows"></div></section>
 <details><summary>目標の考え方と参考資料</summary>
 <p>施設・測定法・対象集団で基準範囲は異なります。基準範囲と個別治療目標、治療開始の閾値は別です。表示は処方変更の指示を含みません。</p>
 <p><a href="https://www.nice.org.uk/guidance/ng145/chapter/recommendations">NICE NG145（原発性）</a> ／ <a href="https://www.japanthyroid.jp/doctor/img/tsh_harmo.pdf">国内TSHハーモナイゼーション</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4267409/">ATA 2014 §6a（高齢者）</a></p>
@@ -88,7 +90,16 @@ const profiles={
  dtc:{unknown:'未評価・初期リスクのみ',excellent:'良好反応（Excellent）',indeterminate:'判定保留（Indeterminate）',biochemical:'生化学的不完全反応',structural:'構造的不完全反応'},
  central:{central:'下垂体性・視床下部性'}
 };
-let unit='mIU/L';
+const hospital={low:'0.61',high:'4.23'};
+const units=['μU/mL','mIU/L','μIU/mL'];
+let unit=units[0];
+function usesHospital(key,p){
+ return p.compare && !key.startsWith('preg_');
+}
+function restoreRange(){
+ $('low').value=hospital.low;
+ $('high').value=hospital.high;
+}
 function policy(type,key,special=false){
  const pregnancy=['preg_t1','preg_t23','preconception'].includes(key);
  const elderly=['elderly','very_elderly'].includes(key);
@@ -111,11 +122,13 @@ function render(){
  const type=$('type').value,key=$('profile').value,p=policy(type,key,$('pregnant').checked);
  $('result-title').textContent=profiles[type][key];
  $('unit').textContent=unit;
- $('standard').hidden=key!=='adult';
+ const preset=usesHospital(key,p);
+ $('standard').hidden=!preset;
  $('context').hidden=type==='central';
  $('special').hidden=type==='primary';
  $('compare').hidden=!p.compare;
- $('hint').textContent=(key.startsWith('preg_')?'妊娠時期・測定法別':'年齢・測定法別')+'の施設基準範囲を入力（'+unit+'）。';
+ $('hint').textContent=!preset?'妊娠時期・測定法別の基準範囲を入力してください。一般成人の院内基準は自動適用しません。':
+   (key==='elderly'||key==='very_elderly')?'一般成人の検査基準との比較です。高齢者の治療目標は個別に設定してください。':'他施設の検査値は、必要に応じて基準範囲を変更してください。';
  $('notes').textContent=p.note.replace('mIU/L',unit);
  $('follow').textContent=p.follow||'';
  $('warning').textContent=[$('risk-cardiac').checked?'心疾患あり。過剰補充による心房細動・狭心症に注意。':'',$('risk-bone').checked?'骨折リスクあり。長期の過度な抑制を避け、骨への影響を再評価。':''].join(' ').trim();
@@ -127,16 +140,19 @@ function render(){
  if(!$('slideBox').hidden) slider.value=String(v);
  if(!p.compare) return;
  const lo=read('low'),hi=read('high'),x=read('current-tsh-input');
+ const standard=preset&&lo===Number(hospital.low)&&hi===Number(hospital.high);
+ const validRange=lo>0&&hi>lo;
+ $('rangeLabel').textContent=(standard?'院内基準':preset?'個別基準':'妊娠期の基準')+'　'+(validRange?lo+'〜'+hi+' '+unit:'未設定（'+unit+'）');
  if([lo,hi,x].some(Number.isNaN)||lo!==null&&hi!==null&&lo>=hi){
    status.textContent='入力を確認してください。正の数値で、下限は上限より小さく入力します。';return;
  }
  if(lo===null||hi===null){
-   if(key==='adult') target.textContent+='（国内基準例 0.61〜4.23 '+unit+'・20〜60歳）';
    status.textContent='照合には施設基準の下限と上限が必要です。';return;
  }
  const interval=lo+'〜'+hi+' '+unit;
  if(p.pregnancy&&lo>=2.5){status.textContent='条件が両立しません。基準範囲と目標を個別に確認。';return;}
- if(!p.pregnancy) target.textContent=interval;
+ if(key==='elderly'||key==='very_elderly') target.textContent=p.goal;
+ else if(!p.pregnancy) target.textContent=interval;
  else target.textContent=interval+' 内かつ 2.5 '+unit+' 未満を検討';
  if(x===null){status.textContent='現在のTSHを入力すると比較できます。';return;}
  const outside=x<lo||x>hi;
@@ -157,7 +173,12 @@ function activate(type,key){
  clearValues();
 }
 function clearValues(){
- for(const id of ['low','high','current-tsh-input']) $(id).value='';
+ const key=$('profile').value;
+ const p=policy($('type').value,key,$('pregnant').checked);
+ $('current-tsh-input').value='';
+ if(usesHospital(key,p)) restoreRange();
+ else $('low').value=$('high').value='';
+ $('rangeSettings').open=key.startsWith('preg_');
  render();
 }
 function showGuide(open){
@@ -171,7 +192,8 @@ for(const [type,group] of Object.entries(profiles)){
  $('rows').append(h);
  for(const [key,title] of Object.entries(group)){
    const b=document.createElement('button'),s=document.createElement('strong');
-   s.textContent=policy(type,key).goal.replace('2.5','2.5 mIU/L');
+   const p=policy(type,key);
+   s.textContent=p.goal.replace('2.5','2.5 '+unit)+(usesHospital(key,p)?'（院内基準 '+hospital.low+'〜'+hospital.high+' '+unit+'）':'');
    b.append(title,s);
    b.onclick=()=>{activate(type,key);showGuide(false);$('type').focus();};
    $('rows').append(b);
@@ -185,17 +207,19 @@ $('form').oninput=e=>{
  else if(['profile','pregnant'].includes(e.target.id)) clearValues();
  else render();
 };
-$('standard').onclick=()=>{$('low').value='0.61';$('high').value='4.23';render();};
+$('standard').onclick=()=>{restoreRange();$('rangeSettings').open=false;render();};
 $('tab-table').onclick=()=>showGuide(true);
 $('tab-simulator').onclick=()=>showGuide(false);
-$('unit-toggle').onclick=()=>{
- unit=unit==='mIU/L'?'μIU/mL':'mIU/L';
- $('unit-toggle').textContent=unit==='mIU/L'?'mIU/L ⇄ μIU/mL':'μIU/mL ⇄ mIU/L';
- for(const s of document.querySelectorAll('#rows strong')) s.textContent=s.textContent.replace(/mIU\/L|μIU\/mL/,unit);
+function setUnit(next){
+ unit=next;
+ $('unit-toggle').textContent='単位切替 · '+unit;
+ for(const s of document.querySelectorAll('#rows strong')) s.textContent=s.textContent.replace(/mIU\/L|μIU\/mL|μU\/mL/g,unit);
  render();
-};
+}
+$('unit-toggle').onclick=()=>setUnit(units[(units.indexOf(unit)+1)%units.length]);
 $('btnOpenReset').onclick=()=>{
- $('form').reset();if(unit!=='mIU/L') $('unit-toggle').click();
+ setUnit(units[0]);
+ $('form').reset();
  activate('primary');showGuide(false);
 };
 activate('primary');

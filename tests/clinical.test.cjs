@@ -987,20 +987,26 @@ check('sedation',async function remiExamples(p,text,fill){
 });
 
 check('tsh',async function tshRange(p,text,fill){
-  await p.click('#standard');
-  for(const [value,term] of [[0.61,'範囲内'],[4.23,'範囲内'],[4.231,'上限超過'],[0.001,'下限未満'],[105,'上限超過'],[-1,'入力を確認'],['<0.01','入力を確認'],['','現在のTSH']]){
+  assert.equal(await p.inputValue('#low'),'0.61');
+  assert.equal(await p.inputValue('#high'),'4.23');
+  assert.ok(await p.isHidden('#low'));
+  assert.match(await text('rangeLabel'),/院内基準　0.61〜4.23 μU\/mL/);
+  for(const [value,term] of [[0.609,'下限未満'],[0.61,'範囲内'],[4.23,'範囲内'],[4.231,'上限超過'],[0.001,'下限未満'],[105,'上限超過'],[-1,'入力を確認'],['<0.01','入力を確認'],['','現在のTSH']]){
     await fill('current-tsh-input',value);
     assert.ok((await text('status')).includes(term));
   }
   await fill('current-tsh-input',3.2);
   await p.click('#unit-toggle');
+  assert.match(await text('status'),/3.2 mIU\/L/);
+  await p.click('#unit-toggle');
   assert.match(await text('status'),/3.2 μIU\/mL/);
+  await p.click('#rangeSettings summary');
   await fill('low',5);
   assert.match(await text('status'),/入力を確認/);
   assert.ok(await p.isHidden('#meter'));
   await p.selectOption('#profile','very_elderly');
   assert.equal(await p.inputValue('#current-tsh-input'),'');
-  assert.equal(await p.inputValue('#high'),'');
+  assert.equal(await p.inputValue('#high'),'4.23');
   assert.ok(await p.isHidden('#standard'));
   assert.match(await text('target'),/年齢/);
   await p.check('#risk-cardiac');
@@ -1008,12 +1014,21 @@ check('tsh',async function tshRange(p,text,fill){
   assert.match(await text('warning'),/心疾患.*骨折/);
   await p.click('#btnOpenReset');
   assert.equal(await text('warning'),'');
-  assert.equal(await text('unit'),'mIU/L');
+  assert.equal(await text('unit'),'μU/mL');
+  assert.equal(await p.inputValue('#low'),'0.61');
 });
 check('tsh',async function pregnancy(p,text,fill){
   for(const key of ['preconception','preg_t1','preg_t23']){
     await p.selectOption('#profile',key);
-    assert.equal(await p.inputValue('#low'),'');
+    if(key==='preconception'){
+      assert.equal(await p.inputValue('#low'),'0.61');
+      await p.click('#rangeSettings summary');
+    }else{
+      assert.equal(await p.inputValue('#low'),'');
+      assert.equal(await p.inputValue('#high'),'');
+      await fill('current-tsh-input',2.5);
+      assert.match(await text('status'),/下限と上限/);
+    }
     await fill('low',0.1);
     await fill('high',4);
     await fill('current-tsh-input',2.5);
@@ -1044,4 +1059,30 @@ check('tsh',async function specialCases(p,text,fill){
   await p.click('#rows button:has-text("一般成人")');
   assert.ok(await p.isVisible('#compare'));
   assert.equal(await p.inputValue('#type'),'primary');
+});
+
+check('tsh',async function hospitalDefaults(p,text,fill){
+  await fill('current-tsh-input',4.2);
+  assert.match(await text('status'),/基準範囲内/);
+  await p.click('#rangeSettings summary');
+  await fill('high',4);
+  assert.match(await text('status'),/基準上限超過/);
+  await p.click('#standard');
+  assert.match(await text('status'),/基準範囲内/);
+  assert.ok(await p.isHidden('#high'));
+  await p.click('#clear-tsh-btn');
+  assert.equal(await p.inputValue('#low'),'0.61');
+  await p.selectOption('#profile','preg_t1');
+  await p.selectOption('#profile','adult');
+  assert.equal(await p.inputValue('#high'),'4.23');
+  await p.selectOption('#type','dtc');
+  await p.selectOption('#profile','excellent');
+  assert.equal(await p.inputValue('#low'),'0.61');
+  await p.check('#pregnant');
+  assert.ok(await p.isHidden('#compare'));
+  await p.click('#tab-table');
+  await p.click('#rows button:has-text("一般成人")');
+  await fill('current-tsh-input',4.24);
+  assert.match(await text('status'),/基準上限超過/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });

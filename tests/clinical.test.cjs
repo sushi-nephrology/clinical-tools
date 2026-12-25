@@ -746,11 +746,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all seven local tools without chart export', () => {
+test('portal includes all eight local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,7);
+  assert.equal(files.length,8);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -780,8 +780,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),7);
-  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation']]) {
+  assert.equal(await p.locator('a.app-card').count(),8);
+  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -984,4 +984,64 @@ check('sedation',async function remiExamples(p,text,fill){
   assert.match(await text('astep'),/50%　保留/);
   await fill('kg','');
   assert.equal(await text('astep'),'');
+});
+
+check('tsh',async function tshRange(p,text,fill){
+  await p.click('#standard');
+  for(const [value,term] of [[0.61,'範囲内'],[4.23,'範囲内'],[4.231,'上限超過'],[0.001,'下限未満'],[105,'上限超過'],[-1,'入力を確認'],['<0.01','入力を確認'],['','現在のTSH']]){
+    await fill('current-tsh-input',value);
+    assert.ok((await text('status')).includes(term));
+  }
+  await fill('current-tsh-input',3.2);
+  await p.click('#unit-toggle');
+  assert.match(await text('status'),/3.2 μIU\/mL/);
+  await fill('low',5);
+  assert.match(await text('status'),/入力を確認/);
+  assert.ok(await p.isHidden('#meter'));
+  await p.selectOption('#profile','very_elderly');
+  assert.equal(await p.inputValue('#current-tsh-input'),'');
+  assert.equal(await p.inputValue('#high'),'');
+  assert.ok(await p.isHidden('#standard'));
+  assert.match(await text('target'),/年齢/);
+  await p.check('#risk-cardiac');
+  await p.check('#risk-bone');
+  assert.match(await text('warning'),/心疾患.*骨折/);
+  await p.click('#btnOpenReset');
+  assert.equal(await text('warning'),'');
+  assert.equal(await text('unit'),'mIU/L');
+});
+check('tsh',async function pregnancy(p,text,fill){
+  for(const key of ['preconception','preg_t1','preg_t23']){
+    await p.selectOption('#profile',key);
+    assert.equal(await p.inputValue('#low'),'');
+    await fill('low',0.1);
+    await fill('high',4);
+    await fill('current-tsh-input',2.5);
+    assert.match(await text('status'),/範囲内.*満たさず/);
+    await fill('current-tsh-input',2.49);
+    assert.doesNotMatch(await text('status'),/満たさず/);
+    await fill('current-tsh-input',0.05);
+    assert.match(await text('status'),/下限未満/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+});
+check('tsh',async function specialCases(p,text,fill){
+  await p.selectOption('#type','dtc');
+  assert.ok(await p.isHidden('#compare'));
+  for(const profile of ['excellent','indeterminate','biochemical','structural']){
+    await p.selectOption('#profile',profile);
+    if(['excellent','indeterminate'].includes(profile)) assert.match(await text('target'),/基準範囲内/);
+    else assert.match(await text('target'),/抑制を検討/);
+  }
+  await p.check('#pregnant');
+  assert.match(await text('target'),/個別設定/);
+  await p.selectOption('#type','central');
+  assert.ok(await p.isHidden('#compare'));
+  assert.match(await text('notes'),/FT4/);
+  assert.match(await text('follow'),/副腎/);
+  await p.click('#tab-table');
+  assert.equal(await p.locator('#rows button').count(),12);
+  await p.click('#rows button:has-text("一般成人")');
+  assert.ok(await p.isVisible('#compare'));
+  assert.equal(await p.inputValue('#type'),'primary');
 });

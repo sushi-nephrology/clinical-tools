@@ -152,7 +152,7 @@ function render(){
  const interval=lo+'〜'+hi+' '+unit;
  if(p.pregnancy&&lo>=2.5){status.textContent='条件が両立しません。基準範囲と目標を個別に確認。';return;}
  if(key==='elderly'||key==='very_elderly') target.textContent=p.goal;
- else if(!p.pregnancy) target.textContent=interval;
+ else if(!p.pregnancy) target.textContent='基準範囲内（'+interval+'）';
  else target.textContent=interval+' 内かつ 2.5 '+unit+' 未満を検討';
  if(x===null){status.textContent='現在のTSHを入力すると比較できます。';return;}
  const outside=x<lo||x>hi;

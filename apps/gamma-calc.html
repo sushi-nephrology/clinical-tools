@@ -732,6 +732,12 @@
     border-radius: 8px;
     -webkit-tap-highlight-color: transparent;
   }
+  .dose-check {margin:10px 0;padding:10px 12px;border-radius:10px;background:#fff4d9;color:#713900;font-size:0.86rem;line-height:1.55}
+  #unitSummary {font-weight:600;line-height:1.65;font-size:0.93rem;overflow-wrap:anywhere;margin-top:8px}
+  #ntgChoices {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  #ntgChoices button,#btnOpenReset {border:1px solid #b6ccde;border-radius:8px;background:white;color:#103653;padding:8px 12px;min-height:42px;cursor:pointer;font-weight:650}
+  #resetDialog {margin:auto;padding:18px;border:none;border-radius:12px;max-width:90vw}
+  #resetDialog button {margin:14px 6px 0;padding:10px;color:#103653}
   .portal-back-link:active {
     background: rgba(255, 255, 255, 0.16);
   }
@@ -750,6 +756,15 @@
   </header>
 
   <main>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <small>初期値は換算例です。投与体重、指示量、調製後の全量を照合してください。</small>
+      <button type="button" id="btnOpenReset" style="flex-shrink:0">リセット</button>
+    </div>
+    <dialog id="resetDialog" aria-label="換算をリセット">
+      <p>症例の入力を消去して初期の換算例に戻しますか？</p>
+      <button type="button" id="btnCancelReset">キャンセル</button>
+      <button type="button" id="btnConfirmReset">リセットする</button>
+    </dialog>
     <!-- 1. 横スクロール薬剤チップ -->
     <div class="drug-bar-wrap">
       <div id="drugChips" class="drug-chips" role="tablist" aria-label="循環作動薬の選択"></div>
@@ -765,6 +780,7 @@
       <label class="field-label" for="indication">成人・持続静注の適応（変更時は投与量を再入力）</label>
       <select id="indication"></select>
       <p id="clinicalNote" class="guide-box-body" style="margin:8px 0 14px;color:#854d0e"></p>
+      <div class="dose-check" id="routeNote" hidden></div>
       <div id="presetPicker" class="preset-picker"></div>
 
       <select id="presetSelect" aria-label="製剤・希釈規格の選択"></select>
@@ -835,8 +851,12 @@
           </div>
           <button type="button" id="gammaPlus" class="step-btn" aria-label="目標γを増やす">＋</button>
         </div>
+        <div id="ntgChoices" hidden>
+          <button type="button" id="ntgLow"></button>
+          <button type="button" id="ntgHigh"></button>
+        </div>
 
-        <button type="button" id="btnResetStartGamma" class="reset-start-btn">↺ 一般的な開始量に戻す</button>
+        <button type="button" id="btnResetStartGamma" class="reset-start-btn">↺ 換算例に戻す</button>
 
         <div class="range-wrap">
           <input type="range" id="gammaSlider" min="0" max="1" step="0.01" />
@@ -862,12 +882,14 @@
       </div>
 
       <!-- 計算結果ヒーロー表示 -->
+      <div id="weightReview" class="dose-check" role="status" hidden></div>
       <div class="result-hero">
-        <div id="resultLabel" class="result-label">設定するポンプ流量</div>
+        <div id="resultLabel" class="result-label">流量換算</div>
         <div class="result-value-row">
           <span id="resultBig" class="result-big">2.50</span>
           <span id="resultUnit" class="result-unit">mL/h</span>
         </div>
+        <div id="unitSummary" aria-live="polite"></div>
 
         <div class="result-subgrid">
           <div class="result-sub-item">
@@ -929,6 +951,10 @@
           <tbody id="quickTableBody"></tbody>
         </table>
       </div>
+    </section>
+    <section class="guide-box">
+      <strong>2026年12月26日確認</strong>
+      <p class="guide-box-body"><a href="https://www.uptodate.com/contents/use-of-vasopressors-and-inotropes">UpToDate 昇圧薬・強心薬</a> ／ <a href="https://pins.japic.or.jp/pdf/newPINS/00071097.pdf">ミリスロール注 電子添文</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/581120_2119408A1067_1_05">ミルリノン電子添文</a></p>
     </section>
   </main>
 
@@ -1067,12 +1093,12 @@
           name: "ニトログリセリン",
           brand: "ミリスロール® / ミオコール®",
           category: "血管拡張",
-          defaultGamma: 0.2,
+          defaultGamma: 0.05,
           step: 0.1,
           sliderMax: 5,
           tableSteps: [0.05, 0.1, 0.2, 0.3, 0.5, 1.0, 2.0, 3.0],
           context: "急性心不全",
-          startGuide: "国内添付文書の開始量は0.05〜0.1 γ。初期表示0.2 γは換算例で開始量ではありません。",
+          startGuide: "国内添付文書の急性心不全の開始量は0.05〜0.1 γ。両端の換算例を選べます。",
           titrateGuide: "血圧・充満圧を監視し5〜15分ごとに0.1〜0.2 γずつ増量。",
           rangeGuide: "循環動態に応じて維持。手術時の開始量を一律の上限にしない。",
           cautionGuide: "PDE5阻害薬・リオシグアト併用禁忌。右室梗塞疑い・低血圧では投与を避ける。吸着の少ないルートを確認。",
@@ -1139,7 +1165,7 @@
           sliderMax: 0.75,
           tableSteps: [0.125, 0.25, 0.375, 0.5, 0.625, 0.75],
           context: "急性心不全・持続投与",
-          startGuide: "状態によって負荷を省略可能。腎機能低下時は0.25 γ開始など慎重に。",
+          startGuide: "負荷の要否は個別判断。腎機能低下時は排泄遅延に注意。初期表示0.25 γを一律に適用せず、投与量を個別に確認。",
           titrateGuide: "血圧・心電図・尿量・腎機能・電解質を監視して調節。",
           rangeGuide: "国内添付文書の持続量は0.25〜0.75 γ。0.125 γは範囲外。",
           cautionGuide: "CKD・AKI・透析では蓄積による低血圧・不整脈に注意。透析条件・残腎機能を確認し個別に判断。",
@@ -1173,6 +1199,7 @@
       ];
 
       // アプリ状態
+      let weightChanged = false;
       const state = {
         drugId: "nad",
         presetId: "nad-3a",
@@ -1253,7 +1280,7 @@
             startGuide: "1 γで点滴。", rangeGuide: "国内添付文書では0.5〜2 γ。", tableSteps: [0.5,1,1.5,2] }
         },
         ntg: {
-          angina: { context: "不安定狭心症", startGuide: "国内添付文書の開始量は0.1〜0.2 γ。",
+          angina: { defaultGamma: 0.1, context: "不安定狭心症", startGuide: "国内添付文書の開始量は0.1〜0.2 γ。",
             titrateGuide: "発作・血圧を確認し約5分ごとに0.1〜0.2 γずつ増量。", rangeGuide: "維持量は1〜2 γ。" }
         },
         land: {
@@ -1359,6 +1386,7 @@
        * 薬剤選択時の処理
        */
       function selectDrug(drugId) {
+        weightChanged = false;
         state.drugId = drugId;
         const base = DRUGS.find(d => d.id === drugId);
         indication.replaceChildren(new Option(base.context, "base"));
@@ -1458,6 +1486,7 @@
        * ガイドカードの描画
        */
       indication.addEventListener("change", () => {
+        weightChanged = false;
         state.gamma = null;
         state.rate = null;
         syncInputsFromState();
@@ -1472,6 +1501,20 @@
         el.guideHeaderTitle.textContent = drug.name + " · " + drug.context;
         byId("clinicalNote").textContent = drug.startGuide + " " + drug.rangeGuide;
         byId("weightHint").textContent = drug.fixed ? "固定単位・体重は計算に不使用" : "1 γ = 1 µg/kg/min";
+        const ntg = drug.id === "ntg";
+        byId("ntgChoices").hidden = !ntg;
+        if (ntg) {
+          const examples = indication.value === "angina" ? [0.1,0.2] : [0.05,0.1];
+          ["ntgLow","ntgHigh"].forEach((id,i) => {
+            byId(id).textContent = "開始例 " + examples[i] + " γ";
+            byId(id).value = examples[i];
+          });
+        }
+        const route = byId("routeNote");
+        route.hidden = !["nad","ad","doa","mil"].includes(drug.id);
+        route.textContent = route.hidden ? "" : drug.id === "mil"
+          ? "腎機能低下・透析時は蓄積による低血圧や不整脈に注意。残腎機能、透析条件、循環動態を再評価。"
+          : "末梢から昇圧薬を使用する場合は穿刺部の疼痛、腫脹、蒼白・冷感を頻回に確認。漏出疑いでは当該ラインからの投与を止め、別ルートで必要な循環支持を確保。直ちに院内の漏出対応手順へ。";
         byId("formula").textContent = "流量(mL/h) = " + (drug.fixed ? "投与量(µg/min)" : "γ × 体重(kg)") + " × 0.06 ÷ 濃度(mg/mL)";
         el.tabGammaToMl.textContent = unit + " → mL/h";
         el.tabMlToGamma.textContent = "mL/h → " + unit;
@@ -1528,12 +1571,12 @@
           if (state.mode === "gammaToMl") {
 
             el.resultLabel.textContent = drug.name + " · 流量換算 (" + doseUnit(drug) + " → mL/h)";
-            el.resultBig.textContent = fmtFixed(calcRate, 2);
+            el.resultBig.textContent = calcRate > 0 && calcRate < 0.005 ? "0.01未満" : fmtFixed(calcRate, 2);
             el.resultUnit.textContent = "mL/h";
           } else {
 
             el.resultLabel.textContent = drug.name + " · 現在の投与量";
-            el.resultBig.textContent = fmtGamma(calcGamma, drug);
+            el.resultBig.textContent = calcGamma > 0 && Number(fmtGamma(calcGamma, drug)) === 0 ? "微量・桁確認" : fmtGamma(calcGamma, drug);
             el.resultUnit.textContent = doseUnit(drug);
           }
         } else {
@@ -1550,10 +1593,24 @@
           el.subDuration.textContent = hours >= 100 ? `約 ${fmt(hours, 0)} 時間` : `約 ${fmtFixed(hours, 1)} 時間`;
           const mgPerH = calcRate * concMgMl;
           const ugPerH = mgPerH * 1000;
-          el.subHourlyDose.textContent = `${fmt(ugPerH, 1)} µg/h (${fmt(mgPerH, 3)} mg/h)`;
+          el.subHourlyDose.textContent = ugPerH < 0.05 ? "0.1未満 µg/h" : `${fmt(ugPerH, 1)} µg/h`;
         } else {
           el.subDuration.textContent = "—";
           el.subHourlyDose.textContent = validBase ? "0 µg/h" : "—";
+        }
+        const summary = document.getElementById("unitSummary");
+        const review = document.getElementById("weightReview");
+        review.hidden = drug.fixed || !weightChanged;
+        review.textContent = review.hidden ? "" : !validBase ? "変更後の体重と入力値を確認してください。" :
+          "体重変更後 " + weight + " kg。" + (state.mode === "gammaToMl"
+            ? "目標γを維持して流量を再計算。ポンプの設定を照合してください。"
+            : "入力流量を維持してγを再計算。投与体重を照合してください。");
+        if (!dose) summary.textContent = "";
+        else {
+          const display = n => n > 0 && n < 0.0001 ? "0.0001未満" : fmt(n,4);
+          const minute = drug.fixed ? calcGamma : calcGamma * weight;
+          summary.textContent = (drug.fixed ? "固定量（体重換算なし）" : weight + " kg ／ " + display(calcGamma) + " γ") +
+            " ／ " + display(minute) + " µg/min ／ " + display(minute*0.06) + " mg/h ／ " + display(calcRate) + " mL/h";
         }
 
         const notes = dose ? warnings(drug, dose) : [];
@@ -1634,6 +1691,7 @@
           el.gammaSlider.value = Math.min(state.gamma ?? 0, drug.sliderMax);
         }
 
+        weightChanged = false;
         state.mode = newMode;
         const isG2M = newMode === "gammaToMl";
         el.tabGammaToMl.classList.toggle("active", isG2M);
@@ -1661,19 +1719,38 @@
       }
       el.drugMgInput.addEventListener("input", handleManualConcEdit);
       el.volumeMlInput.addEventListener("input", handleManualConcEdit);
+      document.getElementById("ntgChoices").addEventListener("click", e => {
+        if (e.target.tagName !== "BUTTON" || getCurrentDrug().id !== "ntg") return;
+        state.gamma = Number(e.target.value);
+        el.gammaInput.value = el.gammaSlider.value = state.gamma;
+        recalculate();
+      });
+      const resetDialog = document.getElementById("resetDialog");
+      document.getElementById("btnOpenReset").onclick = () => resetDialog.showModal();
+      document.getElementById("btnCancelReset").onclick = () => resetDialog.close();
+      document.getElementById("btnConfirmReset").onclick = () => {
+        weightChanged = false;
+        state.weight = 50;
+        setMode("gammaToMl");
+        selectDrug("nad");
+        resetDialog.close();
+      };
 
       el.weightInput.addEventListener("input", () => {
+        weightChanged = true;
         state.weight = parseFloat(el.weightInput.value) || 0;
         recalculate();
       });
 
       el.weightMinus.addEventListener("click", () => {
+        weightChanged = true;
         state.weight = Math.max(1, Math.round((state.weight - 1) * 10) / 10);
         el.weightInput.value = state.weight;
         recalculate();
       });
 
       el.weightPlus.addEventListener("click", () => {
+        weightChanged = true;
         state.weight = Math.min(250, Math.round((state.weight + 1) * 10) / 10);
         el.weightInput.value = state.weight;
         recalculate();
@@ -1681,6 +1758,7 @@
 
       el.weightPills.forEach((btn) => {
         btn.addEventListener("click", () => {
+          weightChanged = true;
           state.weight = Number(btn.dataset.w);
           el.weightInput.value = state.weight;
           recalculate();

@@ -770,6 +770,8 @@ check('ventilator', async function lowerBound(p,text,fill) {
   await fill('curRr',16);
   await fill('abgPaco2',50);
   await fill('targetPaco2',40);
+  assert.equal(await text('mTargetRrVal'),'—');
+  await fill('abgPh',7.38);
   assert.match(await text('mTargetRrVal'),/20/);
   await p.check('#flagChronicCo2');
   assert.equal(await text('mTargetRrVal'),'—');
@@ -1213,4 +1215,71 @@ check('vasopressin',async function nadAndWithdrawal(p,text,fill){
   assert.equal(await text('step'),'');
   assert.deepEqual(await rates(),[]);
   assert.ok(!await p.isChecked('#verified'));
+});
+
+check('abg-analyzer', async function lowPair(p,text,fill) {
+  for (const [key,v] of Object.entries({inPh:7.44,inPco2:30,inHco3:20,inNa:140,inCl:110,inAlb:4})) await fill(key,v);
+  assert.match(await text('dxList'),/慢性呼吸性アルカローシスの代償範囲内/);
+  assert.doesNotMatch(await text('dxList'),/NAGMA|主病態|混合性障害を疑う/);
+  assert.match(await text('bostonContent'),/19\.0〜20\.0/);
+  assert.doesNotMatch(await text('bostonContent'),/NAGMA合併示唆/);
+  await fill('inCl',106);
+  assert.match(await text('bostonContent'),/合併判定は行いません/);
+  await fill('inCl',105);
+  assert.match(await text('dxList'),/HAGMA/);
+  assert.doesNotMatch(await text('bostonContent'),/純粋HAGMA/);
+  assert.doesNotMatch(await text('bostonContent'),/合併判定は行いません/);
+  await fill('inCl',110);
+  await fill('inAlb','');
+  assert.match(await text('bostonContent'),/Alb未入力/);
+  await fill('inCl','');
+  assert.match(await text('dxList'),/AG分類不能/);
+  await fill('inPco2','');
+  assert.equal(await text('dxList'),'');
+  await fill('inPco2',30);
+  assert.match(await text('dxList'),/慢性呼吸性/);
+  await p.click('#segVBG');
+  assert.doesNotMatch(await gasResults(p),/Winter|慢性呼吸性/);
+  await p.click('#btnReset');
+  assert.equal(await gasResults(p),'');
+});
+
+check('ventilator', async function protectCompensation(p,text,fill) {
+  await p.click('#sexMale');
+  await fill('heightInput',170);
+  for (const key of ['standard','acidosis']) {
+    await p.click('[data-preset="'+key+'"]');
+    for (const [id,v] of Object.entries({preMv:14,curVt:400,curRr:28,abgPh:7.2,abgPaco2:20,targetPaco2:40})) await fill(id,v);
+    assert.equal(await text('mTargetRrVal'),'—');
+    assert.ok(await p.isDisabled('#btnApplyInitial'));
+    assert.match(await text('gasGuard'),/7\.6 mEq\/L.*17\.3〜21\.3.*6\.90.*80%.*保留/);
+    await fill('targetPaco2',101);
+    assert.doesNotMatch(await text('gasGuard'),/試算pH/);
+    await fill('targetPaco2',40);
+    await fill('abgPh','');
+    assert.equal(await text('mTargetRrVal'),'—');
+    assert.doesNotMatch(await text('gasGuard'),/6\.90|Winter/);
+  }
+  await resetGuide(p);
+  assert.equal(await p.inputValue('#preMv'),'');
+  assert.doesNotMatch(await text('gasGuard'),/挿管前実測比/);
+  for (const key of ['obstructive','copd']) {
+    await p.click('[data-preset="'+key+'"]');
+    assert.match(await text('kpiTargets'),/90〜93/);
+    await p.check('#flagChronicCo2');
+    assert.match(await text('kpiTargets'),/88〜92/);
+    await p.uncheck('#flagChronicCo2');
+  }
+  await p.click('[data-preset="standard"]');
+  for (const [id,v] of Object.entries({curRr:16,abgPh:7.40,abgPaco2:40,targetPaco2:40})) await fill(id,v);
+  assert.equal(await text('mTargetRrVal'),'16 /分');
+  await fill('pPlat',31);
+  assert.equal(await text('mTargetRrVal'),'—');
+  await fill('pPlat',25);
+  await fill('curPeep',5);
+  await fill('peepTot',6);
+  assert.equal(await text('mTargetRrVal'),'—');
+  await fill('peepTot','');
+  await fill('targetPaco2',50);
+  assert.equal(await text('mTargetRrVal'),'—');
 });

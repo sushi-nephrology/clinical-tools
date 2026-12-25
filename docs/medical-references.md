@@ -157,3 +157,10 @@
 - 手入力の変更幅が現流量の50%超、循環不安定時の増量、筋弛緩残存時の変更では再確認。50%は操作ミス対策の独自条件で、医学的上限や推奨調整幅ではない。フェンタニルは既存の米UConn施設例を使い、総量200 µg/h超への増量候補を保留。従来の10 µg/kg/h超の単位確認も維持。投与中の中止指示ではない。開始量・調整幅・薬剤別の再評価間隔、濃度・丸めは従来のまま。
 - [ミリスロール電子添文 第2版 §6](https://pins.japic.or.jp/pdf/newPINS/00071097.pdf)。急性心不全の換算初期値を0.2から0.05 γへ。不安定狭心症は0.1 γを換算例とし、適応変更時は空欄。両適応とも開始域の両端を選択可能。適応別の開始量・維持量は変更なし。
 - [UpToDate 昇圧薬・強心薬](https://www.uptodate.com/contents/use-of-vasopressors-and-inotropes) 末梢投与・血管外漏出、[末梢投与研究 Appendix 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7648440/)、[ミルリノン静注液NIG §7.2・9.2](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/581120_2119408A1067_1_05)。漏出時は該当ラインの投与停止と代替ルートの確保、腎機能低下時の蓄積を注意表示。各オンライン版参照。60 kg、3 mg/50 mL、0.1 γなら6 µg/min、0.36 mg/h、6 mL/h。固定µg/minは体重を掛けない。単位併記は小数4桁まで。微量で主表示が0に丸まる場合は桁確認または未満表示。院内の薬剤運用、漏出対応手順、保留・再確認条件は医師・薬剤師確認待ち。
+
+## 第9D弾　成人ステロイドカバー（2026-12-26 確認）
+
+- 対象は apps/steroid-cover.html。外因性ステロイド使用者の術前評価、軽度ストレス、感染、腸管処置を再点検。独立した医師レビューは未実施。
+- [UpToDate, The management of the surgical patient taking glucocorticoids](https://www.uptodate.com/contents/the-management-of-the-surgical-patient-taking-glucocorticoids)（2026-02-03更新）本文のHPA軸抑制区分・周術期管理および Table 2（Graphic 69479 v5.0）を閲覧。安定した局所麻酔小手術で維持量のみ、中等度で侵襲別の短期補充という考え方を注意文に反映。別方式の量を併記・合算しない。長期のPSL換算ちょうど20 mgは本ツールでは従来の保守的な高リスク扱いを維持し、確定診断には使わない。
+- [ESE / Endocrine Society, Diagnosis and Therapy of Glucocorticoid-induced Adrenal Insufficiency, 2024](https://doi.org/10.1093/ejendo/lvae029) R3.1・Table 8。既存の学会指針例を優先。prednisoneからPSLは既存の概算等力価を使用。通常量込の当日総量と追加投与を区別。全身・区域麻酔や重症感染で初回と持続を区別し、重症感染には術後指示を出さない。非全麻・非区域麻酔の腸管処置では連日投与中の通常薬と絶食時の代替を確認。
+- 限界と確認例。成人、抑制を否定できない朝単回、経口吸収良好で通常量のみ既服の場合、小手術でPSL 10−5＝5 mg、HC 40−15＝25 mgは差の検算用。投与時刻や分割は決定しない。PSL 10以上、分割・隔日、中止、既知副腎不全、クリーゼ疑い等では算術差を出さない。過去の最高量、期間、経過日数を現在量や回復判定に流用しない。施設内の麻酔科・内分泌科の方針を優先。

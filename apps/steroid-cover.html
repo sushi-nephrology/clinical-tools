@@ -673,6 +673,15 @@
             <option value="repeat">最近の反復・パルス投与あり</option>
           </select>
           <p class="clinical-help">現在量だけで判断せず、過去の量・期間、最終投与日を確認。隔日は投与日量を入力し、非投与日と区別します。</p>
+<div id="prior" hidden>
+<label class="field-label" for="peak">過去の最高量（PSL換算 mg/日）</label>
+<input type="number" id="peak" min="0" step="any" placeholder="不明なら空欄" />
+<label class="field-label" for="weeks">その量を続けた期間（週）</label>
+<input type="number" id="weeks" min="0" step="any" placeholder="不明なら空欄" />
+<label class="field-label" for="elapsed">その量の最終投与から（日）</label>
+<input type="number" id="elapsed" min="0" step="1" placeholder="当日は0、不明なら空欄" />
+<p class="clinical-help">病歴の整理用。反復投与では各コースと累積曝露も確認。経過日数だけで回復とは判定しません。</p>
+</div>
         </div>
         <div class="field">
           <label class="field-label">追加臨床因子</label>
@@ -717,33 +726,37 @@
               <span class="stress-name">軽度</span>
               <span class="stress-tag">Minor</span>
             </div>
-            <div class="stress-ex">局所麻酔の小手術・抜歯、外来での発熱</div>
+<div class="stress-ex">局所麻酔の小手術・抜歯</div>
           </button>
           <button type="button" class="stress-card active" data-stress="moderate">
             <div class="stress-head">
               <span class="stress-name">中等度</span>
               <span class="stress-tag">Moderate</span>
             </div>
-            <div class="stress-ex">中等度の手術。麻酔方法は下で確認</div>
+<div class="stress-ex">人工関節置換など。麻酔方法も確認</div>
           </button>
           <button type="button" class="stress-card" data-stress="major">
             <div class="stress-head">
               <span class="stress-name">高度</span>
               <span class="stress-tag">Major</span>
             </div>
-            <div class="stress-ex">大手術、入院・静注抗菌薬を要する重症感染など</div>
+<div class="stress-ex">開心術・広範な消化管切除など</div>
           </button>
+<button type="button" class="stress-card" data-stress="fever"><span class="stress-name">外来発熱</span><div class="stress-ex">循環安定・外来で対応可能な感染症</div></button>
+<button type="button" class="stress-card" data-stress="infection"><span class="stress-name">重症感染</span><div class="stress-ex">感染で入院・静注抗菌薬を要する場合</div></button>
+<button type="button" class="stress-card" data-stress="bowel"><span class="stress-name">消化管検査</span><div class="stress-ex">全身・区域麻酔なしの腸管処置</div></button>
         </div>
       </div>
 
       <div class="field">
         <label class="chip-label"><input type="checkbox" id="anesthesia" />全身麻酔・区域麻酔あり（軽度処置でも選択）</label>
-        <p class="clinical-help">全身・区域麻酔のない消化管内視鏡は別手順。前処置、絶食時間と吸収を確認してください。</p>
+<p class="clinical-help">手術と感染を伴う場合は重い方を優先し、補充を重ねないでください。循環不安定・持続する嘔吐や下痢ではクリーゼを直ちに評価。</p>
         <label class="field-label">経口摂取の可否</label>
         <div class="segment-group cols-2" role="radiogroup" aria-label="経口摂取の可否">
           <button type="button" class="seg-btn active" data-group="oral" data-val="po">経口可能</button>
           <button type="button" class="seg-btn" data-group="oral" data-val="iv">絶食・経口不可・吸収不良</button>
         </div>
+<div id="takenBox" hidden><label class="chip-label"><input type="checkbox" id="taken" />本日は朝の通常量のみ全量内服済み・吸収良好、他の投与なし</label></div>
       </div>
     </section>
 
@@ -803,7 +816,8 @@
 
   <footer>
     <div>※ 臨床判断の補助ツールです。最終判断はガイドラインおよび主治医・指導医と確認してください。</div>
-    <div>ステロイドカバー計算ツール 第3C弾（成人用）</div>
+<div>ステロイドカバー計算ツール 第9D弾（成人用）</div>
+<div>糖質コルチコイド誘発性副腎不全の補充例は ESE / Endocrine Society 2024 表8を基本とします。既知の副腎不全は本人の指示書と院内手順を優先。</div>
   </footer>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -876,6 +890,16 @@
       const crisis = byId("crisis");
       const emergencyText = "副腎クリーゼ疑い。検査結果を待たず救急対応。成人例はHC初回100 mgを直ちに静注または筋注、初回とは別に200 mg/24時間を持続静注。等張晶質液で蘇生し血糖・電解質・循環を監視。心腎機能に応じて補液を調整。";
       const exact = n => Number.isInteger(n) ? n.toFixed(1) : String(n);
+const taken = byId("taken");
+const past = ["peak","weeks","elapsed"].map(id => byId(id));
+function clearPast() { for (const field of past) field.value = ""; }
+function eligibleForDifference(risk, dose, stopped) {
+  const limit = {PSL:10, HC:40}[state.drug];
+  return !crisis.checked && !stopped && state.indication === "exogenous" &&
+    risk.level !== "low" && state.timing === "morning" && state.oral === "po" &&
+    !anesthesia.checked && ["minor","fever"].includes(state.stress) &&
+    dose < limit && Number.isSafeInteger(dose * 1000);
+}
       const results = {
         high: "高リスク", intermediate: "中間リスク・抑制を除外できず", low: "低リスク"
       };
@@ -919,7 +943,8 @@
         const known = state.indication !== "exogenous";
         const current = !known && !stopped;
         const stablePO = state.oral === "po";
-        const minor = state.stress === "minor" && !anesthesia.checked;
+const fever = state.stress === "fever";
+  const minor = (state.stress === "minor" || fever) && !anesthesia.checked;
         const regular = current && state.timing === "morning";
         const drug = DRUGS[state.drug].name;
         const steps = [];
@@ -946,15 +971,31 @@
             stablePO ? "原疾患の維持治療は処方どおり。" : "維持治療の非経口代替を確認。");
           return steps;
         }
+  if (state.stress === "bowel") {
+    add("腸管処置・全身／区域麻酔なし", current && state.timing !== "alternate" && stablePO
+      ? "通常の処方を継続。前処置中の服薬時刻・吸収と脱水を確認。"
+      : "前処置・絶食に合わせて補充計画を事前確認。経口不可なら非経口で確保。",
+      "下痢・嘔吐が持続する場合は緊急評価。麻酔を伴う場合は術式と麻酔を選び直してください。");
+    return steps;
+  }
         if (minor && stablePO) {
+    if (!fever && regular && ["PSL","HC"].includes(state.drug) && hc < 40)
+      add("局所麻酔の小手術", "安定した外因性ステロイド使用者では通常量のみとする見解もあります。",
+        "以下は抑制を想定した学会指針例。術前に院内方針と照合し、いずれか一方を選択。");
           if (regular && (hc >= 40 || (state.drug === "DEX" && dose >= 1))) {
-            add("軽度・経口可能", "予定の通常量を継続。追加増量は通常不要。", "循環が安定し吸収良好な場合。すでに内服済みなら重複投与を避ける。");
+            add(fever ? "外来発熱・経口可能" : "軽度・経口可能", "予定の通常量を継続。追加増量は通常不要。", "循環が安定し吸収良好な場合。すでに内服済みなら重複投与を避ける。");
           } else if (current && (!regular || !["PSL","HC"].includes(state.drug))) {
-            add("軽度・経口可能", "製剤・投与日・分割方法に応じて当日の総量を個別に確認。自動で倍量にしない。");
+            add(fever ? "外来発熱・経口可能" : "軽度・経口可能", "製剤・投与日・分割方法に応じて当日の総量を個別に確認。自動で倍量にしない。");
           } else {
             const target = regular && state.drug === "PSL" ? "PSL 10 mg" : "HC 40 mg（分割）";
-            add("軽度・経口可能", "抑制を想定した場合の当日の総量例は" + target + "。既投与分を含む。追加量ではありません。",
-              "局所麻酔の小手術は術前のタイミングを確認。発熱時は回復まで再評価。経口困難・循環悪化時は緊急対応。");
+            add(fever ? "外来発熱・経口可能" : "軽度・経口可能", "抑制を想定した場合の当日の総量例は" + target + "。既投与分を含む。追加量ではありません。",
+        fever ? "回復まで毎日再評価。悪化・経口困難時は緊急評価。" : "処置前の投与時刻と分割方法を確認。");
+      if (taken.checked && eligibleForDifference(risk, dose, stopped)) {
+        const total = state.drug === "PSL" ? 10 : 40;
+        const gap = (total * 1000 - Math.round(dose * 1000)) / 1000;
+        add("通常量の内服確認済み", state.drug + " 当日総量例 " + total + " mg − 内服済み " + dose + " mg ＝ 差 " + gap + " mg",
+          "指針例との差であり、今すぐの単回投与量ではありません。分割・時刻・追加の要否を確認。");
+      }
           }
           return steps;
         }
@@ -966,16 +1007,21 @@
         if (current && state.timing !== "alternate" && (hc >= 200 || (state.drug === "DEX" && dose >= 6))) {
           add("高用量投与中", "定型量の一律上乗せを避け、既投与量・吸収・非経口代替を至急確認。",
             "維持必要量を下回らないよう麻酔科・内分泌科と調整。クリーゼ疑いは緊急対応を優先。");
-        } else if (anesthesia.checked || state.stress === "major") {
-          add(anesthesia.checked ? "麻酔導入時" : "大手術・重症時",
-            (anesthesia.checked ? "導入時" : "大手術は導入時、重症感染で入院時は直ちに") +
+  } else if (state.stress === "infection") {
+    add("重症感染・入院時", "抑制を想定する場合は直ちにHC初回100 mg静注、続いてHC 200 mg/24時間を持続静注する指針例。",
+      "循環・感染経過・経口可否で再評価。敗血症性ショックなどで既に使用中のHCと重複させない。");
+  } else if (anesthesia.checked || state.stress === "major") {
+    if (regular && anesthesia.checked && state.stress === "moderate")
+      add("中等度手術", "術式に応じて少量・短期の補充とする見解もあります。下記の麻酔時指針例と併用せず、術前に麻酔科と方針を統一。");
+    add("全身・区域麻酔または大手術",
+      "導入時" +
             " HC初回100 mg静注。初回とは別に直ちにHC 200 mg/24時間を持続静注する指針例。",
             "維持薬を機械的に加算しない。麻酔科と投与済み分・必要総量を照合。");
           add("再評価", "絶食中は静注を継続し、循環・合併症を再評価。経口再開後は原疾患の必要量を確保。",
-            "術後経過良好なら経口でのストレス用量を通常48時間とし、その後の補充を再評価。重症感染では経過で個別化。");
+            "術後経過良好なら経口でのストレス用量を通常48時間とし、その後の補充を再評価。");
         } else {
           add("中等度", "非経口補充を検討。全身・区域麻酔の有無を確認し、術式・絶食時間に応じて麻酔科と総量を決定。",
-            "全身・区域麻酔の場合は該当欄を選択。重症感染で入院の場合は高度を選択。");
+            "全身・区域麻酔の場合は該当欄を選択。重症感染で入院の場合は重症感染を選択。");
         }
         return steps;
       }
@@ -993,6 +1039,14 @@
       function render() {
         const external = state.indication === "exogenous";
         const stopped = external && state.duration === "stopped1y";
+  const showPast = external && (stopped || ["taper","repeat"].includes(historyField.value));
+  byId("prior").hidden = !showPast;
+  if (!showPast) clearPast();
+  const nonSurgical = ["infection","fever","bowel"].includes(state.stress);
+  anesthesia.disabled = nonSurgical;
+  if (nonSurgical) anesthesia.checked = false;
+  anesthesia.closest("label").classList.toggle("hidden", nonSurgical);
+  byId("takenBox").hidden = true;
         const alternate = state.timing === "alternate";
         el.exogenousFields.classList.toggle("hidden", !external);
         byId("sampleFields").classList.toggle("hidden", !external);
@@ -1033,6 +1087,12 @@
         el.riskBanner.className = "risk-banner " + risk.level;
         el.riskTitle.textContent = risk.label;
         el.riskReason.textContent = risk.reason;
+  if (!crisis.checked && showPast) {
+    const values = past.map((field,i) => field.validity.valid && Number.isFinite(field.valueAsNumber)
+      && (i === 2 || field.valueAsNumber > 0) ? field.value : "要確認");
+    el.riskReason.textContent += " 過去の最高量はPSL換算 " + values[0] + " mg/日、期間 " + values[1] + " 週、最終投与から " + values[2] + " 日。病歴の参考値で、換算・判定には不使用。";
+  }
+  byId("takenBox").hidden = !eligibleForDifference(risk, dose, stopped);
 
         const steps = buildRegimen(risk, dose, hc, stopped);
         for (const step of steps) {
@@ -1048,9 +1108,17 @@
         sample.checked = false;
         el.cortisolInput.value = "";
       }
+for (const field of past) field.addEventListener("input", () => { clearSample(); render(); });
+taken.addEventListener("change", render);
+for (const name of ["input","change","click"]) {
+  document.addEventListener(name, event => {
+    if (event.target !== taken && event.target.closest(name === "click" ? ".seg-btn,.stress-card" : "input,select")) taken.checked = false;
+  }, true);
+}
       for (const field of [sample, crisis, anesthesia, historyField])
         field.addEventListener("change", () => {
           if (field === historyField || field === crisis) sample.checked = false;
+    if (field === historyField) clearPast();
           render();
         });
 
@@ -1059,6 +1127,7 @@
         btn.addEventListener("click", () => {
           const group = btn.dataset.group;
           const val = btn.dataset.val;
+    if (val !== state[group] && ["duration","indication"].includes(group)) clearPast();
           if (group === "duration" && val !== state.duration &&
               (val === "stopped1y" || state.duration === "stopped1y")) {
             el.doseInput.value = val === "stopped1y" ? "0" : "";
@@ -1087,6 +1156,7 @@
       el.drugSelect.addEventListener("change", (e) => {
         clearSample();
         el.doseInput.value = state.duration === "stopped1y" ? "0" : "";
+    clearPast();
         state.drug = e.target.value;
         render();
       });
@@ -1129,6 +1199,8 @@
 
       // リセットボタン
       el.resetBtn.addEventListener("click", () => {
+    clearPast();
+    taken.checked = false;
         state.indication = "exogenous";
         state.drug = "PSL";
         state.duration = "ge3w";

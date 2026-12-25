@@ -1497,3 +1497,77 @@ check('gamma-calc',async function tinyRates(p,text,fill) {
   await p.click('#tabMlToGamma');
   assert.equal(await p.inputValue('#rateInput'),'0');
 });
+
+check('steroid-cover', async function dailyTotalAndTaken(p, text, fill) {
+  await p.click('[data-stress="minor"]');
+  await fill('doseInput', 5);
+  const read = () => text('timelineContainer');
+  assert.doesNotMatch(await read(), /＝ 差/);
+  await p.check('#taken');
+  assert.match(await read(), /PSL 当日総量例 10 mg − 内服済み 5 mg ＝ 差 5 mg/);
+  await fill('doseInput', 9.5);
+  assert.equal(await p.isChecked('#taken'), false);
+  assert.doesNotMatch(await read(), /＝ 差/);
+  await p.check('#taken');
+  assert.match(await read(), /差 0\.5 mg/);
+  await p.check('#anesthesia');
+  assert.doesNotMatch(await read(), /＝ 差/);
+  await p.uncheck('#anesthesia');
+  assert.equal(await p.isChecked('#taken'), false);
+  await fill('doseInput', 10);
+  assert.equal(await p.isVisible('#taken'), false);
+  await p.selectOption('#drugSelect','HC');
+  await fill('doseInput',15);
+  await p.check('#taken');
+  assert.match(await read(), /HC 当日総量例 40 mg − 内服済み 15 mg ＝ 差 25 mg/);
+  await p.click('[data-val="evening_split"]');
+  assert.doesNotMatch(await read(), /＝ 差/);
+  await p.click('#resetBtn');
+  assert.equal(await p.isChecked('#taken'), false);
+});
+
+check('steroid-cover', async function separateStress(p, text, fill) {
+  await fill('doseInput',5);
+  await p.check('#anesthesia');
+  const read = () => text('timelineContainer');
+  assert.match(await read(), /中等度手術/);
+  await p.click('[data-stress="infection"]');
+  assert.match(await read(), /入院時.*100 mg.*200 mg/);
+  assert.doesNotMatch(await read(), /導入時|術後/);
+  await p.click('[data-stress="fever"]');
+  assert.match(await read(), /外来発熱.*総量.*10 mg/);
+  await p.check('#taken');
+  await p.click('[data-stress="bowel"]');
+  assert.match(await read(), /前処置/);
+  assert.doesNotMatch(await read(), /＝ 差|100 mg|総量例/);
+  await p.click('[data-val="iv"]');
+  assert.match(await read(), /非経口/);
+  await p.check('#crisis');
+  assert.doesNotMatch(await read(), /腸管処置/);
+  assert.match(await read(), /100 mg.*200 mg/);
+  await p.click('#resetBtn');
+  assert.equal(await p.isEnabled('#anesthesia'),true);
+});
+
+check('steroid-cover', async function pastExposure(p, text, fill) {
+  await fill('doseInput',3);
+  await p.selectOption('#exposure','taper');
+  await fill('peak',40);
+  await fill('weeks',8);
+  await fill('elapsed',0);
+  assert.match(await text('riskReason'), /40 mg\/日、期間 8 週、最終投与から 0 日/);
+  assert.match(await text('riskTitle'),/中間/);
+  assert.equal(await text('pslEquiv'),'3.0');
+  await fill('elapsed',-1);
+  assert.match(await text('riskReason'), /最終投与から 要確認/);
+  await p.selectOption('#exposure','repeat');
+  assert.equal(await p.inputValue('#peak'),'');
+  await fill('peak',60);
+  await p.click('[data-val="stopped1y"]');
+  assert.equal(await p.inputValue('#peak'),'');
+  await fill('peak',30);
+  await p.click('#resetBtn');
+  assert.equal(await p.inputValue('#peak'),'');
+  assert.equal(await p.isVisible('#prior'),false);
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+});

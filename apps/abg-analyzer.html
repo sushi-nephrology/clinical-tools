@@ -929,6 +929,12 @@
       </section>
 
     </div>
+    <details class="card">
+      <summary>代償・AG判定の根拠（2026年12月25日確認）</summary>
+      <p>成人の動脈血用。代償の予測は目安です。基礎疾患、発症からの時間、過去の血液ガスと照合してください。AGの基準は測定法で異なります。</p>
+      <a href="https://www.uptodate.com/contents/simple-and-mixed-acid-base-disorders">UpToDate（酸塩基平衡）</a> ／
+      <a href="https://www.msdmanuals.com/professional/multimedia/table/primary-changes-and-compensations-in-simple-acid-base-disorders">MSD Manual（代償式）</a>
+    </details>
   </main>
 
   <footer>
@@ -1216,7 +1222,7 @@
         if (venous) {
           const note = "静脈血のため代償判定を保留。換気評価には動脈血を確認。";
           const agText = !hasElec ? "AG分類不能（Na・Cl不足）" :
-            "AG " + f(rawAG) + "、cAG " + f(cAG) + (albAssumed ? "（Alb 4仮定）" : "") +
+            "AG " + f(rawAG) + "、cAG " + f(cAG) + (albAssumed ? "（Alb 4仮定・低Albでは過小評価）" : "") +
             (isHAGMA ? "：補正AG開大。原因を評価。" : "：施設基準値と照合。");
           const metabolic = hco3 < 22 ? "HCO3-低値" : hco3 > 26 ? "HCO3-高値" : "HCO3- 22〜26";
           dxEntries.push({role:"参考", title:metabolic + "。 " + note});
@@ -1284,7 +1290,8 @@
           if (isHAGMA) {
             primaryType = "met_acid";
           } else if (lowHco3 && lowPco2) {
-            primaryType = "met_acid";
+            // 低HCO3だけでは代謝性アシドーシスと確定できない。
+            primaryType = "low_pair";
           } else if (highHco3 && highPco2) {
             primaryType = "resp_acid";
           } else if (lowHco3) {
@@ -1301,7 +1308,31 @@
         }
 
         // 各主病態ごとの代償式計算
-        if (primaryType === "met_acid") {
+        if (primaryType === "low_pair") {
+          const drop = 40 - pco2;
+          const acute = 24 - 0.2 * drop;
+          const chronicLow = 24 - 0.5 * drop;
+          const chronicHigh = 24 - 0.4 * drop;
+          const winter = 1.5 * hco3 + 8;
+          const below = hco3 < chronicLow;
+          const extraVentilation = pco2 < winter - 2;
+          const compatible = !below && hco3 <= chronicHigh;
+          // 代償式の境界には個人差がある。単一検体で時間経過や合併を断定しない。
+          const title = compatible ? "慢性呼吸性アルカローシスの代償範囲内" :
+            below && extraVentilation ? "混合性障害の可能性（代謝性アシドーシス＋呼吸性アルカローシス）" :
+            below ? "代謝性アシドーシスを考慮" : "呼吸性アルカローシスを考慮（経過を確認）";
+          const differential = !hasElec ? "Na・Cl不足でAG分類不能。" :
+            isBorderAG ? "AG境界域。基準値と経時変化を確認。" : "AGの明らかな開大なし。";
+          findings.respAlk = !below || extraVentilation;
+          dxEntries.push({ role: "鑑別", title, detail: differential +
+            (compatible ? " 代謝性アシドーシスと呼吸性アルカローシスの併存も鑑別。" : "") +
+            " 過去の血ガス、過換気の期間、腎機能、下痢・薬剤歴を確認。" });
+          compHtml = `
+            <strong>PaCO2・HCO3-とも低値。両方向から評価</strong>
+            <p>呼吸性アルカローシスを仮定した予測HCO3- は急性で約 ${f(acute)}、慢性で ${f(chronicLow)}〜${f(chronicHigh)} mEq/L。実測 ${f(hco3)} mEq/L。</p>
+            <p>代謝性アシドーシスを仮定した場合のみ、Winter式の予測PaCO2 は ${f(winter-2)}〜${f(winter+2)} mmHg。実測 ${f(pco2)} mmHg。
+            ${extraVentilation ? "この仮定では呼吸性アルカローシスの併存を考慮。" : pco2 > winter+2 ? "この仮定では呼吸性アシドーシスの併存を考慮。" : "この仮定では代償範囲内。"}</p>`;
+        } else if (primaryType === "met_acid") {
           const wMid = 1.5 * hco3 + 8;
           const wLow = wMid - 2;
           const wHigh = wMid + 2;
@@ -1551,7 +1582,7 @@
               <div class="metric-box">
                 <div class="metric-label">Alb補正 AG (cAG)</div>
                 <div class="metric-val">${f(cAG)} <span style="font-size:0.75rem;">mEq/L</span></div>
-                <div class="metric-sub">${agBadge} ${albAssumed ? "(Alb 4.0仮定)" : `(Alb ${f(alb)})`}</div>
+                <div class="metric-sub">${agBadge} ${albAssumed ? "（Alb未入力。4.0 g/dL仮定の暫定値。低AlbではAG開大を見逃し得ます）" : `(Alb ${f(alb)})`}</div>
               </div>
             </div>
             ${hiddenLowAlbHAGMA ? `<div class="highlight-box hl-danger">★ 低アルブミン（Alb ${f(alb)} g/dL）による「隠れHAGMA」を検出！未補正AGは ${f(rawAG)} ですが、Alb補正により cAG ${f(cAG)} mEq/L と明確な開大を認めます。</div>` : ""}`;
@@ -1560,6 +1591,8 @@
         let deltaHtml = "";
         if (!hasElec) {
           deltaHtml = `<div style="color:var(--muted);">Na+・Cl- 入力後に表示されます。</div>`;
+        } else if (!isHAGMA) {
+          deltaHtml = "AGの明らかな開大なし（本ツールの補正AG基準は14超）。Δ-Δによる合併判定は行いません。";
         } else {
           let corrBadge = `<span class="badge b-ok">22〜26 (純粋HAGMA/正常)</span>`;
           if (corrHco3 < 22) corrBadge = `<span class="badge b-danger"><22 (NAGMA合併示唆)</span>`;
@@ -1636,7 +1669,7 @@
           const beUma = sbe - (beFw + beCl + beAlb);
 
           let sidBadge = `<span class="badge b-ok">正常 (36〜38)</span>`;
-          if (sid < 32) sidBadge = `<span class="badge b-danger">低下 (高Cl性アシドーシス傾向)</span>`;
+          if (sid < 32) sidBadge = `<span class="badge b-danger">低下（相対的高Cl。呼吸性代償でも変化）</span>`;
           else if (sid > 40) sidBadge = `<span class="badge b-warn">上昇 (低Cl性アルカローシス傾向)</span>`;
 
           const renderBeBar = (label, val) => {

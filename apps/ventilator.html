@@ -1037,8 +1037,12 @@
             <span class="preset-desc">Vt 6 mL/kg・ARDSNet</span>
           </button>
           <button type="button" class="preset-btn" data-preset="obstructive">
-            <span class="preset-name">喘息・COPD</span>
+            <span class="preset-name">重症気管支喘息</span>
             <span class="preset-desc">呼気延長・Auto-PEEP回避</span>
+          </button>
+          <button type="button" class="preset-btn" data-preset="copd">
+            <span class="preset-name">COPD急性増悪</span>
+            <span class="preset-desc">慢性高CO₂の有無を確認</span>
           </button>
           <button type="button" class="preset-btn" data-preset="acidosis">
             <span class="preset-name">代謝性アシドーシス</span>
@@ -1277,6 +1281,11 @@
             <input type="number" id="targetPaco2" placeholder="個別に入力" inputmode="decimal" min="15" max="100" step="any">
           </div>
         </div>
+        <div class="field-group">
+          <label class="field-label" for="preMv">挿管前の実測分時換気量（L/分・任意）</label>
+          <input type="number" id="preMv" inputmode="decimal" min="0" step="any" placeholder="正の値。不明なら空欄">
+        </div>
+        <div class="alert-box alert-info" id="gasGuard" aria-live="polite"></div>
 
         <div class="divider"></div>
         <div class="sub-heading">自動算出・安全判定</div>
@@ -1355,7 +1364,7 @@
 
           <div class="metric-card" id="mTargetRr">
             <div class="metric-head">
-              <span class="metric-title">目標PaCO₂ 必要RR試算</span>
+              <span class="metric-title">目標PaCO₂ RR概算</span>
               <span class="badge badge-neutral" id="mTargetRrBadge">未入力</span>
             </div>
             <div class="metric-val" id="mTargetRrVal">—</div>
@@ -1465,6 +1474,12 @@
     </section>
 
     <aside class="scope"><strong>主な参照資料（2026年12月確認）</strong><br>ARDSNet 換気プロトコル、ATS ARDS 2024、AARC 患者・人工呼吸器評価およびSBT 2024。病態別プリセットは初期例で、全数値を一律の推奨としません。</aside>
+    <details class="card">
+      <summary>換気と酸素化の根拠（2026年12月25日確認）</summary>
+      <p>成人の侵襲的換気中の目安。閉塞性疾患の酸素化は安定後の例です。蘇生・挿管前酸素化には適用しません。試算の保留は本ツールの安全策です。</p>
+      <a href="https://www.uptodate.com/contents/invasive-mechanical-ventilation-in-adults-with-acute-exacerbations-of-asthma">UpToDate（閉塞性疾患）</a> ／
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/">代謝性アシドーシス専門家指針 R3.14</a>
+    </details>
   </main>
 
   <footer class="footer-note">
@@ -1514,12 +1529,12 @@
           clinicalNote: 'ARDSではVt 6 mL/kg PBWを起点に4〜8の範囲で調整。Pplat 30 cmH₂O未満を目標に評価。ΔPは参考値。中等症〜重症では循環への影響をみながら高PEEPを検討。'
         },
         obstructive: {
-          name: '喘息・COPD',
+          name: '重症気管支喘息',
           vtMin: 6, vtMax: 8,
           rrMin: 10, rrMax: 14, rrNote: '呼気時間最大化・I:E 1:3〜1:5',
-          peepText: '0〜5 cmH₂O', peepDefault: 5, peepNote: '過膨張回避（COPD自発時はAuto-PEEPの75〜80%以内）',
+          peepText: '0〜5 cmH₂O', peepDefault: 5, peepNote: '過膨張回避',
           fio2Default: 0.4,
-          targetSpo2: 'SpO₂ 88〜92%（COPD等）',
+          targetSpo2: 'SpO₂ 90〜93%',
           targetDetail: 'pH ≥ 7.20〜7.30目安・許容性高CO₂',
 
           clinicalNote: '<strong>呼気時間の確保とAuto-PEEP回避</strong>が最優先です。筋弛緩・喘息完全鎮静時はPEEP 0〜5 cmH₂Oで過膨張を防ぎ、流速 60〜80 L/min 以上（Ti 0.6〜0.8秒）を検討します。'
@@ -1557,6 +1572,12 @@
 
           clinicalNote: '陽圧換気（PEEP）は左室の前負荷・後負荷を下げて肺うっ血改善に寄与しますが、低血圧や右室不全を伴う場合は血圧を見ながら5 cmH₂O程度から慎重に上げていきます。'
         }
+      };
+      PRESETS.copd = {
+        ...PRESETS.obstructive,
+        name: 'COPD急性増悪',
+        peepNote: '自発時は内因性PEEPと呼吸仕事量を評価',
+        clinicalNote: '<strong>慢性高CO₂貯留を確認。</strong>ありなら上のチェックを選択。平時不明・CO₂貯留リスク時は血ガスと院内酸素療法手順を優先。呼気終末の流量、Auto-PEEPと血圧を確認。'
       };
 
       /* ARDSNet FiO2 / PEEP テーブル定義 */
@@ -1641,6 +1662,8 @@
         abgPaco2: document.getElementById('abgPaco2'),
         abgPao2: document.getElementById('abgPao2'),
         targetPaco2: document.getElementById('targetPaco2'),
+        preMv: document.getElementById('preMv'),
+        gasGuard: document.getElementById('gasGuard'),
 
         mVtPbw: document.getElementById('mVtPbw'),
         mVtPbwBadge: document.getElementById('mVtPbwBadge'),
@@ -2024,11 +2047,11 @@
           if (autoPeep >= 5) {
             setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'danger', '強警告', `${autoPeep.toFixed(1)} cmH₂O`, 'RR低下・呼気延長・血圧低下時は一時回路開放');
             majorAlerts.push(`Auto-PEEP ${autoPeep.toFixed(1)} cmH₂O（≥5）`);
-            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥5）と高値です。RR低下・吸気流速増加/Ti短縮・呼気延長を行い、血圧低下時は一時回路開放を検討してください。`);
+            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥5）と高値です。代償換気を考慮し、吸気流速増加/Ti短縮・呼気延長を行い、血圧低下時は一時回路開放を検討してください。`);
           } else if (autoPeep >= 3) {
             setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'warn', '警告', `${autoPeep.toFixed(1)} cmH₂O`, '呼気時間延長・RR低下を検討');
             majorAlerts.push(`Auto-PEEP ${autoPeep.toFixed(1)} cmH₂O（≥3）`);
-            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥3）あります。RR低下・Ti短縮・気管支拡張薬を検討してください。`);
+            actions.push(`Auto-PEEPが ${autoPeep.toFixed(1)} cmH₂O（≥3）あります。代償換気を考慮し、Ti短縮・気管支拡張薬を検討してください。`);
           } else if (autoPeep >= 0) {
             setMetric(el.mAutoPeep, el.mAutoPeepBadge, el.mAutoPeepVal, el.mAutoPeepDesc, 'ok', '許容範囲', `${autoPeep.toFixed(1)} cmH₂O`, '明らかな過膨張なし');
           } else {
@@ -2064,19 +2087,61 @@
           setMetric(el.mPf, el.mPfBadge, el.mPfVal, el.mPfDesc, '', '未入力', '—', 'PaO₂ ÷ FiO₂（Berlin基準はPEEP≥5等）');
         }
 
-        // 9. 目標PaCO2 必要RR試算
+        // 同時採取の動脈血。HCO3一定と仮定した瞬時の比較で、経過予測ではない。
+        const hco = abgPh !== null && abgPaco2 !== null
+          ? 0.03 * abgPaco2 * 10 ** (abgPh - 6.1) : null;
+        const projected = hco !== null && targetPaco2 !== null
+          ? abgPh + Math.log10(abgPaco2 / targetPaco2) : null;
+        const metabolic = currentPresetKey === 'acidosis' || (hco !== null && hco < 22);
+        const gasNotes = [];
+        if (hco === null) {
+          gasNotes.push('同じ動脈血のpH・PaCO₂を入力して代償を確認。');
+        } else {
+          gasNotes.push('推定HCO₃⁻ ' + hco.toFixed(1) + ' mEq/L。');
+          if (metabolic) {
+            const winter = 1.5 * hco + 8;
+            gasNotes.push('代謝性アシドーシスと仮定した場合のWinter式 ' +
+              (winter-2).toFixed(1) + '〜' + (winter+2).toFixed(1) +
+              ' mmHg。設定目標ではありません。呼吸性アルカローシスの代償とも鑑別。');
+          }
+          if (projected !== null) gasNotes.push('目標PaCO₂での試算pH ' + projected.toFixed(2) + '（HCO₃⁻一定の仮定）。');
+        }
+        const preMv = numOrNull(el.preMv);
+        const currentMv = curVt !== null && curRr !== null ? curVt * curRr / 1000 : null;
+        if (preMv > 0 && currentMv !== null) {
+          gasNotes.push('現在のVt×RR ' + currentMv.toFixed(1) + ' L/分、挿管前実測比 ' +
+            (100 * currentMv / preMv).toFixed(0) + '%。肺胞換気量は死腔により異なります。');
+        } else if (preMv === 0 || !el.preMv.validity.valid) gasNotes.push('挿管前は正の実測値を入力。');
+        const acidRisk = metabolic || (abgPh !== null && abgPh < 7.35);
+        const worsening = projected !== null && projected < 7.35 && targetPaco2 > abgPaco2;
+        const extreme = projected !== null && (projected < 7.20 || projected > 7.50);
+        if (acidRisk || worsening || extreme) {
+          const caution = 'RR自動試算を保留。代償換気の消失と過換気に注意。挿管前の分時換気、呼気時間、圧を確認し早期にABG再検。';
+          gasNotes.push(caution);
+          actions.unshift(caution);
+          if (worsening || extreme) majorAlerts.push('目標PaCO₂とpHを再評価');
+        }
+        el.gasGuard.textContent = gasNotes.join(' ');
+        el.gasGuard.className = 'alert-box ' + (worsening || extreme ? 'alert-danger' : acidRisk ? 'alert-warning' : 'alert-info');
         if (curRr !== null && abgPaco2 !== null && targetPaco2 !== null && targetPaco2 > 0) {
           const reqRr = curRr * (abgPaco2 / targetPaco2);
           const reqMv = curVt !== null ? (curVt * reqRr) / 1000 : null;
           const mvText = reqMv !== null ? ` ／ 目標MV ${reqMv.toFixed(1)} L/min` : '';
           const warnOver35 = reqRr > 35;
-          const warnObs = currentPresetKey === 'obstructive';
-          if (reqRr < 4 || warnOver35 || (warnObs && reqRr > 16) || isChronicCo2 || (hasPeepTot && curPeep !== null && rawPeepTot > curPeep) || pressureError) {
+          const warnObs = currentPresetKey === 'obstructive' || currentPresetKey === 'copd';
+          const missingPh = abgPh === null;
+          // 整数RRへの丸めで生じる換気量低下も確認する。
+          const roundedPh = missingPh ? null : abgPh + Math.log10(Math.round(reqRr) / curRr);
+          const roundingRisk = !missingPh && (roundedPh < 7.35 || roundedPh > 7.50);
+          if (acidRisk || worsening || extreme || missingPh || roundingRisk) {
+            setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc,
+              'warn', '試算保留', '—', missingPh ? '動脈血pHを確認' : roundingRisk ? '整数RRでのpH変化に注意。代償換気を確認' : '代償換気と試算pHを確認');
+          } else if (pPlat > 30 || dp >= 15 || (hasPeepTot && curPeep === null) || reqRr < 4 || warnOver35 || (warnObs && reqRr > 16) || isChronicCo2 || (hasPeepTot && curPeep !== null && rawPeepTot > curPeep) || pressureError) {
             setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'warn', '個別評価', '—', '慢性高CO₂・過膨張リスク・圧や試算範囲を再確認');
             actions.push('RR自動試算を保留。呼気時間、pH、換気量と目標PaCO₂を確認。');
           } else {
-            setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'ok', '試算完了', `${Math.round(reqRr)} /分`, `目標PaCO₂ ${targetPaco2} mmHg${mvText}`);
-            if (Math.abs(abgPaco2 - targetPaco2) >= 5) {
+            setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'warn', '概算のみ', `${Math.round(reqRr)} /分`, `目標PaCO₂ ${targetPaco2} mmHg${mvText}`);
+            if (abgPaco2 !== targetPaco2) {
               actions.push('RRはVt・死腔・CO₂産生一定と仮定した概算。直接の設定指示ではありません。');
             }
           }
@@ -2089,7 +2154,7 @@
           if (abgPh < 7.20) {
             actions.push(`pH ${abgPh.toFixed(2)}（著明なアシデミア）：低換気・代謝性原因を確認し、早急に是正とABG再検を行ってください。`);
           } else if (abgPh > 7.50) {
-            actions.push(`pH ${abgPh.toFixed(2)}（アルカレミア）：過換気の可能性あり。RR減量や鎮静/疼痛評価を検討してください。`);
+            actions.push(`pH ${abgPh.toFixed(2)}（アルカレミア）：過換気の可能性あり。代償換気、疼痛、鎮静深度を再評価してください。`);
           }
         }
 
@@ -2099,6 +2164,7 @@
           el.globalAlertText.textContent = '🚨 肺保護・酸素化アラート：' + majorAlerts.join(' ／ ');
         } else {
           el.globalAlertBanner.classList.remove('active');
+          el.globalAlertText.textContent = '';
         }
 
         // アクション提案サマリー
@@ -2192,7 +2258,7 @@
         el.heightInput, el.weightInput,
         el.curVt, el.curRr, el.curPeep, el.curFio2,
         el.pPeak, el.pPlat, el.peepTot,
-        el.abgPh, el.abgPaco2, el.abgPao2, el.targetPaco2,
+        el.abgPh, el.abgPaco2, el.abgPao2, el.targetPaco2, el.preMv,
         el.sbtRr, el.sbtVt
       ].forEach(inp => inp.addEventListener('input', evaluateAll));
 
@@ -2217,7 +2283,7 @@
           el.heightInput, el.weightInput,
           el.curVt, el.curRr, el.curPeep, el.curFio2,
           el.pPeak, el.pPlat, el.peepTot,
-          el.abgPh, el.abgPaco2, el.abgPao2,
+          el.abgPh, el.abgPaco2, el.abgPao2, el.preMv,
           el.sbtRr, el.sbtVt
         ].forEach(inp => { inp.value = ''; });
 

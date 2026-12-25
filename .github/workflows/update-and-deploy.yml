@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -26,13 +26,16 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,17 +45,8 @@ jobs:
       - name: Update APPS in index.html
         run: python3 scripts/update_apps.py
 
-      - name: Commit updated index.html if changed
-        run: |
-          if git diff --quiet index.html; then
-            echo "index.html に変更はありません。"
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add index.html
-            git commit -m "chore: auto-update APPS list in index.html"
-            git push
-          fi
+      - name: Require the reviewed portal index
+        run: git diff --exit-code -- index.html
 
       - name: Prepare Pages artifact
         run: |

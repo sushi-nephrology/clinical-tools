@@ -893,6 +893,31 @@
           🚨 大動脈解離の疑いあり：抗血栓薬（アスピリン・ヘパリン・P2Y12阻害薬等）の投与を保留し、造影CT等の精査を優先してください。
         </div>
 
+        <div class="drug-card">
+          <div class="drug-name">抗血栓薬の共通確認</div>
+          <label class="clinical-field">大動脈解離の疑い（上の警告項目以外も含む）
+            <select id="aortaRisk">
+              <option value="">未確認</option>
+              <option value="clear">評価済み・該当なし</option>
+              <option value="risk">該当・疑いあり</option>
+            </select>
+          </label>
+          <label class="clinical-field">活動性出血・重大な出血リスク
+            <select id="bleedRisk">
+              <option value="">未確認</option>
+              <option value="clear">評価済み・該当なし</option>
+              <option value="risk">該当・疑いあり</option>
+            </select>
+          </label>
+          <label class="clinical-field">重度の血小板減少
+            <select id="plateletRisk">
+              <option value="">未確認</option>
+              <option value="clear">評価済み・該当なし</option>
+              <option value="risk">該当・疑いあり</option>
+            </select>
+          </label>
+          <div class="calc-panel" id="commonStatus" role="status"></div>
+        </div>
         <!-- 1. アスピリン -->
         <div class="drug-card">
           <div class="drug-header">
@@ -900,13 +925,21 @@
               <div class="drug-name">アスピリン（咀嚼内服）</div>
               <div class="drug-dose" data-antithrombotic-dose hidden>用量目安：162〜325 mg（100 mg錠×2錠＝200 mgなど）を噛み砕き内服</div>
             </div>
-            <span class="badge badge-primary">解離除外後に早期投与</span>
+            <span class="badge badge-primary">既投与量を確認</span>
           </div>
+          <label class="clinical-field">アスピリン喘息・サリチル酸過敏症の既往、消化性潰瘍などの禁忌
+            <select id="asaRisk">
+              <option value="">未確認</option>
+              <option value="clear">評価済み・該当なし</option>
+              <option value="risk">該当・疑いあり</option>
+            </select>
+          </label>
+          <div class="calc-panel" id="asaStatus" role="status"></div>
           <div class="check-list">
             <label class="check-item">
               <input type="checkbox" class="task-check" id="asaSafety">
               <div class="check-content">
-                <div class="check-title">投与前確認：大動脈解離除外、活動性出血なし、アスピリン喘息・重篤アレルギーなし、既投与量を確認（チェックで用量例を表示）</div>
+                <div class="check-title">禁忌・既投与量を確認し、初回投与が必要と判断（用量例を表示）</div>
               </div>
             </label>
             <label class="check-item">
@@ -929,7 +962,13 @@
           </div>
           <label class="clinical-field">未分画ヘパリンの使用場面<select id="ufhStrategy"><option value="">未確認</option><option value="initial">ACS初期治療（非血栓溶解）</option><option value="pci">PCI時（カテ室・ACT管理）</option><option value="other">その他・血栓溶解療法</option></select></label>
           <label class="clinical-field">先行抗凝固（透析時のヘパリン・他院投与・DOAC・ワルファリン等を含む）<select id="priorAC"><option value="">未確認</option><option value="none">なしと確認</option><option value="yes">あり・残存効果の可能性</option></select></label>
-          <label class="clinical-field">解離疑い・活動性出血・HIT既往／疑い・重度血小板減少等<select id="ufhSafety"><option value="">未確認</option><option value="clear">評価済み・該当なし</option><option value="risk">該当または懸念あり</option></select></label>
+          <label class="clinical-field">HIT既往・疑い、その他ヘパリン固有の懸念
+            <select id="ufhSafety">
+              <option value="">未確認</option>
+              <option value="clear">評価済み・該当なし</option>
+              <option value="risk">該当・疑いあり</option>
+            </select>
+          </label>
           <div class="calc-panel" id="heparinCalcPanel" role="status">投与条件を確認してください。</div>
           <label class="check-item">
             <input type="checkbox" class="task-check">
@@ -1118,6 +1157,7 @@
       </div>
     </section>
 
+    <aside class="drug-card">2026年12月25日確認　<a href="https://www.uptodate.com/contents/initial-evaluation-and-management-of-suspected-acute-coronary-syndrome-myocardial-infarction-unstable-angina-in-the-emergency-department">UpToDate 成人ACS</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/630004_3399007H1021_1_22">バイアスピリン電子添文</a> ／ <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/790005_3334401A5062_1_06">ヘパリンNa電子添文</a></aside>
   </main>
 
   <footer class="footer-note">
@@ -1176,7 +1216,7 @@
         btnConfirmReset: document.getElementById('btnConfirmReset')
       };
 
-      const extra = Object.fromEntries(['ufhStrategy','priorAC','ufhSafety','rio','severeAS','baselineSbp','asaSafety']
+      const extra = Object.fromEntries(['aortaRisk','bleedRisk','plateletRisk','asaRisk','ufhStrategy','priorAC','ufhSafety','rio','severeAS','baselineSbp','asaSafety']
         .map(id => [id, document.getElementById(id)]));
       const taskChecks = Array.from(document.querySelectorAll('.task-check'));
       const dissectionFlags = Array.from(document.querySelectorAll('.dissection-flag'));
@@ -1234,13 +1274,30 @@
 
         // 3. 大動脈解離警告（レッドフラッグ または 血圧左右差 >= 20）
         const hasFlagChecked = dissectionFlags.some(cb => cb.checked);
-        const isDissectionAlert = hasFlagChecked || isBpDiffHigh;
+        const isDissectionAlert = hasFlagChecked || isBpDiffHigh || extra.aortaRisk.value === 'risk';
         el.globalDissectionBanner.classList.toggle('active', isDissectionAlert);
         el.sec3DissectionAlert.classList.toggle('alert-hidden', !isDissectionAlert);
 
-        // 4. 解離警告の解除だけでは投与前確認を復元しない。
-        if (isDissectionAlert) {
-          extra.ufhSafety.value = '';
+        // 危険情報は維持し、警告が解除されても過去の投与前確認を復元しない。
+        if ((hasFlagChecked || isBpDiffHigh) && extra.aortaRisk.value === 'clear') extra.aortaRisk.value = '';
+        const shared = [];
+        if (isDissectionAlert) shared.push('大動脈解離疑い');
+        if (extra.bleedRisk.value === 'risk') shared.push('活動性出血等');
+        if (extra.plateletRisk.value === 'risk') shared.push('重度血小板減少');
+        const commonHold = shared.length > 0 ||
+          [extra.aortaRisk, extra.bleedRisk, extra.plateletRisk].some(x => x.value !== 'clear');
+        const asaHold = commonHold || extra.asaRisk.value !== 'clear';
+        document.getElementById('commonStatus').textContent = shared.length
+          ? shared.join('・') + '。両剤の用量表示を保留。至急、循環器と個別評価。'
+          : commonHold ? '共通の3項目を確認すると薬剤別に評価できます。' : '共通項目を確認済み。薬剤別の確認へ。';
+        document.getElementById('asaStatus').textContent = extra.asaRisk.value === 'risk'
+          ? 'アスピリンの禁忌を確認。用量表示を保留し、循環器へ相談。'
+          : asaHold ? '共通項目とアスピリンの禁忌を確認してください。'
+          : extra.ufhSafety.value === 'risk' ? 'ヘパリンの懸念あり。血小板数・出血リスクと抗血小板薬の適否を個別評価。'
+          : 'アスピリンを既に投与していないか確認。';
+        if (commonHold && extra.ufhSafety.value === 'clear') extra.ufhSafety.value = '';
+        if (asaHold) {
+
           if (extra.asaSafety.checked) {
             extra.asaSafety.checked = false;
             extra.asaSafety.closest('.check-item').classList.remove('is-done');
@@ -1253,16 +1310,19 @@
         el.progressText.textContent = `${done} / ${total} 完了 (${pct}%)`;
         el.progressFill.style.width = `${pct}%`;
 
-        extra.asaSafety.disabled = isDissectionAlert;
-        extra.ufhSafety.disabled = isDissectionAlert;
+        extra.asaSafety.disabled = asaHold;
+        // 共通確認前でもHIT疑いを記録できるようにする。
+        extra.ufhSafety.querySelector('option[value="clear"]').disabled = commonHold;
         document.querySelectorAll('[data-antithrombotic-dose]').forEach(node => {
-          node.hidden = isDissectionAlert || !extra.asaSafety.checked;
+          node.hidden = asaHold || !extra.asaSafety.checked;
         });
         const {ufhStrategy, priorAC, ufhSafety, rio, severeAS, baselineSbp} = extra;
         const units = n => Math.round(n).toLocaleString('ja-JP');
         function ufhText() {
           if (isDissectionAlert) return '解離警告中：抗血栓薬の投与量表示を保留。至急評価。';
-          if (ufhSafety.value === 'risk') return '出血・HIT等の懸念あり。投与を保留し循環器へ至急確認。';
+          if (ufhSafety.value === 'risk') return 'HIT等の懸念あり。ヘパリン換算を保留。時期・経過と代替抗凝固を循環器へ至急確認。';
+          if (shared.length) return '出血リスク等のため換算保留。至急個別評価。';
+          if (commonHold) return '共通の安全確認が完了するまで用量は表示しません。';
           if (priorAC.value === 'yes') return '先行抗凝固あり。初回量は表示しません。薬剤・投与時刻・腎機能・凝固検査とPCI時のACTを確認し追加の要否を個別判断。';
           if (ufhStrategy.value === 'other') return '対象外。個別の治療手順を確認してください。';
           if (el.patientWeight.validity.badInput || weight < 1 || weight > 250) return '体重は1〜250 kgの範囲で入力してください。';
@@ -1330,6 +1390,12 @@
       /* ========================================================================
          イベントリスナー設定
          ======================================================================== */
+      extra.ufhSafety.addEventListener('change', () => {
+        if (extra.ufhSafety.value === 'risk') {
+          extra.asaSafety.checked = false;
+          extra.asaSafety.closest('.check-item').classList.remove('is-done');
+        }
+      });
       for (const field of Object.values(extra)) {
         if (field !== extra.asaSafety) field.addEventListener(field.tagName === 'SELECT' ? 'change' : 'input', evaluateAll);
       }

@@ -1122,6 +1122,10 @@
             <input type="number" id="sbpInput" placeholder="例: 95" inputmode="numeric" min="20" max="300" step="any">
           </div>
           <div class="field-group">
+            <label class="field-label" for="dbpInput">拡張期血圧 DBP (mmHg)・ケタミン換算時に必須</label>
+            <input type="number" id="dbpInput" placeholder="例: 65" inputmode="numeric" min="1" max="299" step="any">
+          </div>
+          <div class="field-group">
             <label class="field-label" for="hrInput">脈拍 HR (/分)</label>
             <input type="number" id="hrInput" placeholder="例: 112" inputmode="numeric" min="15" max="260" step="any">
           </div>
@@ -1150,6 +1154,10 @@
           <label class="risk-chip" id="chipShock">
             <input type="checkbox" id="flagShock">
             <span>ショック・循環不安定（SI ≥ 0.9 / SBP &lt; 100）</span>
+          </label>
+          <label class="risk-chip" id="chipRv">
+            <input type="checkbox" id="flagRv">
+            <span>右心不全・肺高血圧（疑いを含む）</span>
           </label>
           <label class="risk-chip" id="chipAcidosis">
             <input type="checkbox" id="flagAcidosis">
@@ -1245,7 +1253,7 @@
         </div>
 
         <div class="alert-box alert-warning alert-hidden" id="acidosisPrepAlert">
-          ⚠ <strong>高度代謝性アシドーシス注意：</strong>無呼吸時間の最小化が生命線です。重度アシデミア（pH &lt; 7.1〜7.2等）では筋弛緩中の完全無呼吸でpHが急落し心停止に至るリスクがあるため、BVM穏やかな補助換気またはDSI/覚醒下挿管も専門医と検討し、挿管前の代償換気を踏まえ、過膨張や圧上昇を避けながら換気量を確保し、早期にABGを再検。
+          <strong>重症代謝性アシドーシス</strong>　無呼吸で代償換気を失うとpHが急落します。応援を要請し、自発呼吸を保つ覚醒下挿管の可否を評価。挿管が必要なら無呼吸時間を最小限にし、誤嚥リスクも考慮して補助換気を準備。挿管前の分時換気を確認し、挿管直後から呼気時間と気道内圧に配慮しながら換気を確保。早期に動脈血ガスを再検。
         </div>
         <div class="alert-box alert-danger alert-hidden" id="difficultPrepAlert">
           🚨 <strong>気道困難予測：</strong>鎮静・筋弛緩前に必ず麻酔科／救急科の応援を要請してください。自発呼吸を残す<strong>覚醒下ファイバー挿管</strong>の適応を検討し、Plan B（声門上器具）・Plan C（2人法BVM）・Plan D（輪状甲状靭帯切開）の物品を事前開封せず即使用できる位置に置いてください。
@@ -1275,8 +1283,14 @@
               <div class="drug-name">ケタミン <span class="drug-brand">（ケタラール静注用1%）</span></div>
               <div class="drug-spec">標準規格：50 mg/5 mL または 200 mg/20 mL（10 mg/mL）※筋注用5%製剤との取り違え注意</div>
             </div>
-            <span class="badge badge-neutral" id="badgeKetamine">ショック・喘息に有利</span>
+            <span class="badge badge-neutral" id="badgeKetamine">禁忌を確認</span>
           </div>
+          <label class="field-label" for="ketSafety">ケタミン固有の禁忌（下記を確認）</label>
+          <select id="ketSafety" class="conc-select" style="width:100%;max-width:100%;font-size:16px">
+            <option value="">未確認</option>
+            <option value="clear">確認済み・該当なし</option>
+            <option value="risk">該当・疑いあり</option>
+          </select>
           <div class="conc-row">
             <label for="concKetamine">計算濃度：</label>
             <select id="concKetamine" class="conc-select">
@@ -1291,7 +1305,7 @@
             <span>※麻薬指定（管理・施用記録必須）</span>
           </div>
           <ul class="drug-notes">
-              <li>国内禁忌を確認。脳血管障害、収縮期血圧160以上または拡張期100以上、脳圧亢進症、重症心代償不全、痙攣歴など。拡張期血圧は別途確認。</li>
+              <li>国内電子添文の禁忌を確認。本剤への過敏症歴、脳血管障害、高血圧（SBP 160以上・DBP 100以上のいずれかで換算保留）、脳圧亢進症、重症の心代償不全、痙攣発作歴、外来患者。適用は院内手順を確認。</li>
             <li>ただし重症カテコラミン枯渇例では逆に血圧低下し得るため、ショック時は減量（0.5〜1 mg/kg）し昇圧薬を併備。</li>
             <li>唾液・分泌物増加、血圧上昇（重度虚血性心疾患・大動脈解離は注意）、覚醒時せん妄に留意。</li>
           </ul>
@@ -1562,6 +1576,7 @@
     </section>
 
     <aside class="scope"><strong>主な参照資料（2026年12月確認）</strong><br>SCCM 成人RSI 2023、BJA Education 2022（RSII）、国内電子添文（ロクロニウム・ケタラール・ブリディオン）。海外の参考量と国内承認用量を区別し、採用規格と院内手順を優先してください。</aside>
+    <aside class="scope">2026年12月25日確認　<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/430574_1119400A1031_4_01">ケタラール静注用 電子添文</a> ／ <a href="https://www.uptodate.com/contents/rapid-sequence-intubation-in-adults-for-emergency-medicine-and-critical-care">UpToDate 成人RSI</a></aside>
   </main>
 
   <footer class="footer-note">
@@ -1593,6 +1608,9 @@
         sexFemale: document.getElementById('sexFemale'),
         ageInput: document.getElementById('ageInput'),
         sbpInput: document.getElementById('sbpInput'),
+        dbpInput: document.getElementById('dbpInput'),
+        flagRv: document.getElementById('flagRv'),
+        ketSafety: document.getElementById('ketSafety'),
         hrInput: document.getElementById('hrInput'),
         spo2Input: document.getElementById('spo2Input'),
         kInput: document.getElementById('kInput'),
@@ -1707,6 +1725,9 @@
         const h = el.heightInput.validity.valid ? el.heightInput.valueAsNumber : NaN;
         const age = el.ageInput.validity.valid ? el.ageInput.valueAsNumber : NaN;
         const sbp = el.sbpInput.validity.valid ? el.sbpInput.valueAsNumber : NaN;
+        const dbp = el.dbpInput.validity.valid ? el.dbpInput.valueAsNumber : NaN;
+        const reversedBp = dbp >= sbp;
+        if (reversedBp) document.getElementById('validation').textContent += ' 拡張期血圧は収縮期血圧より低い値か確認してください。';
         const hr = el.hrInput.validity.valid ? el.hrInput.valueAsNumber : NaN;
         const spo2 = el.spo2Input.validity.valid ? el.spo2Input.valueAsNumber : NaN;
         const k = el.kInput.validity.valid ? el.kInput.valueAsNumber : NaN;
@@ -1817,6 +1838,8 @@
 
         // 統合リスク判定
         const shock = el.flagShock.checked || autoShock;
+        const rv = el.flagRv.checked;
+        setChipState(document.getElementById('chipRv'), rv, 'active-danger');
         const acidosis = el.flagAcidosis.checked;
         const difficult = el.flagDifficult.checked;
         const fullStomach = el.flagFullStomach.checked;
@@ -1826,7 +1849,7 @@
         const renalHep = el.flagRenalHepatic.checked;
         const reduceDose = shock || isElderly;
         const field = id => document.getElementById(id);
-        const ready = adult && hasW && hasH && Number.isFinite(sbp) && Number.isFinite(hr) && !invalid.length
+        const ready = adult && !reversedBp && hasW && hasH && Number.isFinite(sbp) && Number.isFinite(hr) && !invalid.length
           && field('doseReady').checked && !isObese;
         const hold = isObese ? 'BMI 30以上。薬剤ごとの投与体重を個別に判断。換算保留。'
           : '換算保留。成人の年齢・体重・身長・収縮期血圧・脈拍、入力範囲と確認欄をチェック。';
@@ -1857,6 +1880,7 @@
         // 追従アラートバナー
         const bannerAlerts = [];
         if (shock) bannerAlerts.push('循環不安定（挿管後低血圧・心停止警戒：昇圧薬事前準備・導入薬減量・プロポフォール回避）');
+        if (rv) bannerAlerts.push('右心負荷（導入・陽圧換気による循環虚脱に注意）');
         if (acidosis) bannerAlerts.push('高度アシドーシス（無呼吸最小化・挿管後の過換気維持）');
         if (severeHypoxia) bannerAlerts.push(`低酸素血症 SpO₂ ${spo2}%（前酸素化強化）`);
         if (difficult) bannerAlerts.push('気道困難予測（早期応援要請・覚醒下挿管/バックアップ検討）');
@@ -1866,6 +1890,7 @@
           el.globalAlertText.textContent = '⚠ ' + bannerAlerts.join(' ／ ');
         } else {
           el.globalAlertBanner.classList.remove('active');
+          el.globalAlertText.textContent = '';
         }
 
         el.acidosisPrepAlert.classList.toggle('alert-hidden', !acidosis);
@@ -1874,6 +1899,8 @@
         // シナリオ別サマリー
         const tips = [];
         if (shock) tips.push('循環不安定。容量反応性・肺うっ血と昇圧薬準備を確認。導入薬を個別調整。');
+        if (rv) tips.push('右心不全・肺高血圧。導入前に応援要請、血圧維持の準備と右室評価。低酸素、高CO₂、アシデミア、過大な気道内圧に注意。重症心代償不全はケタミン禁忌。');
+        if (severeHypoxia || acidosis) tips.push('無呼吸に耐えられない可能性。自発呼吸を温存する方法を含め、熟練者と気道確保・救済換気を計画。');
         if (asthma) tips.push('気管支攣縮・過膨張と循環動態を評価。');
         if (icp) tips.push('頭蓋内圧・脳灌流、血圧変動に注意。ケタミン禁忌を確認。');
         if (fullStomach) tips.push('<strong>フルストマック・誤嚥リスク：</strong>前酸素化中のBVM過換気（胃膨満）を避け、太径吸引を手元にスタンバイ（輪状軟骨圧迫は視野悪化時は即解除）。');
@@ -1882,7 +1909,7 @@
         if (isElderly && !shock) tips.push(`<strong>高齢者（${age}歳）：</strong>導入薬・フェンタニルは標準より減量し、反応を見ながら分割投与。`);
 
         if (tips.length > 0) {
-          el.scenarioAdviceBox.className = (shock || acidosis || difficult || hyperK) ? 'alert-box alert-danger' : 'alert-box alert-warning';
+          el.scenarioAdviceBox.className = (rv || severeHypoxia || shock || acidosis || difficult || hyperK) ? 'alert-box alert-danger' : 'alert-box alert-warning';
           el.scenarioAdviceBox.innerHTML = tips.join('<br>');
         } else {
           el.scenarioAdviceBox.className = 'alert-box alert-info';
@@ -1896,11 +1923,19 @@
 
         // --- ケタミン ---
         const cKet = parseFloat(el.concKetamine.value);
-        const ketHold = icp || sbp >= 160;
+        const ketReasons = [];
+        if (sbp >= 160) ketReasons.push('収縮期血圧160以上');
+        if (dbp >= 100) ketReasons.push('拡張期血圧100以上');
+        if (icp) ketReasons.push('頭蓋内圧亢進の懸念');
+        if (el.ketSafety.value === 'risk') ketReasons.push('固有の禁忌に該当・疑い');
+        if (!Number.isFinite(dbp) || !Number.isFinite(sbp) || reversedBp) ketReasons.push('収縮期・拡張期血圧を再確認');
+        if (!el.ketSafety.value) ketReasons.push('固有の禁忌が未確認');
+        const ketHold = ketReasons.length > 0;
         el.badgeKetamine.className = 'badge badge-warning';
         el.badgeKetamine.textContent = ketHold ? '換算保留・禁忌確認' : '血圧変動・国内禁忌を確認';
         if (ketHold) {
-          el.doseKetamine.textContent = '血圧または病態により保留。国内禁忌を確認。';
+          el.doseKetamine.className = 'dose-panel warn';
+          el.doseKetamine.textContent = '換算保留・国内禁忌を確認。' + ketReasons.join(' ／ ');
         } else if (ready) {
           const lowMg = w * (reduceDose ? 0.5 : 1.0);
           const highMg = w * (reduceDose ? 1.0 : 2.0);
@@ -1911,7 +1946,7 @@
             `<div class="dose-sub">${label} ／ 計算濃度 ${cKet} mg/mL</div>`;
         } else {
           el.doseKetamine.className = 'dose-panel';
-          el.doseKetamine.innerHTML = `<div class="dose-sub">標準 1〜2 mg/kg（ショック・高齢時は 0.5〜1 mg/kg に減量）— 体重入力でmL算出</div>`;
+          el.doseKetamine.textContent = hold;
         }
 
         // --- ミダゾラム ---
@@ -2038,7 +2073,7 @@
         el.revSugammadex.textContent = !ready || renalHep ? '換算保留。投与条件・腎機能を確認。'
           : 'TOFでT₂再出現（2 mg/kg） ' + fmt(w*2) + ' mg（' + fmt(w*0.02) + ' mL） ／ 1〜2 PTC（4 mg/kg） ' + fmt(w*4) + ' mg（' + fmt(w*0.04) + ' mL） ／ ロクロニウム挿管量投与直後の緊急回復に限り投与3分後が目安（16 mg/kg） ' + fmt(w*16) + ' mg（' + fmt(w*0.16) + ' mL）。';
         if (!ready) {
-          for (const panel of [el.doseKetamine,el.dosePropofol,el.doseFentanyl]) panel.textContent = hold;
+          for (const panel of [el.dosePropofol,el.doseFentanyl]) panel.textContent = hold;
         }
 
         // --- 初期換気設定 ---
@@ -2052,16 +2087,16 @@
           el.ventVtNote.textContent = '実測体重ではなくPBWで設定';
         }
 
-        if (!adult || (asthma && acidosis)) {
+        if (!adult || rv || (asthma && acidosis)) {
           el.ventRr.textContent = el.ventPeep.textContent = '個別評価';
-          el.ventRrNote.textContent = el.ventPeepNote.textContent = adult ? '過膨張と代償換気の両方を評価' : '成人年齢を確認';
+          el.ventRrNote.textContent = el.ventPeepNote.textContent = !adult ? '成人年齢を確認' : rv ? '右室負荷・循環・換気を評価' : '過膨張と代償換気の両方を評価';
         } else if (asthma) {
           el.ventRr.textContent = '10〜14 /分';
           el.ventRrNote.textContent = '呼気延長（I:E = 1:3〜1:5）・Auto-PEEP監視';
           el.ventPeep.textContent = '0〜5 cmH₂O';
           el.ventPeepNote.textContent = '過膨張時はPEEP低め・許容性高CO₂';
         } else if (acidosis) {
-          el.ventRr.textContent = '20〜28 /分〜';
+          el.ventRr.textContent = '個別評価';
           el.ventRrNote.textContent = '挿管前の代償換気を考慮・早期ABG';
           el.ventPeep.textContent = '5 cmH₂O〜';
           el.ventPeepNote.textContent = '循環動態に応じて調整';
@@ -2072,14 +2107,16 @@
           el.ventPeepNote.textContent = '低酸素時は段階的調整';
         }
 
-        if (acidosis || asthma) {
+        if (acidosis || asthma || rv) {
           el.ventScenarioNote.classList.remove('alert-hidden');
           const notes = [];
-          if (acidosis) notes.push('<strong>代謝性アシドーシス：</strong>初期RRを低くすると急激なアシデミア進行→心停止リスク。EtCO₂・ABGを早期確認し過換気を維持してください。');
+          if (rv) notes.push('右心負荷を考慮し、陽圧換気開始直後に血圧・酸素化・換気・右室機能を再評価。');
+          if (acidosis) notes.push('挿管前の代償換気を確保。呼気時間と気道内圧に注意し、EtCO₂と早期ABGを確認。');
           if (asthma) notes.push('喘息・COPDでは呼気時間を確保。低血圧時は過膨張・気胸を含め緊急評価。');
           el.ventScenarioNote.innerHTML = notes.join('<br>');
         } else {
           el.ventScenarioNote.classList.add('alert-hidden');
+          el.ventScenarioNote.textContent = '';
         }
       }
 
@@ -2095,9 +2132,14 @@
 
       // 入力・変更イベント
       [
-        el.weightInput, el.heightInput, el.ageInput, el.sbpInput,
+        el.weightInput, el.heightInput, el.ageInput, el.sbpInput, el.dbpInput,
         el.hrInput, el.spo2Input, el.kInput
         ].forEach(inp => inp.addEventListener('input', revoke));
+      for (const node of [el.flagRv, el.flagIcp]) node.addEventListener('change', () => {
+        if (el.ketSafety.value === 'clear') el.ketSafety.value = '';
+        revoke();
+      });
+      el.ketSafety.addEventListener('change', revoke);
       function revoke() {
         for (const id of ['doseReady','suxReady','rocProtocol']) document.getElementById(id).checked = false;
         evaluateAll();
@@ -2110,7 +2152,7 @@
       [
         el.concKetamine, el.concMidazolam, el.concPropofol, el.concFentanyl,
         el.flagShock, el.flagAcidosis, el.flagDifficult, el.flagFullStomach,
-        el.flagAsthma, el.flagHyperK, el.flagIcp, el.flagRenalHepatic
+        el.flagAsthma, el.flagHyperK, el.flagRenalHepatic
       ].forEach(node => node.addEventListener('change', revoke));
 
       // チェックリスト完了状態
@@ -2131,7 +2173,7 @@
 
       el.btnConfirmReset.addEventListener('click', () => {
         [
-          el.weightInput, el.heightInput, el.ageInput, el.sbpInput,
+          el.weightInput, el.heightInput, el.ageInput, el.sbpInput, el.dbpInput,
           el.hrInput, el.spo2Input, el.kInput
         ].forEach(inp => { inp.value = ''; });
 
@@ -2141,6 +2183,7 @@
         document.querySelectorAll('.check-item').forEach(item => item.classList.remove('is-done'));
 
         for (const select of [el.concKetamine,el.concPropofol,el.concFentanyl,el.concMidazolam]) select.selectedIndex = 0;
+        el.ketSafety.value = '';
 
         sex = '';
         el.sexMale.classList.remove('active');

@@ -1066,7 +1066,7 @@
           </label>
           <label class="toggle-chip" id="chipChronicCo2">
             <input type="checkbox" id="flagChronicCo2">
-            <span>慢性高CO₂貯留あり（II型呼吸不全・重症COPD等）</span>
+            <span>慢性高CO₂貯留あり（平時の血液ガスで確認）</span>
           </label>
         </div>
 
@@ -1834,7 +1834,6 @@
         const rawPbw = calcPbw(h);
         const pbwValid = rawPbw !== null && rawPbw >= 25;
         const pbw = pbwValid ? rawPbw : null;
-        el.btnApplyInitial.disabled = !pbwValid;
         if (selectedArdsPair && (numOrNull(el.curFio2) !== selectedArdsPair.fio2 || numOrNull(el.curPeep) !== selectedArdsPair.peep)) {
           selectedArdsPair = null;
           el.ardsSelectedBadge.textContent = '表から再選択可';
@@ -1881,7 +1880,7 @@
           modMsgs.push('<strong>ショック・循環不安定 / 右室不全：</strong>過大なPEEPによる静脈還流低下・血圧低下に注意し、昇圧薬準備と慎重なPEEP漸増を行ってください。');
         }
         if (isChronicCo2) {
-          modMsgs.push('<strong>慢性高CO₂貯留（II型呼吸不全・重症COPD等）：</strong>目標SpO₂は<strong>88〜92%</strong>とし、PaCO₂の過剰低下（代謝性アルカローシス・離脱困難）に警戒してください。');
+          modMsgs.push('<strong>慢性高CO₂貯留（平時の血液ガスで確認）：</strong>目標SpO₂は<strong>88〜92%</strong>とし、PaCO₂の過剰低下（代謝性アルカローシス・離脱困難）に警戒してください。');
         }
         if (modMsgs.length > 0) {
           el.modifierAlert.classList.remove('alert-hidden');
@@ -2098,7 +2097,7 @@
           gasNotes.push('同じ動脈血のpH・PaCO₂を入力して代償を確認。');
         } else {
           gasNotes.push('推定HCO₃⁻ ' + hco.toFixed(1) + ' mEq/L。');
-          if (metabolic) {
+          if (hco < 22) {
             const winter = 1.5 * hco + 8;
             gasNotes.push('代謝性アシドーシスと仮定した場合のWinter式 ' +
               (winter-2).toFixed(1) + '〜' + (winter+2).toFixed(1) +
@@ -2113,6 +2112,11 @@
             (100 * currentMv / preMv).toFixed(0) + '%。肺胞換気量は死腔により異なります。');
         } else if (preMv === 0 || !el.preMv.validity.valid) gasNotes.push('挿管前は正の実測値を入力。');
         const acidRisk = metabolic || (abgPh !== null && abgPh < 7.35);
+        // 代償換気を要する症例で、実測値が設定例に置き換わるのを防ぐ。
+        el.btnApplyInitial.disabled = !pbwValid || acidRisk;
+        el.btnApplyInitial.textContent = acidRisk
+          ? '代償換気を確認するため初期設定例の反映を保留'
+          : '初期設定例を反映（圧・ABGを消去）';
         const worsening = projected !== null && projected < 7.35 && targetPaco2 > abgPaco2;
         const extreme = projected !== null && (projected < 7.20 || projected > 7.50);
         if (acidRisk || worsening || extreme) {
@@ -2136,7 +2140,7 @@
           if (acidRisk || worsening || extreme || missingPh || roundingRisk) {
             setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc,
               'warn', '試算保留', '—', missingPh ? '動脈血pHを確認' : roundingRisk ? '整数RRでのpH変化に注意。代償換気を確認' : '代償換気と試算pHを確認');
-          } else if (pPlat > 30 || dp >= 15 || (hasPeepTot && curPeep === null) || reqRr < 4 || warnOver35 || (warnObs && reqRr > 16) || isChronicCo2 || (hasPeepTot && curPeep !== null && rawPeepTot > curPeep) || pressureError) {
+          } else if ((pPlat !== null && pPlat > 30) || (dp !== null && dp >= 15) || (hasPeepTot && curPeep === null) || reqRr < 4 || warnOver35 || (warnObs && reqRr > 16) || isChronicCo2 || (hasPeepTot && curPeep !== null && rawPeepTot > curPeep) || pressureError) {
             setMetric(el.mTargetRr, el.mTargetRrBadge, el.mTargetRrVal, el.mTargetRrDesc, 'warn', '個別評価', '—', '慢性高CO₂・過膨張リスク・圧や試算範囲を再確認');
             actions.push('RR自動試算を保留。呼気時間、pH、換気量と目標PaCO₂を確認。');
           } else {

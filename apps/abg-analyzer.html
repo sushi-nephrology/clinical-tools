@@ -1315,6 +1315,7 @@
           const chronicHigh = 24 - 0.4 * drop;
           const winter = 1.5 * hco3 + 8;
           const below = hco3 < chronicLow;
+          const nonGap = hasElec && !isBorderAG && !albAssumed;
           const extraVentilation = pco2 < winter - 2;
           const compatible = !below && hco3 <= chronicHigh;
           // 代償式の境界には個人差がある。単一検体で時間経過や合併を断定しない。
@@ -1325,6 +1326,7 @@
             isBorderAG ? "AG境界域。基準値と経時変化を確認。" : "AGの明らかな開大なし。";
           findings.respAlk = !below || extraVentilation;
           dxEntries.push({ role: "鑑別", title, detail: differential +
+            (below && nonGap ? " 非AG開大性代謝性アシドーシス（NAGMA）を鑑別。" : "") +
             (compatible ? " 代謝性アシドーシスと呼吸性アルカローシスの併存も鑑別。" : "") +
             " 過去の血ガス、過換気の期間、腎機能、下痢・薬剤歴を確認。" });
           compHtml = `
@@ -1533,7 +1535,7 @@
             dxEntries.push({
               role: "合併",
               title: "非AG開大性代謝性アシドーシス (NAGMA)",
-              detail: `補正HCO3- ${f(corrHco3)} mEq/L（<22：HAGMAに加えNAGMAが併存）`
+              detail: `補正HCO3- ${f(corrHco3)} mEq/L（22未満。NAGMAの併存を考慮）`
             });
           }
         }
@@ -1592,19 +1594,19 @@
         if (!hasElec) {
           deltaHtml = `<div style="color:var(--muted);">Na+・Cl- 入力後に表示されます。</div>`;
         } else if (!isHAGMA) {
-          deltaHtml = "AGの明らかな開大なし（本ツールの補正AG基準は14超）。Δ-Δによる合併判定は行いません。";
+          deltaHtml = "本ツールのAG開大判定（補正AG 14超）を満たしません。Δ-Δによる合併判定は行いません。";
         } else {
-          let corrBadge = `<span class="badge b-ok">22〜26 (純粋HAGMA/正常)</span>`;
+          let corrBadge = `<span class="badge b-ok">22〜26（補正値は基準域）</span>`;
           if (corrHco3 < 22) corrBadge = `<span class="badge b-danger"><22 (NAGMA合併示唆)</span>`;
           else if (corrHco3 > 26) corrBadge = `<span class="badge b-warn">>26 (代謝性アルカローシス等合併)</span>`;
 
           let ratioText = "—";
           if (deltaRatio !== null) {
             let rNote = "";
-            if (deltaRatio < 0.4) rNote = "（純粋NAGMA寄り）";
-            else if (deltaRatio < 0.8) rNote = "（HAGMA＋NAGMA合併）";
-            else if (deltaRatio <= 2.0) rNote = "（純粋HAGMA範囲：乳酸は1.6前後になりやすい）";
-            else rNote = "（HAGMA＋代謝性アルカローシスまたは慢性呼吸性アシドーシス）";
+            if (deltaRatio < 0.4) rNote = "（非AG性成分が大きい可能性）";
+            else if (deltaRatio < 0.8) rNote = "（NAGMA併存の可能性）";
+            else if (deltaRatio <= 2.0) rNote = "（HAGMAに整合。混合障害は除外できません）";
+            else rNote = "（代謝性アルカローシスまたは慢性呼吸性アシドーシスの併存を考慮）";
             ratioText = `${f(deltaRatio, 2)} ${rNote}`;
           }
 

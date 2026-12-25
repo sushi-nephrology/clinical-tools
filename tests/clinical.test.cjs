@@ -1227,6 +1227,7 @@ check('abg-analyzer', async function lowPair(p,text,fill) {
   assert.match(await text('bostonContent'),/合併判定は行いません/);
   await fill('inCl',105);
   assert.match(await text('dxList'),/HAGMA/);
+  assert.doesNotMatch(await text('bostonContent'),/純粋HAGMA/);
   assert.doesNotMatch(await text('bostonContent'),/合併判定は行いません/);
   await fill('inCl',110);
   await fill('inAlb','');
@@ -1244,10 +1245,13 @@ check('abg-analyzer', async function lowPair(p,text,fill) {
 });
 
 check('ventilator', async function protectCompensation(p,text,fill) {
+  await p.click('#sexMale');
+  await fill('heightInput',170);
   for (const key of ['standard','acidosis']) {
     await p.click('[data-preset="'+key+'"]');
     for (const [id,v] of Object.entries({preMv:14,curVt:400,curRr:28,abgPh:7.2,abgPaco2:20,targetPaco2:40})) await fill(id,v);
     assert.equal(await text('mTargetRrVal'),'—');
+    assert.ok(await p.isDisabled('#btnApplyInitial'));
     assert.match(await text('gasGuard'),/7\.6 mEq\/L.*17\.3〜21\.3.*6\.90.*80%.*保留/);
     await fill('targetPaco2',101);
     assert.doesNotMatch(await text('gasGuard'),/試算pH/);

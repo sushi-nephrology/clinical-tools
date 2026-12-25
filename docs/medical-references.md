@@ -118,3 +118,21 @@
 
 - 依頼医申告の検査基準 0.61〜4.23 μU/mL（2026-12-25）。[国内ハーモナイゼーション資料](https://www.japanthyroid.jp/doctor/img/tsh_harmo.pdf)の20〜60歳の値と数値は一致。院内検査票そのものは未照合。μU/mLを院内TSH表記として扱い、表示単位の変更で数値は変えない。
 - 従来の手入力・参考値ボタンから自動入力に変更。0.61と4.23は範囲内、0.609は下限未満、4.231は上限超過。丸めずに判定。非妊娠の比較可能な分岐でのみ使い、高齢者の個別目標や癌術後の抑制目標を規定しない。妊娠中は時期別基準を優先。中枢性はTSHで判定しない。医師確認待ち。
+
+## 第8弾 · ピトレシン開始ガイド 2026-12-25 · 担当医確認待ち
+
+成人の初期蘇生後の血管拡張性敗血症性ショック、NAD増量時の併用検討用。妊産婦・小児・他病型は対象外。新設、既存薬剤計算の変更なし。以下を2026-12-25に参照。
+
+- [SSC 2026](https://www.sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) MAP・Vasopressors、[J-SSCG 2024 CQ3-7](https://www.jsicm.org/pdf/cq/J-SSCG2024/J-SSCG2024_Main.pdf#page=77)。NADの増量時に検討。目標維持に増量を要する例も含める。MAP下限は手入力。入力制約は誤入力対策で治療閾値ではない。
+- [SSC 2021 Vasoactive agents](https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/) の通常固定量例。 [UpToDate 成人の敗血症管理](https://www.uptodate.com/contents/evaluation-and-management-of-suspected-sepsis-and-septic-shock-in-adults) 昇圧薬の公開抜粋のみ照合。NAD節減の位置づけ。原文全体・改訂版日は未確認。
+- [国内電子添文 2022年12月 第2版](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/672212_2414402A1035_2_02) 第2・3・4・11項。国内適応外。第2項禁忌、未確認、虚血や低心拍出疑いでは換算停止。慢性腎炎の禁忌をCKD全体に拡張しない。
+- [国内調製資料](https://kyoudou-hp.com/DInews/2024/660a-2.pdf) ピトレシン欄の5 A例。[CHEO 希釈濃度](https://outreach.cheo.on.ca/manual/1731) は0.4単位/mLの参考のみ。1 A例は算術上の換算例。施設標準、適合性、安定性、経路、ポンプ精度、固定開始方式は医師・薬剤師と要確認。
+- 架空例 0.03単位/分 × 60 = 1.8単位/時。20単位1 mL＋生食49 mLなら4.5 mL/h、100単位5 mL＋生食45 mLなら0.9 mL/h。体重非依存、小数1桁で両例とも端数なし。逆算 4.5×0.4＝0.9×2＝1.8。MAP 64/65/66、目標下限65なら64のみ未達。
+
+## 第8B弾 · 2026-12-25 · 担当医・薬剤師確認待ち
+
+第8弾と同じ成人対象・除外条件。固定量と禁忌を維持。以下は同日、公開抜粋に加え契約者向け該当本文を照合。院内標準としては未承認。
+
+- [UpToDate 成人敗血症管理 2026-12-21](https://www.uptodate.com/contents/evaluation-and-management-of-suspected-sepsis-and-septic-shock-in-adults) Vasopressors、[VASSPR, JAMA 2026](https://pubmed.ncbi.nlm.nih.gov/42872917/)、SSC 2026。NAD増量を評価。0.2–0.5 γは薬剤情報の例に限り、表示丸めや閾値で投与を決定しない。任意入力は総mg × 1000 × mL/h ÷ 全量mL ÷ 60 ÷ kg。5 mg/50 mL、60 kg、10.8 mL/h＝18 µg/分＝0.300 γ（小数3桁、0.001未満は区別）。各入力の範囲は誤入力対策で治療域ではない。
+- [UpToDate バソプレシン薬剤情報](https://www.uptodate.com/contents/vasopressin-drug-information) Adult dosing / Septic shock、Kidney impairment、調製の項。0.03単位/分固定例、0.01–0.04の比較のみ。心臓術後用の漸増法は流用しない。腎障害、HD、PD、CRRTで通常の用量補正不要という薬物動態上の扱いと国内添文禁忌を区別。5 A/50 mLは国内例で海外の成人調製例より高濃度。院内採用・安定性・経路・ポンプ精度要確認。
+- [UpToDate 昇圧薬総論 2026-03-25](https://www.uptodate.com/contents/use-of-vasopressors-and-inotropes) Vasopressinと上記薬剤情報の離脱項。先行中止後の低血圧に注意し順序は固定しない。30–60分ごとに0.01単位/分ずつの漸減例。1段階0.6単位/時。0.4単位/mLで4.5→3.0、2単位/mLで0.9→0.6 mL/h。ポンプ値は小数1桁の早見表に一致するときのみ。最終段階は中止の可否を再評価。入力更新で安定確認を解除。

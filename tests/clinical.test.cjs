@@ -1481,3 +1481,19 @@ check('gamma-calc', async function simultaneousUnits(p,text,fill) {
   assert.ok(await p.isHidden('#ntgChoices'));
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });
+
+check('gamma-calc',async function tinyRates(p,text,fill) {
+  await fill('gammaInput',0.00001);
+  assert.match(await text('resultBig'),/未満/);
+  await p.click('#tabMlToGamma');
+  assert.equal(await p.inputValue('#rateInput'),'');
+  assert.equal(await text('unitSummary'),'');
+  await fill('rateInput',0.0001);
+  assert.match(await text('resultBig'),/桁確認/);
+  await p.click('#tabGammaToMl');
+  assert.equal(await p.inputValue('#gammaInput'),'');
+  assert.equal(await text('resultBig'),'—');
+  await fill('gammaInput',0);
+  await p.click('#tabMlToGamma');
+  assert.equal(await p.inputValue('#rateInput'),'0');
+});

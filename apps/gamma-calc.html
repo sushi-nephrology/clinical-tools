@@ -1607,7 +1607,7 @@
             : "入力流量を維持してγを再計算。投与体重を照合してください。");
         if (!dose) summary.textContent = "";
         else {
-          const display = n => n > 0 && n < 0.0001 ? "0.0001未満" : fmt(n,4);
+          const display = n => n > 0 && n < 0.0001 ? "0.0001未満" : String(Number(n.toFixed(4)));
           const minute = drug.fixed ? calcGamma : calcGamma * weight;
           summary.textContent = (drug.fixed ? "固定量（体重換算なし）" : weight + " kg ／ " + display(calcGamma) + " γ") +
             " ／ " + display(minute) + " µg/min ／ " + display(minute*0.06) + " mg/h ／ " + display(calcRate) + " mL/h";
@@ -1682,11 +1682,12 @@
         // 無効な入力から反対側の前回値を復元しない
         const dose = calculateDose();
         if (newMode === "mlToGamma") {
-          state.rate = dose ? Number(dose.r.toFixed(2)) : null;
+          state.rate = dose && !(dose.r > 0 && dose.r < 0.005) ? Number(dose.r.toFixed(2)) : null;
           el.rateInput.value = state.rate ?? "";
         } else {
           const drug = getCurrentDrug();
           state.gamma = dose ? Number(fmtGamma(dose.g, drug)) : null;
+          if (dose && dose.g > 0 && state.gamma === 0) state.gamma = null;
           el.gammaInput.value = state.gamma ?? "";
           el.gammaSlider.value = Math.min(state.gamma ?? 0, drug.sliderMax);
         }

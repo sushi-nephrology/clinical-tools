@@ -1107,6 +1107,8 @@ check('vasopressin',async function infusion(p,text,fill){
   assert.match(await text('recipe'),/生食49 mL/);
   assert.equal(await text('rate'),'4.5 mL/h');
   await choose('mix','5');
+  await held();
+  await p.check('#verified');
   assert.match(await text('recipe'),/100単位.*生食45 mL/);
   assert.equal(await text('rate'),'0.9 mL/h');
   assert.ok(await p.isVisible('#rate'));
@@ -1127,6 +1129,7 @@ check('vasopressin',async function infusion(p,text,fill){
     await choose(id,bad);
     await held();
     await choose(id,good);
+    if(id==='mix') await p.check('#verified');
     assert.equal(await text('rate'),'0.9 mL/h');
   }
   await choose('contra','yes');
@@ -1137,4 +1140,77 @@ check('vasopressin',async function infusion(p,text,fill){
   await held();
   await p.reload();
   await held();
+});
+
+check('vasopressin',async function nadAndWithdrawal(p,text,fill){
+  await p.context().setOffline(true);
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  async function prepare(trend){
+    await set('shock','yes');
+    await set('nad',trend);
+    await fill('map',65);
+    await fill('goal',65);
+    await set('contra','no');
+    await set('risk','no');
+    await set('mix','1');
+  }
+  await prepare('up');
+  for(const [id,v] of Object.entries({kg:60,mg:5,vol:50,flow:10.8})) await fill(id,v);
+  assert.match(await text('gamma'),/0.300 γ/);
+  assert.equal(await text('rate'),'4.5 mL/h');
+  for(const x of ['',0,-1,'1e2','0.001','301','abc']){
+    await fill('flow',x);
+    assert.match(await text('gamma'),/保留/);
+    assert.equal(await text('rate'),'');
+    assert.equal(await text('rows'),'');
+  }
+  for(const x of [7.2,18]){
+    await fill('flow',x);
+    assert.match(await text('gamma'),x===7.2?/0.200 γ/:/0.500 γ/);
+    assert.equal(await text('rate'),'4.5 mL/h');
+  }
+  await p.check('#wean');
+  assert.equal(await p.inputValue('#flow'),'');
+  assert.equal(await text('rate'),'');
+  await prepare('none');
+  const rates=()=>p.locator('#rows td:last-child').allTextContents();
+  assert.deepEqual(await rates(),['1.5','3.0','4.5','6.0']);
+  await fill('current',4.5);
+  assert.equal(await text('step'),'');
+  await p.check('#stable');
+  assert.match(await text('next'),/3.0 mL\/h/);
+  await fill('map',64);
+  assert.equal(await text('step'),'');
+  await fill('map',65);
+  assert.equal(await text('step'),'');
+  await set('mix','5');
+  assert.equal(await p.inputValue('#current'),'');
+  assert.deepEqual(await rates(),[]);
+  await p.check('#verified');
+  assert.deepEqual(await rates(),['0.3','0.6','0.9','1.2']);
+  for(const x of ['','0','0.31','0.4','1.3','-1']){
+    await fill('current',x);
+    assert.ok(await p.isDisabled('#stable'));
+    assert.equal(await text('step'),'');
+  }
+  await fill('current',0.9);
+  await p.check('#stable');
+  assert.match(await text('next'),/0.6 mL\/h/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await fill('current',0.3);
+  await p.check('#stable');
+  assert.match(await text('next'),/中止可否/);
+  for(const [id,v,ok] of [['risk','yes','no'],['contra','yes','no'],['nad','up','flat'],['shock','no','yes']]){
+    await set(id,v);
+    assert.equal(await text('step'),'');
+    assert.deepEqual(await rates(),[]);
+    await set(id,ok);
+    await p.check('#stable');
+  }
+  await p.click('#btnOpenReset');
+  assert.ok(await p.isChecked('#start'));
+  assert.equal(await p.inputValue('#current'),'');
+  assert.equal(await text('step'),'');
+  assert.deepEqual(await rates(),[]);
+  assert.ok(!await p.isChecked('#verified'));
 });

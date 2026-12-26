@@ -1748,7 +1748,7 @@ check('vasopressin',async function safeguards10A(p,text,fill){
     await fill('targetDose',k==='dob'?2.5:0.05);
     await set('other','no');
     await p.check('#checkedMed');
-    assert.match(await text('conversion'),k==='ne'?/濃度が異なる/:/併用禁忌/);
+    assert.match(await text('conversion'),k==='ne'?/換算保留。現在のNADと選択組成の濃度が異なります。/:/併用禁忌/);
     assert.doesNotMatch(await text('conversion'),/mL\/h/);
   }
   await set('nad','none');

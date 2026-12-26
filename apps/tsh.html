@@ -6,7 +6,7 @@
 <meta name="app-categories" content="内分泌">
 <meta name="app-description" content="甲状腺機能低下症の治療目標を、年齢・妊娠・甲状腺癌術後の反応別に確認。中枢性ではFT4を参照します。">
 <meta name="app-keywords" content="TSH FT4 橋本病 原発性 中枢性 甲状腺機能低下症 妊娠 甲状腺癌 DTC チラーヂン LT4 レボチロキシン">
-<meta name="app-updated" content="2026-12-25">
+<meta name="app-updated" content="2026-12-26">
 <title>目標TSHナビゲーター｜臨床ツール</title>
 <style>
 
@@ -42,6 +42,15 @@ label+label,.sub{margin-top:12px}.pair label{margin:0}
 #guide strong{display:block;color:#006e64;font-size:17px}
 summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a{display:inline-block}
 @media(max-width:740px){#sheet{display:block}main,.top{padding:12px}section{padding:14px}.top{gap:8px}header button{min-height:40px}}
+#clinical:empty,#ftResult:empty{display:none}
+#clinical{border-left:4px solid #115677}
+#clinical[data-alert=true],#ftResult[data-alert=true]{background:#fff0dc;color:#85340e;border-color:#a24812}
+#clinical,#ftResult{font-size:16px}
+#rows small{display:block;margin-top:4px}
+#ageFields,#ftFields{margin-top:12px}
+#ftFields{border-top:1px solid #ccdae3;padding-top:12px}
+#target{font-size:clamp(20px,2.5vw,26px)}
+#ageError{color:#85340e}
 </style></head>
 <body><header><div class="top"><div><a class="portal-back-link" href="../index.html">← 臨床ツール一覧へ戻る</a>
 <h1><svg width="30" height="30" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -57,6 +66,12 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
 <section><h2>1　病態と背景</h2>
 <label>病態<select id="type"><option value="primary">原発性甲状腺機能低下症</option><option value="dtc">分化型甲状腺癌（DTC）術後</option><option value="central">中枢性甲状腺機能低下症</option></select></label>
 <label id="context"><span id="caption"></span><select id="profile"></select></label>
+<div id="ageFields" hidden>
+<label>年齢（満18〜120歳）<input id="age" inputmode="numeric" placeholder="年齢を入力、または上で年齢区分を選択"></label>
+<p class="note" id="ageError" role="status"></p>
+<label>甲状腺機能低下を疑う症状の残存<select id="symptoms"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
+<label class="check"><input type="checkbox" id="risk-frail">フレイルあり</label>
+</div>
 <label class="check" id="special" hidden><input type="checkbox" id="pregnant">妊娠中・妊娠希望</label>
 <label class="check"><input type="checkbox" id="risk-cardiac">心房細動・虚血性心疾患など</label>
 <label class="check"><input type="checkbox" id="risk-bone">骨粗鬆症・骨折リスクあり</label>
@@ -69,16 +84,26 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
 <button type="button" id="standard">院内基準に戻す</button></details>
 <label class="sub">現在のTSH（<span id="unit"></span>）<input id="current-tsh-input" inputmode="decimal" placeholder="例　3.20"></label>
 <button type="button" id="clear-tsh-btn">現在値を消去</button><label id="slideBox" hidden>現在値の微調整（0.01〜12）<input id="current-tsh-slider" style="padding:0;accent-color:#08766d" type="range" min="0.01" max="12" step="0.01"></label><p class="note">検出限界付きの値（&lt;0.01など）は比較対象外。単位を切り替えても数値は同じです。</p>
+<div id="ftFields" hidden>
+<h3>FT4の照合（任意）</h3>
+<p class="note">検査票の値と上下限を同じ単位で入力。単位換算は行いません。</p>
+<label>FT4 単位<select id="ftUnit"><option>ng/dL</option><option>pmol/L</option></select></label>
+<label>FT4 測定値<input id="ft" inputmode="decimal"></label>
+<div class="pair"><label>FT4 基準下限<input id="ftLow" inputmode="decimal"></label><label>FT4 基準上限<input id="ftHigh" inputmode="decimal"></label></div>
+</div>
 </section></form>
 <section class="goal" aria-live="polite"><h2 id="result-title"></h2><div id="target"></div>
+<div class="box" id="clinical"></div><div class="box" id="ftResult"></div>
 <div id="status"></div>
 <div id="meter" hidden><div id="track"><div id="band"></div><div id="pin"></div></div><small>緑は施設基準範囲、縦線は現在値。横軸は入力値に応じて変化します。</small></div>
 <h3>臨床管理のポイント</h3><p id="notes"></p><div id="warning"></div>
 <p class="note sub" id="follow"></p></section>
 </div>
-<section id="guide" hidden><h2>目標値早見表</h2><p class="note">行を選ぶと条件が切り替わり、現在値と基準範囲の個別変更はクリアされます。</p><div id="rows"></div></section>
+<section id="guide" hidden><h2>目標値早見表</h2><p class="note">非妊娠の原発性では年齢別の参考例を表示します。必達値ではありません。行を選ぶと条件が切り替わり、現在値と基準範囲の個別変更はクリアされます。</p><div id="rows"></div></section>
 <details><summary>目標の考え方と参考資料</summary>
 <p>施設・測定法・対象集団で基準範囲は異なります。基準範囲と個別治療目標、治療開始の閾値は別です。表示は処方変更の指示を含みません。</p>
+<p>年齢区分は本ツールの整理例です。成人の検査基準と治療目標は分けて確認してください。65〜74歳の例は院内基準の上半分を丸めた値です。高齢者では低値を積極的に目指しません。参考域から外れただけでLT4を増減しないでください。</p>
+<p><a href="https://www.uptodate.com/contents/treatment-of-primary-hypothyroidism-in-adults">UpToDate（Goal TSH）</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/">ETA 2025</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7024859/">SORTED 1</a>　2026年12月26日確認・第9E弾</p>
 <p><a href="https://www.nice.org.uk/guidance/ng145/chapter/recommendations">NICE NG145（原発性）</a> ／ <a href="https://www.japanthyroid.jp/doctor/img/tsh_harmo.pdf">国内TSHハーモナイゼーション</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4267409/">ATA 2014 §6a（高齢者）</a></p>
 <p><a href="https://doi.org/10.1177/10507256261445624">ATA 2026（妊娠前・妊娠中）</a> ／ <a href="https://eguideline.guidelinecentral.com/i/1540959-adults-with-differentiated-thyroid-cancer-2025-update/33">ATA 2025（分化型甲状腺癌）</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6198777/">ETA 2018（中枢性）</a></p>
 </details></main>
@@ -86,13 +111,67 @@ summary{cursor:pointer;color:#115677;font-weight:700}details p{margin-top:10px}a
 'use strict';
 const $=id=>document.getElementById(id);
 const profiles={
- primary:{adult:'一般成人（18〜64歳・非妊娠）',elderly:'65〜79歳・非妊娠',very_elderly:'80歳以上・非妊娠',preconception:'妊娠希望・不妊治療中',preg_t1:'妊娠初期（13週まで）',preg_t23:'妊娠中・後期（14週以降）'},
+ primary:{adult:'一般成人（18〜64歳・非妊娠）',elderly:'65〜74歳・非妊娠',older:'75〜79歳・非妊娠',very_elderly:'80歳以上・非妊娠',preconception:'妊娠希望・不妊治療中',preg_t1:'妊娠初期（13週まで）',preg_t23:'妊娠中・後期（14週以降）'},
  dtc:{unknown:'未評価・初期リスクのみ',excellent:'良好反応（Excellent）',indeterminate:'判定保留（Indeterminate）',biochemical:'生化学的不完全反応',structural:'構造的不完全反応'},
  central:{central:'下垂体性・視床下部性'}
 };
 const hospital={low:'0.61',high:'4.23'};
 const units=['μU/mL','mIU/L','μIU/mL'];
 let unit=units[0];
+const ages={
+ adult:{goal:'1.0〜2.5',note:'低めを意識する場合の参考例。無症状なら施設基準範囲内が基本。'},
+ elderly:{goal:'2.4〜4.2',note:'院内基準の上半分の概算。症状と心血管・骨への影響を考慮。'},
+ older:{goal:'正常上限付近〜6.0',note:'正常上限側を意識。軽度高値は背景により許容。下限を固定しません。'},
+ very_elderly:{goal:'4.0〜6.0',note:'安定しFT4正常なら7.5程度まで許容し得ます。7.5を目指す必要はありません。'}
+};
+function ageKey(){
+ const raw=$('age').value.trim();
+ if(!raw) return null;
+ if(!/^[0-9]{1,3}$/.test(raw)||+raw<18||+raw>120) return 'invalid';
+ return +raw<65?'adult':+raw<75?'elderly':+raw<80?'older':'very_elderly';
+}
+function goalLabel(p){
+ return p.age?'年齢別参考例　'+p.goal+' '+unit:p.goal.replace('2.5','2.5 '+unit);
+}
+function evaluateFT(){
+ const values=['ft','ftLow','ftHigh'].map(read);
+ if(values.every(v=>v===null)) return 'unknown';
+ const [v,lo,hi]=values;
+ const state=values.some(n=>!Number.isFinite(n))||lo>=hi?'invalid':v<lo?'low':v>hi?'high':'normal';
+ const messages={invalid:'測定値と上下限を正の数で確認。下限は上限未満。',low:'基準下限未満',high:'基準上限超過',normal:'基準範囲内'};
+ $('ftResult').textContent='FT4 '+(state==='invalid'?'':v+' '+$('ftUnit').value+'　')+messages[state];
+ $('ftResult').dataset.alert=String(state!=='normal');
+ return state;
+}
+function interpret(key,x,lo,hi,ft,standard){
+ const clinical=$('clinical');
+ const show=(message,alert=false)=>{
+   clinical.dataset.alert=String(alert);
+   clinical.textContent=message;
+ };
+ const symptoms=$('symptoms').value;
+ const concerns=['risk-cardiac','risk-bone','risk-frail'].some(id=>$(id).checked);
+ if(x<0.1) return show('TSH著明低値。過剰補充を含め早めに評価。FT4・服薬状況と心房細動、骨折リスクを確認。',true);
+ if(ft==='invalid') return show('FT4入力が不完全なため総合評価を保留。',true);
+ if(ft==='low'||ft==='high') return show('FT4が基準外。年齢別の許容判断を保留し、TSHとの整合性・採血時刻・服薬を再評価。',true);
+ if(x<lo) return show('TSH低値。過剰補充の可能性と症状、FT4を確認。',true);
+ if(!standard) return show('個別の検査基準を使用中。院内の年齢別参考例は自動適用しません。年齢・症状と照合。');
+ if(key==='adult'){
+   if(x>hi) return show('補充不足の可能性。再検、服薬状況とFT4を確認。',true);
+   if(symptoms==='yes') return show('症状が持続。FT4や他の原因を確認。'+(x>2.5&&!concerns?'上限付近が再検でも続く場合は低めの目標を検討。':'TSHのみで増量しません。'),true);
+   return show(x>=1&&x<=2.5?'参考目標内。':'基準範囲内。症状と経過を確認し、参考例との差だけで調整しません。');
+ }
+ if(x> (key==='very_elderly'?7.5:key==='older'?6:hi))
+   return show('補充不足の可能性。再検、FT4・内服方法・吸収への影響を確認。',true);
+ if(x>hi&&(symptoms!=='no'||ft!=='normal'))
+   return show('施設上限を超えています。FT4正常・症状なし・経過安定を確認するまで許容判断は保留。',true);
+ if((key==='elderly'&&x<2.4)||(key==='older'&&x<2.42)||(key==='very_elderly'&&x<4))
+   return show('年齢別には低め。過剰補充に注意し、単独で減量せず推移を確認。',true);
+ if(symptoms==='yes') return show('症状が残存。FT4と他の原因を評価し、TSHを低めに誘導しない。',true);
+ if(key==='very_elderly'&&x>6) return show('参考例より高値。臨床的に安定していれば許容し得る範囲。経過を再評価。',true);
+ if(x>hi) return show('年齢を考慮し、経過が安定していれば許容し得ます。自動的な増量は避けます。');
+ return show(key==='older'||(key==='elderly'&&x>4.2)?'施設基準内。症状・併存疾患と照合。':'年齢別参考目標内。');
+}
 function usesHospital(key,p){
  return p.compare && !key.startsWith('preg_');
 }
@@ -102,7 +181,7 @@ function restoreRange(){
 }
 function policy(type,key,special=false){
  const pregnancy=['preg_t1','preg_t23','preconception'].includes(key);
- const elderly=['elderly','very_elderly'].includes(key);
+
  const incomplete=['biochemical','structural'].includes(key);
  const base='該当する施設基準範囲内';
  if(type==='central') return {goal:'TSHを目標にしない',note:special?'妊娠中は妊娠期のFT4基準範囲の上位1/4を目安に専門医と管理。妊娠前から相談。':'FT4を施設基準範囲の中点より上、範囲内に保つことが目安。TSH低値だけで過剰補充と判定しません。',follow:'LT4開始前に副腎機能を確認。副腎不全を除外できない場合は副腎皮質ホルモン補充を先行。採血はLT4服用前または服用4時間以上後。'};
@@ -110,8 +189,9 @@ function policy(type,key,special=false){
    if(special||key==='unknown') return {goal:'専門医と個別設定',note:special?'妊娠前の腫瘍学的目標と妊娠中のリスクを産科・甲状腺専門医と再評価。':'初期再発リスクだけで抑制強度を固定しません。術式・放射性ヨウ素治療歴、画像、Tg・抗Tg抗体の推移を確認。'};
    return {goal:incomplete?'基準下限未満への抑制を検討':base,compare:!incomplete,note:(incomplete?'抑制の程度は確立していません。病変の残存・進行と心血管・骨への影響を比較して決定。':'一律の強い抑制は避け、経過に応じて再評価。')+' 初期リスクと治療反応は別です。',follow:'ATA 2025。葉切除後は判定保留・生化学的不完全反応の区分を適用しません。治療反応が未確定なら未評価を選択。'};
  }
+ if(key==='unspecified') return {age:true,goal:'年齢未選択',note:'',compare:true};
  if(pregnancy) return {goal:'基準範囲内かつ 2.5 未満を検討',pregnancy,compare:true,note:'LT4治療中の条件付き目標（ATA 2026）。2.5以上だけで補充不足と断定しません。未治療例や抗TPO抗体陽性のみでの治療開始基準ではありません。',follow:key==='preconception'?'妊娠判明時は速やかに主治医に連絡し、採血・用量を確認。':'妊娠時期・測定法別の基準範囲を使用。妊娠中頃までは約4週ごと、妊娠30週前後にも確認。'};
- return {goal:elderly?'年齢に応じた基準範囲内':base,compare:true,note:elderly?'加齢に伴うTSH上昇を考慮。ATA 2014では70〜80歳を超える高齢者で4〜6 mIU/Lを考慮する記載があります。全員の目標にはせず、心疾患や骨折リスクを含め個別化。':'原発性のLT4補充中は基準範囲内が原則。症状が残る場合はFT4や他の原因も確認。',follow:'用量変更後は約4〜6週で再評価。安定後は年1回が目安。服薬状況、鉄剤・カルシウム製剤との同時服用も確認。'};
+ return {...ages[key],age:true,compare:true,follow:'開始・用量変更後は約4〜6週で再評価。安定後は年1回が目安。鉄剤・カルシウム製剤との同時服用も確認。'};
 }
 function read(id){
  const raw=$(id).value.trim();
@@ -120,7 +200,12 @@ function read(id){
 }
 function render(){
  const type=$('type').value,key=$('profile').value,p=policy(type,key,$('pregnant').checked);
- $('result-title').textContent=profiles[type][key];
+ const badAge=p.age&&(ageKey()==='invalid'||key==='unspecified');
+ $('ageFields').hidden=$('ftFields').hidden=!p.age;
+ $('ageError').textContent=badAge?'年齢は18〜120歳の整数で入力するか、上で区分を選択してください。':'';
+ $('clinical').textContent=$('ftResult').textContent='';
+ const ft=p.age?evaluateFT():'unknown';
+ $('result-title').textContent=profiles[type][key]||'年齢未選択';
  $('unit').textContent=unit;
  const preset=usesHospital(key,p);
  $('standard').hidden=!preset;
@@ -128,13 +213,19 @@ function render(){
  $('special').hidden=type==='primary';
  $('compare').hidden=!p.compare;
  $('hint').textContent=!preset?'妊娠時期・測定法別の基準範囲を入力してください。一般成人の院内基準は自動適用しません。':
-   (key==='elderly'||key==='very_elderly')?'一般成人の検査基準との比較です。高齢者の治療目標は個別に設定してください。':'他施設の検査値は、必要に応じて基準範囲を変更してください。';
+   (p.age&&key!=='adult')?'一般成人の検査基準との比較です。高齢者の治療目標は個別に設定してください。':'他施設の検査値は、必要に応じて基準範囲を変更してください。';
  $('notes').textContent=p.note.replace('mIU/L',unit);
  $('follow').textContent=p.follow||'';
  $('warning').textContent=[$('risk-cardiac').checked?'心疾患あり。過剰補充による心房細動・狭心症に注意。':'',$('risk-bone').checked?'骨折リスクあり。長期の過度な抑制を避け、骨への影響を再評価。':''].join(' ').trim();
+ if(p.age&&$('risk-frail').checked) $('warning').textContent+=' フレイルあり。過剰補充と体重変化に注意し、目標を個別化。';
  const status=$('status'),target=$('target');
  status.textContent='';status.dataset.tone='';$('meter').hidden=true;
- target.textContent=p.goal.replace('2.5','2.5 '+unit);
+ target.textContent=goalLabel(p);
+ if(badAge){
+   $('result-title').textContent='年齢を確認';
+   $('notes').textContent='';
+   target.textContent='年齢別判定を保留';
+ }
  const slider=$('current-tsh-slider'),v=read('current-tsh-input');
  $('slideBox').hidden=!(v>=0.01&&v<=12&&Number(v.toFixed(2))===v);
  if(!$('slideBox').hidden) slider.value=String(v);
@@ -142,6 +233,10 @@ function render(){
  const lo=read('low'),hi=read('high'),x=read('current-tsh-input');
  const standard=preset&&lo===Number(hospital.low)&&hi===Number(hospital.high);
  const validRange=lo>0&&hi>lo;
+ if(p.age&&!standard&&!badAge){
+   target.textContent='年齢に応じて個別設定';
+   $('notes').textContent='院内基準に基づく参考例は適用しません。';
+ }
  $('rangeLabel').textContent=(standard?'院内基準':preset?'個別基準':'妊娠期の基準')+'　'+(validRange?lo+'〜'+hi+' '+unit:'未設定（'+unit+'）');
  if([lo,hi,x].some(Number.isNaN)||lo!==null&&hi!==null&&lo>=hi){
    status.textContent='入力を確認してください。正の数値で、下限は上限より小さく入力します。';return;
@@ -151,15 +246,15 @@ function render(){
  }
  const interval=lo+'〜'+hi+' '+unit;
  if(p.pregnancy&&lo>=2.5){status.textContent='条件が両立しません。基準範囲と目標を個別に確認。';return;}
- if(key==='elderly'||key==='very_elderly') target.textContent=p.goal;
- else if(!p.pregnancy) target.textContent='基準範囲内（'+interval+'）';
- else target.textContent=interval+' 内かつ 2.5 '+unit+' 未満を検討';
+ if(!p.age&&!p.pregnancy) target.textContent='基準範囲内（'+interval+'）';
+ else if(p.pregnancy) target.textContent=interval+' 内かつ 2.5 '+unit+' 未満を検討';
  if(x===null){status.textContent='現在のTSHを入力すると比較できます。';return;}
  const outside=x<lo||x>hi;
  const above=p.pregnancy&&x>=2.5;
  status.textContent='TSH '+x+' '+unit+'　'+(outside?(x<lo?'基準下限未満':'基準上限超過'):'基準範囲内')+
    (above?'（2.5未満の目安は満たさず）':'');
  status.dataset.tone=outside||above?'out':'in';
+ if(p.age&&(!badAge||x<0.1)) interpret(key,x,lo,hi,ft,standard);
  const max=Math.max(hi,x)*1.06;
  $('band').style.left=100*lo/max+'%';$('band').style.width=100*(hi-lo)/max+'%';
  $('pin').style.left=100*x/max+'%';$('meter').hidden=false;
@@ -168,11 +263,15 @@ function activate(type,key){
  $('type').value=type;
  $('caption').textContent=type==='dtc'?'治療後の反応（専門医評価）':'患者背景';
  $('profile').replaceChildren(...Object.entries(profiles[type]).map(([value,label])=>new Option(label,value)));
+ if(type==='primary') $('profile').add(new Option('年齢を入力または区分を選択','unspecified'));
  if(key) $('profile').value=key;
  $('pregnant').checked=false;
  clearValues();
 }
 function clearValues(){
+ for(const id of ['age','symptoms','ft','ftLow','ftHigh']) $(id).value='';
+ $('ftUnit').selectedIndex=0;
+ for(const id of ['risk-cardiac','risk-bone','risk-frail']) $(id).checked=false;
  const key=$('profile').value;
  const p=policy($('type').value,key,$('pregnant').checked);
  $('current-tsh-input').value='';
@@ -193,8 +292,13 @@ for(const [type,group] of Object.entries(profiles)){
  for(const [key,title] of Object.entries(group)){
    const b=document.createElement('button'),s=document.createElement('strong');
    const p=policy(type,key);
-   s.textContent=p.goal.replace('2.5','2.5 '+unit)+(usesHospital(key,p)?'（院内基準 '+hospital.low+'〜'+hospital.high+' '+unit+'）':'');
+   s.textContent=goalLabel(p)+(!p.age&&usesHospital(key,p)?'（院内基準 '+hospital.low+'〜'+hospital.high+' '+unit+'）':'');
    b.append(title,s);
+   if(p.age){
+     const note=document.createElement('small');
+     note.textContent=p.note;
+     b.append(note);
+   }
    b.onclick=()=>{activate(type,key);showGuide(false);$('type').focus();};
    $('rows').append(b);
  }
@@ -203,6 +307,14 @@ $('clear-tsh-btn').onclick=()=>{$('current-tsh-input').value='';render();};
 $('current-tsh-slider').oninput=e=>{$('current-tsh-input').value=e.target.value;};
 $('form').onsubmit=e=>e.preventDefault();
 $('form').oninput=e=>{
+ if(e.target.id==='age'){
+   const key=ageKey();
+   if(key&&key!=='invalid') $('profile').value=key;
+   if(!key) $('profile').value='unspecified';
+   render();
+   return;
+ }
+ if(e.target.id==='ftUnit') for(const id of ['ft','ftLow','ftHigh']) $(id).value='';
  if(e.target.id==='type') activate(e.target.value);
  else if(['profile','pregnant'].includes(e.target.id)) clearValues();
  else render();

@@ -1192,6 +1192,7 @@ check('vasopressin',async function nadAndWithdrawal(p,text,fill){
   assert.equal(await p.inputValue('#flow'),'18');
   assert.equal(await text('rate'),'');
   await prepare('none');
+  for(const [id,v] of Object.entries({volume:'ok',poor:'no',pump:'no',tachy:'no'})) await set(id,v);
   assert.equal(await p.inputValue('#flow'),'');
   const rates=()=>p.locator('#rows td:last-child').allTextContents();
   assert.deepEqual(await rates(),['1.5','3.0','4.5','6.0']);
@@ -1674,6 +1675,7 @@ check('vasopressin',async function sepsis(p,text,fill){
     await mix(a);
     await fill('kg',60);
     await fill('map',k==='dob'?65:60);
+    await fill('hr',90);
     if(k==='dob'){
       for(const [id,v] of Object.entries({volume:'ok',poor:'yes',pump:'yes',tachy:'no'})) await p.selectOption('#'+id,v);
     }
@@ -1684,7 +1686,8 @@ check('vasopressin',async function sepsis(p,text,fill){
     assert.doesNotMatch(await text('conversion'),/mL\/h/);
     await p.check('#checkedMed');
     assert.ok((await text('conversion')).includes('照合量 '+d+' γ ＝ '+r+' mL/h'));
-    assert.ok((await text('conversion')).includes(step+' mL/h（差分）'));
+    if(k==='epi') assert.doesNotMatch(await text('conversion'),/開始例|差分/);
+    else assert.ok((await text('conversion')).includes(step+' mL/h（差分）'));
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     for(const x of ['',0,-1,'1e2',k==='dob'?20.001:0.501]){
       await fill('targetDose',x);
@@ -1777,13 +1780,15 @@ check('vasopressin',async function safeguards10A(p,text,fill){
   await fill('map',65);
   for(const [id,v] of Object.entries({nad:'none',other:'no',shock:'yes',contra:'no',risk:'no',mix:'1'})) await set(id,v);
   await fill('current',4.5);
+  for(const [id,v] of Object.entries({volume:'ok',poor:'no',pump:'no',tachy:'no'})) await set(id,v);
   await p.check('#stable');
   assert.match(await text('step'),/3.0 mL\/h/);
   await pick('hc');
   assert.equal(await text('step'),'');
   assert.ok(!await p.isChecked('#stable'));
   await pick('vp');
-  assert.equal(await p.inputValue('#current'),'');
+  assert.equal(await p.inputValue('#current'),'4.5');
+  assert.equal(await text('step'),'');
   await p.click('#btnOpenReset');
   for(const id of ['kg','cap','other','map','goal','nad']) assert.equal(await p.inputValue('#'+id),'');
 });
@@ -1838,6 +1843,7 @@ check('vasopressin',async function decisions10B(p,text,fill){
 check('vasopressin',async function perfusion10B(p,text,fill){
   const set=(id,v)=>p.selectOption('#'+id,v);
   await p.click('[data-med="dob"]');
+  await fill('hr',90);
   await fill('kg',60);
   await fill('map',65);
   await fill('goal',65);
@@ -1941,6 +1947,7 @@ check('vasopressin',async function comparePumps10C(p,text,fill){
   await p.check('#approveDelta');
   assert.equal(await text('afterRate'),'');
   await set('direction','up');
+  await fill('hr',90);
   await set('pump','yes');
   await p.check('#approveDelta');
   assert.match(await text('afterRate'),/7.2 mL\/h/);
@@ -1974,4 +1981,119 @@ check('vasopressin',async function steroidPumps10C(p,text,fill){
   await set('hcMix','iv');
   assert.equal(await p.inputValue('#hcFlow'),'');
   assert.ok(await p.isHidden('#hcFlow'));
+});
+
+check('vasopressin',async function sharedAVP10D(p,text,fill){
+  const set=await setup10C(p,fill,'ne');
+  await set('vpOn','yes');
+  const pick=k=>p.click('[data-med="'+k+'"]');
+  await pick('vp');
+  for(const [id,v] of Object.entries({other:'no',shock:'yes',contra:'no',risk:'no',mix:'1'})) await set(id,v);
+  await fill('current',9);
+  assert.match(await text('critical'),/AVP.*超/);
+  assert.equal(await text('rows'),'');
+  await pick('ne');
+  await set('other','no');
+  await p.check('#compare');
+  await set('direction','down');
+  await set('precision','0.1');
+  await set('increment','0.02');
+  await p.check('#approveDelta');
+  assert.match(await text('medList'),/0.06000/);
+  assert.match(await text('compareNote'),/AVP.*超/);
+  assert.equal(await text('afterRate'),'');
+  await pick('vp');
+  assert.equal(await p.inputValue('#current'),'9');
+  await fill('current','');
+  assert.match(await text('critical'),/再照合/);
+  await fill('current',4.5);
+  assert.ok(await p.isHidden('#critical'));
+  for(const [id,v] of Object.entries({other:'no',shock:'yes',contra:'no',risk:'no'})) await set(id,v);
+  for(const [id,bad,ok] of [['volume','low','ok'],['poor','','no'],['pump','','no'],['tachy','yes','no']]){
+    await p.check('#stable');
+    assert.match(await text('step'),/3.0 mL\/h/);
+    await set(id,bad);
+    assert.ok(await p.isDisabled('#stable'));
+    assert.equal(await text('step'),'');
+    await set(id,ok);
+    assert.ok(!await p.isChecked('#stable'));
+  }
+});
+check('vasopressin',async function doseLock10D(p,text,fill){
+  const set=await setup10C(p,fill,'ne');
+  await fill('map',71);
+  await fill('cap',70);
+  assert.match(await text('compareNote'),/上限超過/);
+  assert.equal(await text('afterRate'),'');
+  await p.check('#approveDelta');
+  assert.match(await text('afterRate'),/8.8 mL\/h/);
+  await set('direction','up');
+  await p.check('#approveDelta');
+  assert.equal(await text('afterRate'),'');
+  await fill('map',60);
+  await p.click('[data-med="vp"]');
+  for(const [id,v] of Object.entries({other:'no',nad:'up',shock:'yes',contra:'no',risk:'no',mix:'1'})) await set(id,v);
+  await fill('mg',5);
+  await fill('flow',18.01);
+  assert.match(await text('gamma'),/0\.500278 γ/);
+  for(const id of ['mg','vol','flow']){
+    await fill(id,'');
+    assert.equal(await text('rate'),'');
+    assert.match(await text('critical'),/NAD/);
+  }
+  for(const [id,n] of Object.entries({mg:5,vol:50,flow:18})) await fill(id,n);
+  assert.equal(await text('rate'),'4.5 mL/h');
+  await p.click('#btnOpenReset');
+  assert.equal(await text('critical'),'');
+});
+check('vasopressin',async function heartRate10D(p,text,fill){
+  const set=await setup10C(p,fill,'dob');
+  await set('direction','up');
+  await set('poor','yes');
+  await set('pump','yes');
+  for(const hr of ['',160,121,120]){
+    await fill('hr',hr);
+    await p.check('#approveDelta');
+    if(hr>120) assert.match(await text('critical'),/洞性頻脈/);
+    if(hr===120) assert.match(await text('afterRate'),/7.2 mL\/h/);
+    else assert.equal(await text('afterRate'),'');
+  }
+  await set('dobOn','no');
+  await p.click('[data-med="epi"]');
+  await set('other','no');
+  await set('poor','no');
+  await set('pump','no');
+  await fill('map',75);
+  await fill('cap',80);
+  await set('formula','3');
+  await fill('targetDose',0.05);
+  await p.check('#checkedMed');
+  assert.match(await text('conversion'),/照合量.*3 mL\/h/);
+  assert.doesNotMatch(await text('conversion'),/開始例|差分/);
+});
+check('vasopressin',async function quick10D(p,text,fill){
+  await p.context().setOffline(true);
+  await fill('kg',60);
+  await p.click('#quick summary');
+  for(const [id,d,f] of [['ne3',0.05,3],['epi5',0.1,3.6],['dob150',2.5,3],['avp1',0.03,4.5],['avp5',0.03,0.9],['hc24',200,2],['hc48',200,4],['hc200',200,2]]){
+    for(const way of ['dose','flow']){
+      await p.selectOption('#qMix',id);
+      await p.selectOption('#qWay',way);
+      assert.equal(await p.inputValue('#qValue'),'');
+      await fill('qValue',way==='dose'?d:f);
+      if(id==='avp5'){
+        assert.match(await text('qResult'),/確認待ち/);
+        await p.check('#qVerified');
+      }
+      const r=await text('qResult');
+      assert.ok(r.includes('\n'+d+' ')&&r.endsWith('≈ '+f+' mL/h'),r);
+      assert.doesNotMatch(r,/開始例|変更幅/);
+      assert.equal(await text('rate'),'');
+    }
+  }
+  await fill('qValue','2e0');
+  assert.match(await text('qResult'),/入力/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('#btnOpenReset');
+  assert.equal(await text('qResult'),'');
 });

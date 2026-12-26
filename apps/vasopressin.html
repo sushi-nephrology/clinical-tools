@@ -59,15 +59,29 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 #conversion{font-weight:650;font-variant-numeric:tabular-nums;margin-bottom:10px}
 #focusMed,#avpTitle{scroll-margin-top:12px}
 @media(max-width:650px){#paths button{grid-template-columns:1fr}}
+#critical{position:sticky;top:0;z-index:5;max-height:24vh;overflow:auto;border:2px solid #b33;font-weight:700}
+#medList,#qResult{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#quick{margin:12px 0}
+html{scroll-padding-top:26vh}
 </style></head><body>
 <header><nav><a class="portal-back-link" href="../index.html">‹ 一覧</a><div><small>成人　/　敗血症性ショック</small><h1>敗血症時の昇圧薬ガイド</h1></div><button id="btnOpenReset" type="button">リセット</button></nav></header>
 <main>
 <aside><b>成人の敗血症性ショック専用</b>　小児・妊産婦・心停止は対象外。急変時は蘇生・ICU応援を優先。抗菌薬・感染源制御と並行し、輸液反応性とうっ血を再評価します。</aside>
 <form id="guide" autocomplete="off">
+<div id="critical" class="box danger" role="alert" hidden></div>
 <section id="shared">
 <h2>共通情報 ｜ <span id="activeDrug"></span></h2>
 <small>薬剤変更時も共通情報を保持します。別の患者では必ずリセットしてください。</small>
+<div class="box" id="medList"></div>
 <label>共通の換算体重（20–300 kg）<input id="kg" inputmode="decimal" placeholder="小数2桁まで"></label>
+<details id="quick"><summary>クイック換算 ｜ 単剤・双方向</summary>
+<p>共通体重を使用。適応・併用可否の判定は行いません。現用量には反映されません。</p>
+<label>薬剤・全量<select id="qMix"><option value="">組成を選択</option></select></label>
+<div class="row"><label>入力単位<select id="qWay"><option value="dose">用量</option><option value="flow">流量（mL/h）</option></select></label>
+<label><span id="qUnit">数値</span><input id="qValue" inputmode="decimal"></label></div>
+<label id="qHigh" class="tick" hidden><input type="checkbox" id="qVerified">AVP 5 A・全量50 mL・2単位/mLを現物と照合済み</label>
+<div id="qResult" class="box" role="status"></div>
+<small>表示は概算。ポンプ刻み・原液・最終液量を現物と照合。患者別の開始・変更は下のガイドで確認。</small></details>
 <label for="nad">NADの投与状況</label>
 <select aria-label="NADの投与状況" id="nad"><option value="">選択してください</option><option value="up">増量中・維持に増量が必要</option><option value="flat">一定または減量中</option><option value="none">未使用・終了</option></select>
 <div id="nadPanel" hidden>
@@ -110,7 +124,7 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 </div>
 <label>その他のカテコールアミン（NAD・AD・DOB以外）
 <select id="other"><option value="">未確認</option><option value="no">なしと確認</option><option value="yes">あり</option></select></label>
-<small>薬剤変更時はこの欄を再確認。上の5剤は共通で保持します。</small>
+<small>薬剤変更時は併用薬を再確認。上の5剤は共通で保持します。</small>
 <div id="alerts" role="alert" class="box danger" hidden></div>
 </section>
 <section id="assessment">
@@ -121,13 +135,14 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <label>臓器低灌流の持続<select id="poor"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
 <label>心エコー等で心機能低下＋低拍出<select id="pump"><option value="">未確認</option><option value="yes">両方あり</option><option value="no">両方は揃わない</option></select></label>
 <label>初期蘇生後も昇圧薬に依存<select id="depend"><option value="">未確認</option><option value="yes">持続している</option><option value="no">解消・初期蘇生中</option></select></label>
-<label>心拍数（回/分、1–300）<input id="hr" inputmode="numeric" placeholder="任意・整数"></label>
+<label>心拍数（回/分、1–300）<input id="hr" inputmode="numeric" placeholder="AD・DOBの開始・増量例に必要"></label>
+<small>AD・DOBはHR 120超で開始・増量例を保留（施設例を参考にした注意基準。禁忌値ではありません）。</small>
 <label>頻脈性不整脈<select id="tachy"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
 <label>副腎不全・長期ステロイド使用歴<select id="chronic"><option value="">未確認</option><option value="yes">あり</option><option value="no">なし</option></select></label>
 <label>感染源制御<select id="source"><option value="">未確認</option><option value="pending">必要・未完了</option><option value="done">実施済み・処置不要</option></select></label>
 </div>
 <h3>現在の治療と次の確認</h3>
-<div class="box" id="medList"></div><div id="weanPlan" class="box" hidden></div>
+<div id="weanPlan" class="box" hidden></div>
 <div role="status" id="advice">
 <div class="box danger" id="urgent" hidden></div>
 <div class="box"><b>血圧・昇圧薬</b><p id="pressure"></p></div>
@@ -166,7 +181,7 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <div class="row"><label>変更幅（γ）<select id="increment"></select></label>
 <label>ポンプ刻み（mL/h）<select id="precision"><option value="">現物を確認</option><option value="0.1">0.1</option><option value="0.01">0.01</option></select></label></div>
 <small>各幅は計算例。院内指示の範囲内で選択し、増減方向は自動判定しません。変更率50%超、範囲外、刻みに合わない値は保留します。</small>
-<label class="tick"><input id="approveDelta" type="checkbox">担当医が適応・禁忌・組成・流量・ポンプ刻みを確認。減量時は血圧・灌流の安定を確認済み</label>
+<label class="tick"><input id="approveDelta" type="checkbox">担当医が血圧の再測定・投与系・灌流、適応・禁忌・組成・流量・ポンプ刻みを確認。減量時は血圧・灌流の安定を確認済み</label>
 <div id="compareNote" class="box" role="status"></div>
 <div id="afterRate" class="box good" role="status" hidden></div>
 </div>
@@ -267,6 +282,46 @@ const cards={
     warn:'敗血症のガイドライン例。国内製剤の承認範囲を確認。副腎クリーゼは別対応。ステロイド重複、高血糖、低K、二次感染、筋力低下に注意。'}
 };
 let key='vp';
+// Display caution adapted from Augusta's DOB protocol, not a contraindication.
+const HR_NOTICE=120;
+let nadPending=false, avpPending=false;
+const quickMix={
+  ...Object.fromEntries(['ne','epi','dob'].flatMap(k=>cards[k].amounts.map(m=>
+    [k+m,{name:cards[k].name+' '+m+' mg / 50 mL',unit:'γ',k,m}]))),
+  avp1:{name:'AVP 20単位 / 50 mL',unit:'単位/分',factor:150},
+  avp5:{name:'AVP 100単位 / 50 mL（高濃度）',unit:'単位/分',factor:30},
+  hc24:{name:'HC 100 mg / 24 mL 持続',unit:'mg/日',factor:0.01},
+  hc48:{name:'HC 100 mg / 48 mL 持続',unit:'mg/日',factor:0.02},
+  hc200:{name:'HC 200 mg / 48 mL 持続',unit:'mg/日',factor:0.01}
+};
+for(const [id,q] of Object.entries(quickMix)) el('qMix').add(new Option(q.name,id));
+function quickCalc(){
+  const q=quickMix[el('qMix').value], byFlow=el('qWay').value==='flow', out=el('qResult');
+  const unit=byFlow?'mL/h':q?.unit;
+  el('qUnit').textContent=unit||'数値';
+  out.className='box';
+  out.textContent='';
+  el('qHigh').hidden=q?.factor!==30;
+  if(!q) return;
+  if(q.factor===30&&!el('qVerified').checked){out.textContent='高濃度の確認待ち。';return;}
+  const kg=readDecimal('kg',20,300), c=cards[q.k];
+  if(c&&!kg){out.textContent='共通体重を確認。';return;}
+  const x=readDecimal('qValue',0.0001,100000,byFlow?2:4);
+  if(!x){out.textContent='正の数を入力（流量は小数2桁、用量は4桁まで）。';return;}
+  const factor=c?kg*60/(20*q.m):q.factor;
+  const dose=byFlow?x/factor:x, flow=byFlow?x:x*factor;
+  const avp=q.unit==='単位/分';
+  const [min,max]=c?[c.min,c.max]:avp?[0.01,0.04]:[200,200];
+  if(flow<0.01-1e-9||flow>300+1e-9||dose<min-1e-9||dose>max+1e-9){
+    out.className='box danger';
+    out.textContent='換算保留。照合範囲 '+min+(min===max?'':'–'+max)+' '+q.unit+'、流量 0.01–300 mL/h。単位と現物を再確認。';
+    return;
+  }
+  const high=q.k==='dob'?dose>5:c?dose>=HIGH:avp&&q.factor===30;
+  if(high) out.className='box danger';
+  out.textContent=(high?'高用量または高濃度を確認。':'')+'単純換算 ｜ '+q.name+(c?'・'+kg+' kg':'')+'\n'+
+    Number(dose.toPrecision(7))+' '+q.unit+' ≈ '+Number(flow.toPrecision(7))+' mL/h';
+}
 const buttons=document.querySelectorAll('#paths button');
 const widths={ne:[0.005,0.01,0.02],epi:[0.01,0.025,0.05],dob:[0.5,1,2.5]};
 const valueOfField=id=>el(id).value;
@@ -286,7 +341,7 @@ function readRunning(drug){
   const dose=mg*1000*flow/(ml*60*kg);
   const c=cards[drug];
   const warn=dose<c.min||dose>c.max?'照合範囲外':(drug==='dob'?dose>5:dose>=HIGH)?'高用量注意':'';
-  const label=c.name+' ｜ '+kg+' kg・'+mg+' mg / '+ml+' mL\n現在 '+flow+' mL/h ＝ '+(dose<0.001?'0.001未満':dose.toFixed(3))+' γ'+(warn?' ｜ '+warn+'。現物・単位を再確認。':'');
+  const label=c.name+' ｜ '+kg+' kg・'+mg+' mg / '+ml+' mL\n現在 '+flow+' mL/h ＝ '+gammaText(dose)+' γ'+(warn?' ｜ '+warn+'。現物・単位を再確認。':'');
   return {kg,mg,ml,flow,dose,label,warn};
 }
 function showRunning(active){
@@ -354,7 +409,9 @@ function compareRate(holds,active,low){
   const fits=x=>Math.abs(x/tick-Math.round(x/tick))<1e-8;
   if(!fits(flow)||!fits(next)) return stop('現在値または変更後がポンプ刻みに合いません。丸めず再確認。');
   note.className='box';
-  note.textContent='同一濃度での算術比較のみ。変更後は直ちにMAP・心電図・灌流・刺入部を確認。悪化時は次の変更を止め、直前量への復帰を含め至急再評価。'+
+  const over=val('cap')&&Number(val('map'))>Number(val('cap'));
+  if(over) note.className='box danger';
+  note.textContent=(over?'MAP上限超過。再測定・投与系・灌流を確認後、減量の算術比較のみ。\n':'')+'同一濃度での算術比較のみ。変更後は直ちにMAP・心電図・灌流・刺入部を確認。悪化時は次の変更を止め、直前量への復帰を含め至急再評価。'+
     (key==='dob'?'心拍出・頻脈・血圧低下を確認。':key==='epi'?'不整脈・乳酸・Kを確認。':'末梢虚血と漏出に注意。');
   if(!el('approveDelta').checked) return;
   result.hidden=false;
@@ -366,10 +423,14 @@ function selectMed(next,move){
   clearComparison();
   el('activeDrug').textContent=cards[key]?.name||'バソプレシン';
   el('vpPanel').hidden=key!=='vp';
-  for(const id of ['verified','stable','wean']) el(id).checked=false;
+  el('stable').checked=false;
   el('wean').checked=el('vpOn').value==='yes';
   el('start').checked=!el('wean').checked;
-  for(const id of ['mix','current','other']) el(id).value='';
+  if(el('vpOn').value!=='yes'){
+    el('mix').value=el('current').value='';
+    el('verified').checked=false;
+  }
+  if(el('other').value==='no') el('other').value='';
   // Keep known contraindications when changing views, discard previous clearance.
   for(const id of ['contra','risk','shock']){
     if(el(id).value===(id==='shock'?'yes':'no')) el(id).value='';
@@ -460,9 +521,12 @@ function convert(blocks,active){
   }
   const rate=g=>Number((g*kg*60/conc).toFixed(3))+' mL/h';
   const high=key==='dob'?dose>5:dose>=HIGH;
-  const displayExamples=!high && dose>=c.delta && !(active && key==='ne') && el(key+'On')?.value!=='yes';
+  // AD eligibility requires specialist review. Never infer it from MAP alone.
+  const indicated=key==='dob'||(key==='ne'&&el('nad').value==='none'&&el('vpOn').value==='no'&&
+    el('map').valueAsNumber<el('goal').valueAsNumber&&el('pump').value!=='yes');
+  const displayExamples=indicated&&!high && dose>=c.delta && !(active && key==='ne') && el(key+'On')?.value!=='yes';
   out.className='box '+(high?'danger':'');
-  out.textContent=(high?'高用量注意。単位と適応を再確認。\n':'')+c.name+' ｜ '+kg+' kg・'+conc+' µg/mL\n照合量 '+dose+' γ ＝ '+rate(dose)+(displayExamples?'\n開始例 '+c.start+' γ ＝ '+rate(c.start)+'\n変更幅の例 '+c.delta+' γ ＝ '+rate(c.delta)+'（差分）':'\n開始・変更幅は非表示。投与中、用量高値または調節幅未満のため個別に再評価。');
+  out.textContent=(high?'高用量注意。単位と適応を再確認。\n':'')+c.name+' ｜ '+kg+' kg・'+conc+' µg/mL\n照合量 '+dose+' γ ＝ '+rate(dose)+(displayExamples?'\n開始例 '+c.start+' γ ＝ '+rate(c.start)+'\n変更幅の例 '+c.delta+' γ ＝ '+rate(c.delta)+'（差分）':'\n単純照合のみ。開始・変更幅は非表示。適応と現用量を個別に再評価。');
 }
 for(const b of buttons) b.onclick=()=>selectMed(b.dataset.med,true);
 
@@ -475,6 +539,16 @@ function readDecimal(id,min,max,places=2){
 }
 // Display safeguards, not treatment thresholds.
 const HIGH=0.3, LIMIT=0.5;
+function gammaText(dose){
+  if(dose<0.001) return '0.001未満';
+  for(const n of [HIGH,LIMIT,5]){
+    if(dose!==n && Number(dose.toFixed(3))===n){
+      const rounded=Number(dose.toFixed(6));
+      return rounded===n?(dose>n?'＞':'＜')+n:String(rounded);
+    }
+  }
+  return dose.toFixed(3);
+}
 function checkNad(active){
   el('nadPanel').hidden=!active;
   const out=el('gamma');
@@ -482,6 +556,11 @@ function checkNad(active){
   out.textContent='';
   if(!active) return true;
   if(!nadFields.some(id=>el(id).value!=='')){
+    if(nadPending){
+      out.className='box danger';
+      out.textContent='換算保留。高用量確認後のため現在量を再入力。';
+      return false;
+    }
     out.textContent='換算なし。4項目を入力するとγを表示します。';
     return true;
   }
@@ -493,7 +572,8 @@ function checkNad(active){
     return false;
   }
   const dose=mg*1000*flow/(vol*60*kg);
-  out.textContent='NAD '+(dose<0.001?'0.001 未満':dose.toFixed(3))+' γ ｜ '+Number((mg*1000/vol).toPrecision(5))+' µg/mL';
+  out.textContent='NAD '+gammaText(dose)+' γ ｜ '+Number((mg*1000/vol).toPrecision(5))+' µg/mL';
+  nadPending=dose>=HIGH;
   if(dose>=HIGH){
     out.className='box danger';
     out.textContent+='\n高用量注意。単位・組成・経路・循環動態を再確認。';
@@ -503,6 +583,39 @@ function checkNad(active){
     return false;
   }
   return true;
+}
+function safetySummary(active,nadOK,holds){
+  const val=valueOfField, messages=[], lines=[];
+  function block(s){messages.push(s);holds.push(s);}
+  if(active){
+    const n=readRunning('ne');
+    if(n) lines.push(n.label);
+    if(nadPending) messages.push(nadOK?'NAD 高用量注意。現物と単位を再確認。':
+      'NAD 高用量を確認。現在量を再照合するまで変更保留。');
+  } else if(nadPending) block('NAD 高用量確認後。投与状況を再確認。');
+  const on=val('vpOn')==='yes', a=Number(val('mix'));
+  const current=readDecimal('current',0.1,100,1);
+  if(on&&current&&(a===1||a===5&&el('verified').checked)){
+    const dose=current*a/150;
+    lines.push('AVP '+(20*a)+'単位 / 50 mL ｜ '+current+' mL/h ＝ '+dose.toFixed(5)+' 単位/分');
+    avpPending=dose>0.04;
+    if(avpPending) block('AVP 0.04単位/分超。現物・組成・流量を直ちに再確認。');
+  } else if(avpPending) block('AVP 高用量確認後。現在量を再照合するまで変更保留。');
+  else if(on&&key!=='vp') block('AVP投与中。AVP欄で現用組成・流量を確認。');
+  for(const drug of ['epi','dob','hc']){
+    if(val(drug+'On')!=='yes') continue;
+    const out=el(drug+'Now');
+    lines.push(out.textContent);
+    if(out.className.includes('danger')) messages.push(out.textContent);
+  }
+  const hr=readDecimal('hr',1,300,0);
+  if(hr>HR_NOTICE) messages.push('HR '+hr+' 回/分。洞性頻脈でも原因とAD・DOBの影響を再評価。');
+  if(val('contra')==='yes'||val('risk')==='yes') messages.push('AVP 禁忌・虚血等の懸念。開始保留、投与中は至急再評価。');
+  if(val('other')==='yes'||[active,val('epiOn')==='yes',val('dobOn')==='yes'].filter(Boolean).length>1)
+    messages.push('カテコールアミン併用禁忌を至急確認。');
+  if(lines.length) el('medList').textContent+='\n'+lines.join('\n');
+  el('critical').hidden=!messages.length;
+  el('critical').textContent=messages.join('\n');
 }
 function assess({ready,low,above,active,nadOK,valid}){
   const val=id=>el(id).value;
@@ -532,9 +645,12 @@ function assess({ready,low,above,active,nadOK,valid}){
     if(!vp) blocks.push('AVP使用状況を確認。');
     else if((vp==='yes')!==el('wean').checked) blocks.push('AVPの投与状況と開始・離脱モードが不一致。');
     if(pump==='yes') blocks.push('低拍出あり。AVPの適否を再評価。');
-    if(el('wean').checked && poor==='yes') blocks.push('低灌流持続中は離脱例を保留。');
+    if(el('wean').checked && (poor!=='no'||volume!=='ok'||pump!=='no'||tachy!=='no'||(val('hr')&&!hr)))
+      blocks.push('離脱例を保留。循環血液量適正・低灌流なし・低拍出所見なし・頻脈性不整脈なしを確認。');
   }
   if(['epi','dob'].includes(key) && tachy==='yes') blocks.push('頻脈性不整脈を先に再評価。');
+  if(['epi','dob'].includes(key) && !(el('compare').checked&&val('direction')==='down') && (!hr||hr>HR_NOTICE))
+    blocks.push('AD・DOB開始・増量例は保留。心拍数を確認し、頻脈の原因を再評価。');
   const recoveringDOB=key==='dob' && dob==='yes' && el('compare').checked && val('direction')==='down' && poor==='no' && pump==='no' && volume==='ok' && tachy==='no' && known && !low;
   if(key==='dob' && !recoveringDOB && (!known||low||volume!=='ok'||poor!=='yes'||pump!=='yes'||tachy!=='no'||(val('hr')&&!hr)))
     blocks.push('DOBは血圧確保・適正な循環血液量・低灌流持続・心機能低下と低拍出・不整脈の評価を確認。');
@@ -565,7 +681,7 @@ function assess({ready,low,above,active,nadOK,valid}){
   else if(!pump) o='心エコーで両心機能・心拍出を評価。EF単独では決めません。';
   else if(pump==='no') o='低灌流の他の原因を検索。強心薬を一律に追加しません。';
   else if(dob==='yes') o='DOB投与中。心拍出と灌流の改善を確認。無効・頻脈・血圧低下なら継続を再評価。';
-  else if(!known||!nadOK||tachy!=='no'||(val('hr')&&!hr)||other==='yes'||epi==='yes') o='低拍出あり。投与薬・不整脈を再評価し、強心薬追加を保留。';
+  else if(!known||!nadOK||tachy!=='no'||!hr||hr>HR_NOTICE||other==='yes'||epi==='yes') o='低拍出あり。投与薬・不整脈を再評価し、強心薬追加を保留。';
   else o=active?'強心薬評価。SSCのDOB追加案は国内NAD併用禁忌に注意し、ICUと相談。':'ドブタミン等の強心薬の適否を専門医と検討。流出路閉塞・虚血を除外。';
   el('outputPlan').textContent=o;
   const history=val('chronic'), dep=val('depend');
@@ -608,7 +724,11 @@ function render(){
   if(!ready) holds.push('MAPと目標下限を確認。');
   if(above){
     if(!valid(cap)||cap.valueAsNumber<goal.valueAsNumber) holds.push('目標下限を超過。許容上限を確認。');
-    else if(map.valueAsNumber>cap.valueAsNumber) holds.push('過昇圧の疑い。測定・投与系を直ちに確認。');
+    else if(map.valueAsNumber>cap.valueAsNumber){
+      const down=el('compare').checked&&el('direction').value==='down'&&
+        (key==='ne'||key==='epi')&&el('pump').value==='no';
+      if(!down) holds.push('過昇圧の疑い。測定・投与系を直ちに確認。');
+    }
   }
   if(!nad.value) holds.push('NADの使用状況を確認。');
   if(!nadOK) holds.push('NAD逆算が不完全または表示範囲超過。');
@@ -618,10 +738,12 @@ function render(){
     holds.push('カテコールアミン併用。国内の併用禁忌を確認し、集中治療医・薬剤師と再評価。');
   if(el('kg').value!==''&&!readDecimal('kg',20,300)) holds.push('共通体重が範囲外または形式不正。');
   holds.push(...assess({ready,low,above,active,nadOK,valid}));
+  showRunning(active);
+  safetySummary(active,nadOK,holds);
+  quickCalc();
   const alerts=el('alerts');
   alerts.hidden=!holds.length;
   alerts.textContent=holds.length?'昇圧薬・強心薬の開始／変更を保留\n'+holds.join('\n'):'';
-  showRunning(active);
   compareRate(holds,active,low);
   convert(holds,active);
   const candidate=key==='vp' && !weaning && shock.value==='yes' && nad.value==='up' && !holds.length;
@@ -707,6 +829,12 @@ function render(){
 }
 el('guide').addEventListener('input',event=>{
   const id=event.target.id;
+  if(['kg','qMix','qWay'].includes(id)){
+    el('qValue').value='';
+    el('qVerified').checked=false;
+  }
+  if(id==='nad'&&el('nad').value==='none') nadPending=false;
+  if(id==='vpOn'&&el('vpOn').value==='no') avpPending=false;
   if(id!=='approveDelta') el('approveDelta').checked=false;
   if(['nad','epiOn','dobOn','hcOn','vpOn','kg','epiMix','dobMix','mg','vol'].includes(id)) clearComparison();
   for(const d of ['epi','dob','hc']){
@@ -731,10 +859,11 @@ el('guide').addEventListener('input',event=>{
     el('other').value='';
   }
   if(id!=='stable') el('stable').checked=false;
-  if(['mix','wean','start','verified'].includes(id)) el('current').value='';
-  if(['mix','wean','start'].includes(id)) el('verified').checked=false;
+  if(['mix','verified'].includes(id)) el('current').value='';
+  if(id==='mix') el('verified').checked=false;
   if(['wean','start'].includes(id)){
-    for(const field of ['other','mix']) el(field).value='';
+    if(el('other').value==='no') el('other').value='';
+    if(el('vpOn').value!=='yes'){el('mix').value=''; el('verified').checked=false;}
     for(const field of ['contra','risk']) if(el(field).value==='no') el(field).value='';
   }
   if(!['up','flat'].includes(el('nad').value)){
@@ -744,7 +873,7 @@ el('guide').addEventListener('input',event=>{
   render();
 });
 el('guide').addEventListener('submit',e=>e.preventDefault());
-function resetGuide(){ el('guide').reset(); el('rescue').open=false; selectMed('vp',false); render(); }
+function resetGuide(){ nadPending=avpPending=false; el('quick').open=false; el('guide').reset(); el('rescue').open=false; selectMed('vp',false); render(); }
 el('btnOpenReset').onclick=resetGuide;
 window.addEventListener('pageshow',resetGuide);
 resetGuide();

@@ -2036,6 +2036,7 @@ check('vasopressin',async function doseLock10D(p,text,fill){
   await fill('mg',5);
   await fill('flow',18.01);
   assert.match(await text('gamma'),/0\.500278 γ/);
+  for(const f of ['18.0','18.','18','1','']) await fill('flow',f);
   for(const id of ['mg','vol','flow']){
     await fill(id,'');
     assert.equal(await text('rate'),'');

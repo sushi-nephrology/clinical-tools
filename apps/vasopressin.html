@@ -573,7 +573,8 @@ function checkNad(active){
   }
   const dose=mg*1000*flow/(vol*60*kg);
   out.textContent='NAD '+gammaText(dose)+' γ ｜ '+Number((mg*1000/vol).toPrecision(5))+' µg/mL';
-  nadPending=dose>=HIGH;
+  // A backspace sequence can pass through valid lower doses before reaching blank.
+  if(dose>=HIGH) nadPending=true;
   if(dose>=HIGH){
     out.className='box danger';
     out.textContent+='\n高用量注意。単位・組成・経路・循環動態を再確認。';
@@ -590,16 +591,18 @@ function safetySummary(active,nadOK,holds){
   if(active){
     const n=readRunning('ne');
     if(n) lines.push(n.label);
-    if(nadPending) messages.push(nadOK?'NAD 高用量注意。現物と単位を再確認。':
-      'NAD 高用量を確認。現在量を再照合するまで変更保留。');
+    if(n?.dose>=HIGH) messages.push(nadOK?'NAD 高用量注意。現物と単位を再確認。':'NAD 0.5 γ超。現在量を再照合するまで変更保留。');
+    else if(nadPending&&!n) messages.push('NAD 高用量確認後。現在量を再照合するまで変更保留。');
   } else if(nadPending) block('NAD 高用量確認後。投与状況を再確認。');
   const on=val('vpOn')==='yes', a=Number(val('mix'));
   const current=readDecimal('current',0.1,100,1);
   if(on&&current&&(a===1||a===5&&el('verified').checked)){
     const dose=current*a/150;
     lines.push('AVP '+(20*a)+'単位 / 50 mL ｜ '+current+' mL/h ＝ '+dose.toFixed(5)+' 単位/分');
-    avpPending=dose>0.04;
-    if(avpPending) block('AVP 0.04単位/分超。現物・組成・流量を直ちに再確認。');
+    if(dose>0.04){
+      avpPending=true;
+      block('AVP 0.04単位/分超。現物・組成・流量を直ちに再確認。');
+    }
   } else if(avpPending) block('AVP 高用量確認後。現在量を再照合するまで変更保留。');
   else if(on&&key!=='vp') block('AVP投与中。AVP欄で現用組成・流量を確認。');
   for(const drug of ['epi','dob','hc']){

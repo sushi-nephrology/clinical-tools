@@ -1101,6 +1101,7 @@ check('tsh',async function hospitalDefaults(p,text,fill){
 });
 
 check('vasopressin',async function infusion(p,text,fill){
+  for(const field of ['vpOn','epiOn','dobOn','hcOn']) await p.selectOption('#'+field,'no');
   const choose=(id,v)=>p.selectOption('#'+id,v);
   const held=async()=>{
     assert.equal(await text('rate'),'');
@@ -1157,6 +1158,7 @@ check('vasopressin',async function infusion(p,text,fill){
 });
 
 check('vasopressin',async function nadAndWithdrawal(p,text,fill){
+  for(const field of ['vpOn','epiOn','dobOn','hcOn']) await p.selectOption('#'+field,'no');
   await p.context().setOffline(true);
   const set=(id,v)=>p.selectOption('#'+id,v);
   async function prepare(trend){
@@ -1186,9 +1188,11 @@ check('vasopressin',async function nadAndWithdrawal(p,text,fill){
     assert.equal(await text('rate'),'4.5 mL/h');
   }
   await p.check('#wean');
-  assert.equal(await p.inputValue('#flow'),'');
+  await p.selectOption('#vpOn','yes');
+  assert.equal(await p.inputValue('#flow'),'18');
   assert.equal(await text('rate'),'');
   await prepare('none');
+  assert.equal(await p.inputValue('#flow'),'');
   const rates=()=>p.locator('#rows td:last-child').allTextContents();
   assert.deepEqual(await rates(),['1.5','3.0','4.5','6.0']);
   await fill('current',4.5);
@@ -1657,6 +1661,7 @@ check('tsh',async function ageAndFt4(p,text,fill){
 });
 
 check('vasopressin',async function sepsis(p,text,fill){
+  for(const field of ['vpOn','epiOn','dobOn','hcOn']) await p.selectOption('#'+field,'no');
   await p.context().setOffline(true);
   const pick=k=>p.click('[data-med="'+k+'"]');
   const mix=v=>p.selectOption('#formula',v);
@@ -1668,7 +1673,10 @@ check('vasopressin',async function sepsis(p,text,fill){
     await pick(k);
     await mix(a);
     await fill('kg',60);
-    await fill('map',60);
+    await fill('map',k==='dob'?65:60);
+    if(k==='dob'){
+      for(const [id,v] of Object.entries({volume:'ok',poor:'yes',pump:'yes',tachy:'no'})) await p.selectOption('#'+id,v);
+    }
     await fill('goal',65);
     await p.selectOption('#nad','none');
     await p.selectOption('#other','no');
@@ -1708,6 +1716,7 @@ check('vasopressin',async function sepsis(p,text,fill){
 });
 
 check('vasopressin',async function safeguards10A(p,text,fill){
+  for(const field of ['vpOn','epiOn','dobOn','hcOn']) await p.selectOption('#'+field,'no');
   await p.context().setOffline(true);
   const set=(id,v)=>p.selectOption('#'+id,v);
   const pick=k=>p.click('[data-med="'+k+'"]');
@@ -1763,6 +1772,7 @@ check('vasopressin',async function safeguards10A(p,text,fill){
   assert.doesNotMatch(await text('conversion'),/mL\/h/);
   await pick('vp');
   await p.check('#wean');
+  await p.selectOption('#vpOn','yes');
   await fill('goal',65);
   await fill('map',65);
   for(const [id,v] of Object.entries({nad:'none',other:'no',shock:'yes',contra:'no',risk:'no',mix:'1'})) await set(id,v);
@@ -1776,4 +1786,80 @@ check('vasopressin',async function safeguards10A(p,text,fill){
   assert.equal(await p.inputValue('#current'),'');
   await p.click('#btnOpenReset');
   for(const id of ['kg','cap','other','map','goal','nad']) assert.equal(await p.inputValue('#'+id),'');
+});
+
+check('vasopressin',async function decisions10B(p,text,fill){
+  await p.context().setOffline(true);
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  await fill('map',61);
+  await fill('goal',65);
+  await fill('kg',50);
+  await set('nad','none');
+  assert.match(await text('pressure'),/使用状況/);
+  for(const id of ['other','vpOn','hcOn','dobOn','epiOn']) await set(id,'no');
+  assert.match(await text('pressure'),/第一選択/);
+  await set('nad','up');
+  await set('depend','yes');
+  for(const [id,v] of Object.entries({mg:3,vol:50,flow:12.5,hours:3.99})) await fill(id,v);
+  assert.match(await text('pressure'),/バソプレシン/);
+  assert.match(await text('hcPlan'),/参考条件は未達/);
+  await fill('hours',4);
+  assert.match(await text('hcPlan'),/に該当/);
+  await fill('flow',12.49);
+  assert.match(await text('hcPlan'),/未達/);
+  await fill('flow',15);
+  await set('contra','yes');
+  assert.match(await text('pressure'),/保留/);
+  await set('vpOn','yes');
+  assert.ok(await p.isChecked('#wean'));
+  assert.match(await text('urgent'),/難治性/);
+  assert.match(await text('pressure'),/国内NADの併用禁忌/);
+  assert.ok(await p.locator('#rescue[open]').count());
+  await set('epiOn','yes');
+  assert.match(await text('urgent'),/国内併用禁忌/);
+  await set('hcOn','yes');
+  assert.match(await text('hcPlan'),/HC投与中/);
+  assert.doesNotMatch(await text('hcPlan'),/に該当/);
+  await set('chronic','yes');
+  await set('nad','none');
+  assert.equal(await p.inputValue('#hours'),'');
+  for(const id of ['epiOn','vpOn','depend']) await set(id,'no');
+  assert.doesNotMatch(await text('hcPlan'),/終了可否/);
+  await fill('map',65);
+  await set('poor','no');
+  assert.match(await text('hcPlan'),/終了可否.*急な中止/);
+  await fill('map','');
+  assert.doesNotMatch(await text('pressure'),/第一選択/);
+  await p.click('#btnOpenReset');
+  assert.equal(await p.inputValue('#hcOn'),'');
+  assert.equal(await p.inputValue('#chronic'),'');
+  assert.equal(await p.locator('#rescue[open]').count(),0);
+});
+check('vasopressin',async function perfusion10B(p,text,fill){
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  await p.click('[data-med="dob"]');
+  await fill('kg',60);
+  await fill('map',65);
+  await fill('goal',65);
+  for(const [id,v] of Object.entries({nad:'none',other:'no',epiOn:'no',dobOn:'no',vpOn:'no',volume:'ok',poor:'yes',tachy:'no',formula:'150'})) await set(id,v);
+  await fill('targetDose',2.5);
+  await p.check('#checkedMed');
+  assert.match(await text('outputPlan'),/心エコー/);
+  assert.match(await text('conversion'),/保留/);
+  await set('pump','yes');
+  await p.check('#checkedMed');
+  assert.match(await text('outputPlan'),/ドブタミン/);
+  assert.match(await text('conversion'),/3 mL\/h/);
+  for(const [id,bad,good] of [['tachy','yes','no'],['volume','wet','ok'],['poor','no','yes'],['pump','','yes'],['dobOn','','no']]){
+    await set(id,bad);
+    await p.check('#checkedMed');
+    assert.doesNotMatch(await text('conversion'),/mL\/h/);
+    await set(id,good);
+  }
+  await set('dobOn','yes');
+  assert.match(await text('outputPlan'),/DOB投与中/);
+  await p.click('[data-med="vp"]');
+  assert.equal(await p.inputValue('#dobOn'),'yes');
+  assert.match(await text('alerts'),/併用禁忌/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 });

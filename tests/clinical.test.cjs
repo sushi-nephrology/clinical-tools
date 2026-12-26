@@ -22,6 +22,7 @@ function check(app, run) {
       await p.goto(pathToFileURL('apps/' + app + '.html').href);
       const text = id => p.textContent('#' + id);
       const fill = (id, value) => p.fill('#' + id, String(value));
+      if(app==='vasopressin'&&!run.name.startsWith('pocket11')) await p.click('#openChecks');
       await run(p, text, fill);
     assert.equal(await p.locator('#btnCopy, #copyBtn, #btnCopyMemo, #chartSummary, #summaryPreview').count(),0);
       assert.deepEqual(errors, []);
@@ -2133,4 +2134,91 @@ check('vasopressin',async function hcIndication10D(p,text,fill){
   await p.check('#checkedMed');
   assert.match(await text('conversion'),/投与中の処方.*2 mL\/h/);
   assert.match(await text('hcNow'),/200 mg\/日/);
+});
+
+check('vasopressin',async function pocket11Flow(p,text,fill){
+  await p.context().setOffline(true);
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  const pick=k=>p.click('[data-page="'+k+'"]');
+  assert.ok(await p.isVisible('#pathMenu'));
+  assert.ok(await p.isHidden('#fullGuide'));
+  assert.equal(await p.locator('[data-page]').count(),5);
+  await pick('ne');
+  assert.match(await text('pRecipe'),/5 A.*45 mL/);
+  await set('pMix','ne5');
+  await fill('kg',50);
+  const rates=()=>p.locator('#pRates tbody td:last-child').allTextContents();
+  assert.deepEqual(await rates(),['1.5','3','6','7.5','9']);
+  await set('pWay','flow');
+  await fill('pValue',7.5);
+  assert.match(await text('pResult'),/0.25 γ/);
+  await set('pMix','ne3');
+  assert.equal(await text('pResult'),'');
+  assert.equal(await p.inputValue('#pValue'),'');
+  assert.deepEqual(await rates(),['2.5','5','10','12.5','15']);
+  for(const kg of ['',0,'1e2',19.99,300.01,'50.000']){
+    await fill('kg',kg);
+    assert.deepEqual(await rates(),[]);
+    assert.equal(await text('pResult'),'');
+  }
+  for(const kg of [20,300,50]){
+    await fill('kg',kg);
+    assert.equal((await rates()).length,5);
+  }
+  await pick('vp');
+  assert.ok(await p.isHidden('#kg'));
+  await set('pMix','avp2');
+  assert.match(await text('pRecipe'),/2 A.*38 mL.*40 mL/);
+  assert.deepEqual(await rates(),['0.6','1.2','1.8']);
+  await fill('pValue',0.03);
+  assert.match(await text('pResult'),/1.8 mL\/h/);
+  await set('pMix','avp5');
+  assert.deepEqual(await rates(),[]);
+  await p.check('#pVerified');
+  assert.deepEqual(await rates(),['0.3','0.6','0.9']);
+  await set('pMix','avp1');
+  assert.deepEqual(await rates(),['1.5','3','4.5']);
+  for(const [k,mix,list] of [['dob','dob150',['1','2','2.5','5','10']],['epi','epi5',['1.5','3','6','9']],['hc','hc200',['2']]]){
+    await pick(k);
+    assert.equal(await p.inputValue('#pMix'),'');
+    assert.deepEqual(await rates(),[]);
+    await set('pMix',mix);
+    assert.deepEqual(await rates(),list);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await set('pMix','iv');
+  assert.match(await text('pRecipe'),/50 mgは1 mL/);
+  assert.deepEqual(await rates(),[]);
+  await pick('ne');
+  await p.click('#moreChecks');
+  assert.equal(await p.inputValue('#kg'),'50');
+  assert.equal(await p.inputValue('#formula'),'');
+  assert.match(await text('activeDrug'),/NAD/);
+  await p.click('#openPocket');
+  await p.click('#btnOpenReset');
+  assert.equal(await p.inputValue('#kg'),'');
+  assert.equal(await text('pResult'),'');
+  assert.deepEqual(await rates(),[]);
+});
+check('vasopressin',async function twoAmp11(p,text,fill){
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  for(const [id,v] of Object.entries({vpOn:'no',hcOn:'no',epiOn:'no',dobOn:'no',other:'no',nad:'up',shock:'yes',risk:'no',contra:'no',mix:'2'})) await set(id,v);
+  await fill('goal',65); await fill('map',60);
+  assert.match(await text('recipe'),/38 mL.*\n全量40 mL.*1 単位/);
+  assert.equal(await text('rate'),'1.8 mL/h');
+  await set('vpOn','yes');
+  await set('nad','flat');
+  await fill('map',65);
+  for(const [id,v] of Object.entries({mix:'2',volume:'ok',pump:'no',poor:'no',tachy:'no'})) await set(id,v);
+  await fill('current',1.8);
+  await p.check('#stable');
+  assert.match(await text('step'),/1.2 mL\/h/);
+  await fill('current',2.5);
+  assert.match(await text('critical'),/AVP.*超/);
+  assert.equal(await text('step'),'');
+  await p.click('#openPocket');
+  assert.match(await text('critical'),/AVP.*超/);
+  await p.click('#btnOpenReset');
+  assert.equal(await text('critical'),'');
+  assert.equal(await p.inputValue('#current'),'');
 });

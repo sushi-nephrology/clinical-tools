@@ -183,3 +183,11 @@
 - 国内電子添文 第2・3・4・6・10項等（2026-12-26閲覧） [ノルアドリナリン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00054875) [ボスミン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00057227) [ドブタミン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00071577) [ソル・コーテフ](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00055578)。NADの他カテコールアミン併用禁忌を優先。海外提案を併用指示にしない。
 - [Augusta ICU](https://web1.augusta.edu/mcg/center-for-digital-health/documents/adult_cc_iv_titration.pdf) Norepinephrine / Dobutamine の調節幅・間隔のみ参照、DOB上限は国内20 γ。[米国用量例](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef556382-9d19-4f0e-9dbe-fcecc772a3e2) Septic shock。NAD開始・濃度は既存gamma-calcを参照。NAD・DOBの減量幅は増減幅を参考にした例。NAD・ADの0.5 γは表示制限。全国の採用頻度未確認。高濃度・適応外使用、溶媒・交換時間・HCの溶解後実容量と安定性は院内確認必須。
 - 架空60 kg、流量はγ×kg×60÷濃度（µg/mL）、表示小数3桁まで。NAD 3 A＋生食47 mLで0.05 γ→3 mL/h、0.02 γ幅→1.2 mL/h。AD 5 A＋5%糖45 mLで0.1 γ→3.6 mL/h。DOB 150 mg/50 mLで2.5 γ→3 mL/h。HC 50 mgを6時間毎または200 mg/全量48 mLを2 mL/h。AVPは第8弾参照。
+
+## 第10A弾 · 2026-12-26 · 医師確認待ち
+
+第10弾と同じ対象・原典・用量。国内NADとボスミンの第2・10項、SSC 2026 Vasopressorsを再照合。国内禁忌と海外提案を区別。薬剤の併用有無は自己申告。選択薬以外のカテコールアミンあり・不明では昇圧薬と強心薬の開始・変更換算を保留。HCは別評価。NAD逆算は参照可。現用NADの濃度と照合濃度が違うときは換算保留。
+
+MAPが下限超過なら個別の許容上限を要求。下限以上120以下は既存の目標入力範囲を踏襲したUI制約で、推奨血圧ではない。未確認・超過・不整合で変更例を保留。既存0.3 γ以上の注意と0.5 γ超の換算制限をNAD逆算にも適用し、現在量のみ残す。丸め前で比較。AVPのNAD逆算は任意で、入力しないと用量由来の警告は出せない。離脱時も不整合で自動候補を止め、担当医の評価を優先。投与中の薬剤を自動停止しない。
+
+架空例 60 kg・NAD 5 mg/50 mL・108 mL/h = 3 γ、MAP 150/目標下限65で旧版のAVP 4.5 mL/hを抑止。10.8で0.3 γ、18で0.5 γ、18.01で表示制限。AVP離脱4.5→3 mL/h後に他剤選択で旧候補を消去。確認操作と体重は患者変更時リセット必須。

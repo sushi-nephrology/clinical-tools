@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#103653">
 <meta name="app-title" content="敗血症時の昇圧薬ガイド">
 <meta name="app-categories" content="ICU,救急,循環器">
-<meta name="app-description" content="成人敗血症性ショックの5剤の使用状況と循環動態から、次の評価・調製・流量・離脱を確認します。">
+<meta name="app-description" content="成人敗血症性ショックの5剤の判断支援、ポンプ流量の逆算・変更前後の比較と離脱確認。">
 <meta name="app-keywords" content="敗血症性ショック ピトレシン バソプレシン vasopressin AVP NAD ノルアドレナリン 昇圧薬 MAP γ 減量 離脱 CHDF ヒドロコルチゾン アドレナリン ドブタミン DOB ボスミン ソルコーテフ">
 <meta name="app-updated" content="2026-12-26">
 <title>敗血症時の昇圧薬ガイド</title>
@@ -93,6 +93,21 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <label>アドレナリン（AD）<select id="epiOn"><option value="">未確認</option><option value="no">未使用・終了</option><option value="yes">投与中</option></select></label>
 <label>ドブタミン（DOB）<select id="dobOn"><option value="">未確認</option><option value="no">未使用・終了</option><option value="yes">投与中</option></select></label>
 </div>
+<div id="running">
+<small>投与中の実測値を入力。組成を変えたら流量を再入力してください。AVPは下の専用欄で照合します。</small>
+<div id="epiPump" hidden>
+<div class="row"><label>アドレナリンの現用組成<select id="epiMix"><option value="">未確認</option><option value="3">3 mg / 50 mL</option><option value="5">5 mg / 50 mL</option></select></label>
+<label id="epiFlowLabel">アドレナリン 実測 mL/h<input id="epiFlow" inputmode="decimal" placeholder="0.01–300、小数2桁まで"></label></div>
+<div class="box" id="epiNow" role="status"></div></div>
+<div id="dobPump" hidden>
+<div class="row"><label>ドブタミンの現用組成<select id="dobMix"><option value="">未確認</option><option value="50">50 mg / 50 mL</option><option value="150">150 mg / 50 mL</option><option value="300">300 mg / 50 mL</option></select></label>
+<label id="dobFlowLabel">ドブタミン 実測 mL/h<input id="dobFlow" inputmode="decimal" placeholder="0.01–300、小数2桁まで"></label></div>
+<div class="box" id="dobNow" role="status"></div></div>
+<div id="hcPump" hidden>
+<div class="row"><label>ヒドロコルチゾンの現用組成<select id="hcMix"><option value="">未確認</option><option value="iv">間欠静注</option><option value="100">100 mg / 24 mL</option><option value="half">100 mg / 48 mL</option><option value="200">200 mg / 48 mL</option></select></label>
+<label id="hcFlowLabel">ヒドロコルチゾン 実測 mL/h<input id="hcFlow" inputmode="decimal" placeholder="0.01–300、小数2桁まで"></label></div>
+<div class="box" id="hcNow" role="status"></div></div>
+</div>
 <label>その他のカテコールアミン（NAD・AD・DOB以外）
 <select id="other"><option value="">未確認</option><option value="no">なしと確認</option><option value="yes">あり</option></select></label>
 <small>薬剤変更時はこの欄を再確認。上の5剤は共通で保持します。</small>
@@ -112,7 +127,7 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <label>感染源制御<select id="source"><option value="">未確認</option><option value="pending">必要・未完了</option><option value="done">実施済み・処置不要</option></select></label>
 </div>
 <h3>現在の治療と次の確認</h3>
-<div class="box" id="medList"></div>
+<div class="box" id="medList"></div><div id="weanPlan" class="box" hidden></div>
 <div role="status" id="advice">
 <div class="box danger" id="urgent" hidden></div>
 <div class="box"><b>血圧・昇圧薬</b><p id="pressure"></p></div>
@@ -144,7 +159,18 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <div class="grid"><div><p id="when"></p><dl id="instructions"></dl>
 <div class="box danger" id="precautions"></div></div>
 <div>
-<b>調製・流量の照合</b>
+<div id="compareSwitch" hidden><label class="tick"><input type="checkbox" id="compare">投与中のポンプから変更後の流量を比較</label></div>
+<div id="adjust" hidden>
+<div id="present" class="box"></div>
+<label>担当医が検討する方向<select id="direction"><option value="">選択</option><option value="down">減量</option><option value="up">増量</option></select></label>
+<div class="row"><label>変更幅（γ）<select id="increment"></select></label>
+<label>ポンプ刻み（mL/h）<select id="precision"><option value="">現物を確認</option><option value="0.1">0.1</option><option value="0.01">0.01</option></select></label></div>
+<small>各幅は計算例。院内指示の範囲内で選択し、増減方向は自動判定しません。変更率50%超、範囲外、刻みに合わない値は保留します。</small>
+<label class="tick"><input id="approveDelta" type="checkbox">担当医が適応・禁忌・組成・流量・ポンプ刻みを確認。減量時は血圧・灌流の安定を確認済み</label>
+<div id="compareNote" class="box" role="status"></div>
+<div id="afterRate" class="box good" role="status" hidden></div>
+</div>
+<div id="manual"><b>調製・流量の照合</b>
 <small style="display:block">国内規格での計算例。全量に原液を含みます。採用濃度、溶媒、安定性、投与経路とポンプ精度を確認してください。</small>
 <label>組成・投与方法<select id="formula"></select></label>
 <div class="box" id="composition"></div>
@@ -153,7 +179,7 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <small id="range"></small></div>
 <label class="tick"><input type="checkbox" id="checkedMed">成人対象・単剤換算。禁忌、併用薬、製剤、院内手順を確認済み</label>
 <div id="conversion" class="box" role="status"></div>
-<small>1 γ ＝ 1 µg/kg/分。流量（mL/h）＝ γ × kg × 60 ÷ 濃度（µg/mL）。小数第3位まで表示。投与指示や自動丸め設定には使えません。</small>
+<small>1 γ ＝ 1 µg/kg/分。流量（mL/h）＝ γ × kg × 60 ÷ 濃度（µg/mL）。小数第3位まで表示。投与指示や自動丸め設定には使えません。</small></div>
 </div></div>
 </section></div>
 <details open><summary>減量を始める前に</summary>
@@ -212,12 +238,13 @@ dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
 <div class="box danger"><b>虚血・低心拍出を疑う変化</b><br>指趾の色調悪化、腹痛・腹部膨満、心電図変化、灌流悪化なら直ちに再評価。減量・中止を含め集中治療医と対応。</div>
 <ul><li><b>目標に到達</b>　過昇圧を避け、NADの減量余地を再検討。離脱順は院内手順に従います。</li><li><b>目標未達</b>　投与経路、循環血液量、心機能、感染源を再確認。固定量を機械的に増やさず、難治時はICUへ相談。アドレナリン追加は国内NADの併用禁忌に注意。</li></ul></section></div></div></div></form>
 <details><summary>根拠・調製例の位置づけ</summary><ul>
+<li>変更幅は算術比較用。NAD 0.02 γ・DOB 2.5 γは海外施設例、AD 0.05 γは米国例。小さい幅、変更率50%の制限、ポンプ刻み、HC 12時間交換は院内照合が必要な画面設定です。</li>
 <li>SSC 2026 Vasopressors / Inotropes、J-SSCG 2024 初期蘇生・ステロイド、SSC 2021 Corticosteroids。HCの用量と開始目安は別に解釈します。</li>
 <li>国内電子添文（ノルアドリナリン注、ボスミン注、ドブタミン持続静注シリンジ、ソル・コーテフ100 mg）。NADとDOBの調節幅はAugusta成人ICU手順例、アドレナリンは米国DailyMedの用量例。国内規格の組成は既存γ換算に合わせた例で全国標準ではありません。減量幅は実務例です。</li>
 <li>SSC 2026「Vasopressors」・J-SSCG 2024 CQ3-7。NAD増量時の追加は条件付き。特定のγを開始条件にしません。</li>
 <li>SSC 2021「Vasoactive agents」の固定量例。UpToDate「Evaluation and management of suspected sepsis and septic shock in adults」および薬剤情報・昇圧薬総論の本文を確認。VASSPR試験（JAMA 2026）では早い追加戦略（NAD換算0.1対0.4 γ）による28日死亡率の有意な低下は示されず。</li>
 <li>ピトレシン注射液20 電子添文 第2・3・4・11項。調製は換算例で、院内標準や安定性を保証しません。1 Aと5 Aでは流量が5倍異なります。</li></ul></details>
-<footer>第10B弾 ｜ 2026-12-26 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
+<footer>第10C弾 ｜ 2026-12-26 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -234,15 +261,109 @@ const cards={
     when:'十分な循環血液量と血圧を確保しても低灌流が続き、心エコーなどで心機能低下・低拍出を確認したとき。SSCのNAD併用案は国内禁忌に注意。低血圧の補正目的で単独使用しない。',
     lines:['国内通常1–5 γの持続静注。開始例2.5 γ。','施設例は2.5 γ幅、10分ごとに心拍出・末梢灌流・血圧と心拍数を再評価。','国内添文では必要時20 γまで。効果がなければ増量を続けず中止を検討。','心拍出・灌流改善後に段階的に減量。例として2.5 γ幅から低用量で幅を縮小し、再低下を確認。'],
     warn:'閉塞性肥大型心筋症、成分過敏症は禁忌。動的左室流出路閉塞を除外。頻脈性不整脈、虚血、血圧低下時は直ちに減量・中止を再評価。'},
-  hc:{name:'ヒドロコルチゾン（HC）', amounts:['間欠静注','持続静注'],
+  hc:{name:'ヒドロコルチゾン（HC）', amounts:['間欠静注','持続静注','100 mg / 24 mL','100 mg / 48 mL'],
     when:'初期輸液と昇圧薬に反応不十分でショックが続く場合の補助療法。SSC 2021の目安はNADまたはアドレナリン開始から4時間以上で0.25 γ以上。必須条件や待機指示ではありません。',
     lines:['200 mg/日。50 mgを6時間ごと、または24時間持続のいずれか一方。','MAPに合わせた逐次増減なし。毎日、昇圧薬需要と継続の必要性を評価。','J-SSCG 2024の低用量範囲は200–300 mg/日。本例は200 mg/日固定。300 mgを目標に増量しない。','昇圧薬離脱後に終了を検討。短期投与では漸減せず終了した試験もあり、統一手順なし。慢性使用・副腎不全・長期投与では急に中止せず補充量と漸減計画を確認。'],
     warn:'敗血症のガイドライン例。国内製剤の承認範囲を確認。副腎クリーゼは別対応。ステロイド重複、高血糖、低K、二次感染、筋力低下に注意。'}
 };
 let key='vp';
 const buttons=document.querySelectorAll('#paths button');
+const widths={ne:[0.005,0.01,0.02],epi:[0.01,0.025,0.05],dob:[0.5,1,2.5]};
+const valueOfField=id=>el(id).value;
+const fmt=n=>Number(n.toFixed(3));
+function clearComparison(){
+  el('compare').checked=el('approveDelta').checked=false;
+  el('direction').value=el('precision').value='';
+  el('increment').replaceChildren(new Option('幅を選択',''));
+  for(const step of widths[key]||[]) el('increment').add(new Option(String(step),String(step)));
+}
+function readRunning(drug){
+  const ne=drug==='ne', kg=readDecimal('kg',20,300);
+  const mg=ne?readDecimal('mg',0.1,100):Number(valueOfField(drug+'Mix'));
+  const ml=ne?readDecimal('vol',1,500):50;
+  const flow=readDecimal(ne?'flow':drug+'Flow',0.01,300);
+  if(!kg||!mg||!ml||!flow||(ne&&mg>ml)) return null;
+  const dose=mg*1000*flow/(ml*60*kg);
+  const c=cards[drug];
+  const warn=dose<c.min||dose>c.max?'照合範囲外':(drug==='dob'?dose>5:dose>=HIGH)?'高用量注意':'';
+  const label=c.name+' ｜ '+kg+' kg・'+mg+' mg / '+ml+' mL\n現在 '+flow+' mL/h ＝ '+(dose<0.001?'0.001未満':dose.toFixed(3))+' γ'+(warn?' ｜ '+warn+'。現物・単位を再確認。':'');
+  return {kg,mg,ml,flow,dose,label,warn};
+}
+function showRunning(active){
+  const val=valueOfField;
+  for(const drug of ['epi','dob','hc']){
+    const on=val(drug+'On')==='yes', out=el(drug+'Now');
+    el(drug+'Pump').hidden=!on;
+    out.textContent='';
+    out.className='box';
+    if(!on) continue;
+    if(drug==='hc'){
+      const mix=val('hcMix'), f=readDecimal('hcFlow',0.01,300);
+      el('hcFlowLabel').hidden=mix==='iv';
+      if(mix==='iv') out.textContent='間欠投与。実投与量と直近の投与時刻を確認。持続投与と重複させない。';
+      else if(mix&&f){
+        const daily=f*(mix==='half'?50:100);
+        out.textContent='HC '+f+' mL/h ｜ 同一速度で24時間継続した場合 '+fmt(daily)+' mg/日相当';
+        if(daily!==200){out.className='box danger';out.textContent+='。本例の200 mg/日と相違。処方・交換時刻を再確認。';}
+      } else out.textContent='HCの組成と実測流量を確認。';
+    } else {
+      const actual=readRunning(drug);
+      out.textContent=actual?.label||'逆算保留。共通体重、現用組成と実測流量を確認。';
+      if(actual?.warn) out.className='box danger';
+    }
+  }
+  const names=[active?'NAD':'',...['vp','epi','dob','hc'].filter(k=>val(k+'On')==='yes').map(k=>({vp:'AVP',epi:'AD',dob:'DOB',hc:'HC'})[k])].filter(Boolean);
+  const wean=el('weanPlan');
+  wean.hidden=!names.length;
+  wean.textContent=names.length?'投与中 ｜ '+names.join(' ＋ ')+'\n'+
+    (names.length>1?'同時変更を避け、担当医が1剤を選択。順序は固定しません。':'')+
+    (active&&val('vpOn')==='yes'?'NADとAVPは一方を維持し、他方の変更後に血圧低下がないか確認。':'')+
+    (val('dobOn')==='yes'?' DOBは心拍出・灌流の回復を確認。':'')+
+    (val('hcOn')==='yes'?' HCの終了は昇圧薬離脱・副腎機能・使用歴から別途判断。':''):'';
+}
+function compareRate(holds,active,low){
+  const val=valueOfField, result=el('afterRate'), note=el('compareNote');
+  const available=!!widths[key] && (key==='ne'?active:val(key+'On')==='yes');
+  el('compareSwitch').hidden=!available;
+  const comparing=available && el('compare').checked;
+  el('adjust').hidden=!comparing;
+  el('manual').hidden=comparing;
+  result.hidden=true;
+  result.textContent=note.textContent=el('present').textContent='';
+  if(!comparing) return;
+  const now=readRunning(key);
+  el('present').textContent=now?.label||'上の共通欄で体重・現用組成・実測流量を確認。';
+  const down=val('direction')==='down', step=Number(val('increment')), tick=Number(val('precision'));
+  function stop(reason){note.textContent='比較保留。'+reason;note.className='box danger';}
+  if(holds.length) return stop(holds.join('\n'));
+  if(key==='ne' && (Number(val('vol'))!==50 || !cards.ne.amounts.includes(Number(val('mg'))))) return stop('NADの変更比較は3 mgまたは5 mg / 全量50 mLのみ。現在量の逆算は共通欄で確認。');
+  if(!now) return stop('現在量を逆算できません。');
+  if(!val('direction')||!step||!tick) return stop('方向・変更幅・ポンプ刻みを選択。');
+  const {kg,mg,ml,flow,dose}=now, c=cards[key];
+  if(!val('vpOn')||!val('hcOn')||!val('poor')||val('volume')!=='ok'||val('tachy')!=='no'||(val('hr')&&!readDecimal('hr',1,300,0)))
+    return stop('5剤、灌流、適正な循環血液量、不整脈と心拍数の入力を確認。');
+  if(val('vpOn')==='yes' && (val('risk')==='yes'||val('contra')==='yes')) return stop('AVP継続の適否を至急確認。');
+  if(down && (low||val('poor')!=='no'||val('nad')==='up')) return stop('MAP未達、低灌流またはNAD増量中。');
+  if(!down && key!=='dob' && (!low||val('pump')!=='no')) return stop('MAP下限到達、低拍出または心拍出未確認。循環動態を再評価。');
+  if(key==='dob' && (low || (down?val('pump')!=='no':val('pump')!=='yes'||val('poor')!=='yes'))) return stop('DOBは心拍出と灌流を再評価。');
+  const change=step*kg*60*ml/(mg*1000), next=flow+(down?-change:change), target=dose+(down?-step:step);
+  if(next<=0||target<c.min-1e-9) return stop('下限未満。変更幅を再確認し、最終段階は中止可否を個別に評価。');
+  if(dose<c.min||dose>c.max||target>c.max+1e-9||next>300||next<0.01||(!down&&key!=='dob'&&target>=HIGH-1e-9))
+    return stop('照合範囲外または高用量域への増量。専門医と再評価。');
+  if(change>flow*0.5+1e-9) return stop('変更率50%超。幅を再検討。');
+  const fits=x=>Math.abs(x/tick-Math.round(x/tick))<1e-8;
+  if(!fits(flow)||!fits(next)) return stop('現在値または変更後がポンプ刻みに合いません。丸めず再確認。');
+  note.className='box';
+  note.textContent='同一濃度での算術比較のみ。変更後は直ちにMAP・心電図・灌流・刺入部を確認。悪化時は次の変更を止め、直前量への復帰を含め至急再評価。'+
+    (key==='dob'?'心拍出・頻脈・血圧低下を確認。':key==='epi'?'不整脈・乳酸・Kを確認。':'末梢虚血と漏出に注意。');
+  if(!el('approveDelta').checked) return;
+  result.hidden=false;
+  result.textContent=c.name+' ｜ '+(down?'減量':'増量')+'幅 '+step+' γ（'+fmt(change)+' mL/h、'+(change*100/flow).toFixed(1)+'%）\n変更後の比較値 '+next.toFixed(tick===0.1?1:2)+' mL/h ＝ '+target.toFixed(3)+' γ'+(key==='dob'&&target>5?' ｜ 高用量注意':'')+'\nポンプに自動反映されません。';
+}
+
 function selectMed(next,move){
   key=next;
+  clearComparison();
   el('activeDrug').textContent=cards[key]?.name||'バソプレシン';
   el('vpPanel').hidden=key!=='vp';
   for(const id of ['verified','stable','wean']) el(id).checked=false;
@@ -270,7 +391,7 @@ function selectMed(next,move){
       dd.textContent=line;
       el('instructions').append(dt,dd);
     });
-    for(const n of c.amounts) f.add(new Option(key==='hc'?n:n+' mg / 50 mL'+(key==='dob'?' 製剤': '（'+n+' A）'),String(n)));
+    for(const n of c.amounts) f.add(new Option(key==='hc'?(n==='持続静注'?'持続静注 200 mg / 48 mL':n):n+' mg / 50 mL'+(key==='dob'?' 製剤': '（'+n+' A）'),String(n)));
     el('weightPanel').hidden=key==='hc';
     el('range').textContent=key==='hc'?'':'照合範囲 '+c.min+'–'+c.max+' γ（小数3桁まで）。';
   }
@@ -282,7 +403,11 @@ function convert(blocks,active){
   out.textContent=desc.textContent='';
   out.className='box';
   const choice=el('formula').value;
-  if(!c||!choice) return;
+  if(!c||!choice||el('compare').checked) return;
+  if(['epi','dob'].includes(key)&&el(key+'On').value==='yes' && el(key+'Mix').value!==choice){
+    out.textContent='換算保留。現用組成と選択組成を照合。';
+    return;
+  }
   const ok=el('checkedMed').checked;
   if(key==='hc' && !el('hcOn').value){
     out.textContent='換算保留。HCの使用状況を確認。';
@@ -296,6 +421,21 @@ function convert(blocks,active){
   if(!ok) out.textContent='換算保留。投与条件・製剤の照合待ち';
   if(key==='hc'){
     const intermittent=choice==='間欠静注';
+    const hcCode=({'間欠静注':'iv','持続静注':'200','100 mg / 24 mL':'100','100 mg / 48 mL':'half'})[choice];
+    if(el('hcOn').value==='yes'&&el('hcMix').value!==hcCode){
+      out.textContent='換算保留。現用HCと投与方法・濃度を照合。';
+      return;
+    }
+    if(el('hcOn').value==='yes' && hcCode!=='iv' && Number(el('hcFlow').value)!==(hcCode==='half'?4:2)){
+      out.textContent='換算保留。現用流量・1日量と処方の相違を確認。';
+      return;
+    }
+    if(choice.startsWith('100 mg')){
+      const ml=choice.includes('24 mL')?24:48;
+      desc.textContent='ソル・コーテフ100 mg 1 Vを添付注射用水2 mLで溶解。生食で全量'+ml+' mL（溶解後2 mLなら生食'+(ml-2)+' mL）。安定性・交換間隔を薬剤部と確認。';
+      if(ok) out.textContent='100 mg / '+ml+' mLを'+(ml/12)+' mL/h。12時間ごとに交換、2本で計200 mg/日。間欠投与との重複に注意。';
+      return;
+    }
     desc.textContent='ソル・コーテフ100 mgを1 Vごとに添付注射用水2 mLで溶解。'+(intermittent?
       '1回1 Vから50 mg分を採取。残液は再使用しない。':
       '2 V分（200 mg）を生食で全量48 mLに調製する計算例（溶解後計4 mLなら生食44 mL）。24時間の安定性・交換間隔を薬剤部と確認。');
@@ -395,7 +535,8 @@ function assess({ready,low,above,active,nadOK,valid}){
     if(el('wean').checked && poor==='yes') blocks.push('低灌流持続中は離脱例を保留。');
   }
   if(['epi','dob'].includes(key) && tachy==='yes') blocks.push('頻脈性不整脈を先に再評価。');
-  if(key==='dob' && (!known||low||volume!=='ok'||poor!=='yes'||pump!=='yes'||tachy!=='no'||(val('hr')&&!hr)))
+  const recoveringDOB=key==='dob' && dob==='yes' && el('compare').checked && val('direction')==='down' && poor==='no' && pump==='no' && volume==='ok' && tachy==='no' && known && !low;
+  if(key==='dob' && !recoveringDOB && (!known||low||volume!=='ok'||poor!=='yes'||pump!=='yes'||tachy!=='no'||(val('hr')&&!hr)))
     blocks.push('DOBは血圧確保・適正な循環血液量・低灌流持続・心機能低下と低拍出・不整脈の評価を確認。');
   const refractory=low && active && vp==='yes';
   if(refractory) urgent.push('NAD＋AVPでもMAP未達。難治性ショックを疑いICUへ至急相談。下の再評価項目を確認。');
@@ -480,6 +621,8 @@ function render(){
   const alerts=el('alerts');
   alerts.hidden=!holds.length;
   alerts.textContent=holds.length?'昇圧薬・強心薬の開始／変更を保留\n'+holds.join('\n'):'';
+  showRunning(active);
+  compareRate(holds,active,low);
   convert(holds,active);
   const candidate=key==='vp' && !weaning && shock.value==='yes' && nad.value==='up' && !holds.length;
   el('startNote').hidden=weaning;
@@ -536,7 +679,8 @@ function render(){
     const match=Number.isInteger(level)&&level>=1&&level<=4;
     if(!match){
       actual.textContent=current===null?'現在流量を確認してください（0.1–100 mL/h、小数1桁まで）。':
-        level>4?'0.04単位/分を超えています。濃度・流量を直ちに再確認。減量例は対象外。':'早見表に一致しません。丸めず院内手順を確認。';
+        '現在 '+current+' mL/h ＝ '+(current*concentration/60).toFixed(5)+' 単位/分（概算）\n'+
+        (level>4?'0.04単位/分を超えています。濃度・流量を直ちに再確認。減量例は対象外。':'早見表に一致しません。丸めず院内手順を確認。');
       actual.className='box danger';
     } else if(review){
       actual.textContent='現在 '+rateAt(level)+' mL/h ＝ '+(level/100).toFixed(2)+' 単位/分';
@@ -551,6 +695,8 @@ function render(){
       }
     }
   }
+  if(key==='vp'&&weaning&&mixOK&&current&&!actual.textContent)
+    actual.textContent='現在 '+current+' mL/h ＝ '+(current*concentration/60).toFixed(2)+' 単位/分。減量例は保留。';
   actual.hidden=!actual.textContent;
   el('stable').disabled=!review || !current || ![1,2,3,4].includes(current*10/unitStep);
   el('lock').hidden=table;
@@ -561,6 +707,16 @@ function render(){
 }
 el('guide').addEventListener('input',event=>{
   const id=event.target.id;
+  if(id!=='approveDelta') el('approveDelta').checked=false;
+  if(['nad','epiOn','dobOn','hcOn','vpOn','kg','epiMix','dobMix','mg','vol'].includes(id)) clearComparison();
+  for(const d of ['epi','dob','hc']){
+    if(id===d+'On') el(d+'Mix').value='';
+    if(id===d+'On'||id===d+'Mix') el(d+'Flow').value='';
+  }
+  if(id==='compare'){
+    el('formula').value=el('targetDose').value='';
+    el('direction').value=el('precision').value=el('increment').value='';
+  }
   if(id==='vpOn'){
     el('mix').value=el('current').value='';
     el('verified').checked=false;

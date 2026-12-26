@@ -1652,3 +1652,50 @@ check('tsh',async function ageAndFt4(p,text,fill){
   assert.equal(await p.inputValue('#profile'),'adult');
   assert.equal(await text('ftResult'),'');
 });
+
+check('vasopressin',async function sepsis(p,text,fill){
+  await p.context().setOffline(true);
+  const pick=k=>p.click('[data-med="'+k+'"]');
+  const mix=v=>p.selectOption('#formula',v);
+  for(const [k,a,d,r,step] of [
+    ['ne','3',0.05,'3','1.2'],['ne','5',0.05,'1.8','0.72'],
+    ['epi','3',0.1,'6','3'],['epi','5',0.1,'3.6','1.8'],
+    ['dob','50',2.5,'9','9'],['dob','150',2.5,'3','3'],['dob','300',2.5,'1.5','1.5']
+  ]){
+    await pick(k);
+    await mix(a);
+    await fill('mass',60);
+    await fill('targetDose',d);
+    assert.doesNotMatch(await text('conversion'),/mL\/h/);
+    await p.check('#checkedMed');
+    assert.ok((await text('conversion')).includes('照合量 '+d+' γ ＝ '+r+' mL/h'));
+    assert.ok((await text('conversion')).includes(step+' mL/h（差分）'));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const x of ['',0,-1,'1e2',k==='dob'?20.001:0.501]){
+      await fill('targetDose',x);
+      assert.match(await text('conversion'),/保留/);
+    }
+    await fill('targetDose',k==='dob'?20:0.5);
+    assert.match(await text('conversion'),/高用量/);
+    await fill('mass','');
+    assert.match(await text('conversion'),/保留/);
+    await mix('');
+    assert.equal(await text('conversion'),'');
+    assert.equal(await p.inputValue('#targetDose'),'');
+  }
+  await pick('hc');
+  await mix('間欠静注');
+  await p.check('#checkedMed');
+  assert.match(await text('conversion'),/1 mL.*6時間/);
+  await mix('持続静注');
+  assert.ok(!await p.isChecked('#checkedMed'));
+  await p.check('#checkedMed');
+  assert.match(await text('conversion'),/2 mL\/h/);
+  await pick('vp');
+  assert.equal(await text('conversion'),'');
+  await pick('ne');
+  await mix('3');
+  await p.click('#btnOpenReset');
+  assert.ok(await p.isHidden('#sheet'));
+  assert.equal(await p.inputValue('#formula'),'');
+});

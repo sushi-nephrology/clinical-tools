@@ -174,3 +174,12 @@
 - 以前は65〜79歳と80歳以上で共通の年齢別説明と一般成人基準を表示。今回の区分と数値はアプリ上の参考例であり、院内の正式な治療プロトコルや一律の指針ではない。18〜64歳の1.0〜2.5は任意の例。65〜74歳は(0.61+4.23)/2=2.42から4.23を概算表示し2.4〜4.2。75〜79歳は正常上限付近〜6（2.42未満は低めの注意のみ）。80歳以上は4〜6。7.5は年齢別上限の報告を踏まえた条件付き参考値で治療目標ではない。年齢18〜120歳はUIの入力制限。単位は院内TSH表記 μU/mL、mIU/L、μIU/mLで同一数値。
 - 院内基準の上限超過で年齢別に許容し得る表示はFT4正常・残存症状なしの場合のみ、経過安定の確認を条件とする。FT4の院内基準は未確認。検査票の上下限と同一単位で比較、単位変更時は消去。TSHの個別基準へ変更時は院内用の年齢例を自動適用しない。
 - 架空例。30歳3.8は院内基準内、85歳5.5は院内上限超過かつFT4・症状不明なら保留。FT4 1.0（仮の0.8〜1.6 ng/dL）・症状なしなら85歳7.5は条件付き、7.51は追加評価。79歳では6.0と6.01で区別。0.099は著明低値。医師に区分・年齢別の目安・併存症関連の注意と院内運用の確認を依頼。
+
+## 第10弾 · 成人敗血症性ショック · 2026-12-26 照合・担当医未承認
+
+第8弾のAVP計算・除外条件を維持。非妊娠成人、心停止を除く。従来は単独照合できなかった4剤を追加。腎代替療法に応じた自動補正なし。
+
+- [SSC 2026](https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) Vasopressors / Inotropes、[J-SSCG 2024](https://www.jsicm.org/pdf/cq/J-SSCG2024/J-SSCG2024_Main.pdf) 初期蘇生・低用量HC、[SSC 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/) Corticosteroids。HC 200 mg/日と旧版の開始目安を分離。UpToDate Vasopressin drug information 486.0 Adult / Septic shock・Kidney impairmentも再確認。
+- 国内電子添文 第2・3・4・6・10項等（2026-12-26閲覧） [ノルアドリナリン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00054875) [ボスミン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00057227) [ドブタミン](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00071577) [ソル・コーテフ](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00055578)。NADの他カテコールアミン併用禁忌を優先。海外提案を併用指示にしない。
+- [Augusta ICU](https://web1.augusta.edu/mcg/center-for-digital-health/documents/adult_cc_iv_titration.pdf) Norepinephrine / Dobutamine の調節幅・間隔のみ参照、DOB上限は国内20 γ。[米国用量例](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ef556382-9d19-4f0e-9dbe-fcecc772a3e2) Septic shock。NAD開始・濃度は既存gamma-calcを参照。NAD・DOBの減量幅は増減幅を参考にした例。NAD・ADの0.5 γは表示制限。全国の採用頻度未確認。高濃度・適応外使用、溶媒・交換時間・HCの溶解後実容量と安定性は院内確認必須。
+- 架空60 kg、流量はγ×kg×60÷濃度（µg/mL）、表示小数3桁まで。NAD 3 A＋生食47 mLで0.05 γ→3 mL/h、0.02 γ幅→1.2 mL/h。AD 5 A＋5%糖45 mLで0.1 γ→3.6 mL/h。DOB 150 mg/50 mLで2.5 γ→3 mL/h。HC 50 mgを6時間毎または200 mg/全量48 mLを2 mL/h。AVPは第8弾参照。

@@ -3,12 +3,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#103653">
-<meta name="app-title" content="ピトレシン開始ガイド">
+<meta name="app-title" content="敗血症時の昇圧薬ガイド">
 <meta name="app-categories" content="ICU,救急,循環器">
-<meta name="app-description" content="成人敗血症性ショックのNAD換算、ピトレシンの開始・調製・離脱時の流量と禁忌を確認します。">
-<meta name="app-keywords" content="敗血症性ショック ピトレシン バソプレシン vasopressin AVP NAD ノルアドレナリン 昇圧薬 MAP γ 減量 離脱 CHDF">
-<meta name="app-updated" content="2026-12-25">
-<title>ピトレシン開始ガイド</title>
+<meta name="app-description" content="成人敗血症性ショックの5剤の使い分け、調製・流量、増減と離脱を確認します。">
+<meta name="app-keywords" content="敗血症性ショック ピトレシン バソプレシン vasopressin AVP NAD ノルアドレナリン 昇圧薬 MAP γ 減量 離脱 CHDF ヒドロコルチゾン アドレナリン ドブタミン DOB ボスミン ソルコーテフ">
+<meta name="app-updated" content="2026-12-26">
+<title>敗血症時の昇圧薬ガイド</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f5f8;color:#17354a;font:16px/1.6 system-ui,sans-serif;overflow-wrap:anywhere}
 header{background:#103653;color:white}nav,main{max-width:1020px;margin:auto;padding:18px}
@@ -47,11 +47,60 @@ tr.ref{background:#def4ef;font-weight:bold}
 #next{display:block;font-size:25px}
 #nadPanel{border-top:1px solid #cfdee6;padding-top:10px;margin-top:14px}
 #nadPanel small{display:block}
+
+#paths{display:grid;gap:7px;margin:14px 0}
+#paths button{background:#f1f7fa;border:1px solid #c8dce7;color:#244965;text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:10px 14px}
+#paths b{color:#06685f}
+#paths button[aria-pressed=true]{background:#103653;color:white}
+#paths button[aria-pressed=true] b{color:#89efe1}
+#paths button:hover{border-color:#147368}
+.grid>*{min-width:0}
+dt{font-weight:700;color:#06685f;margin-top:10px}dd{margin:2px 0}
+#conversion{font-weight:650;font-variant-numeric:tabular-nums;margin-bottom:10px}
+#focusMed,#avpTitle{scroll-margin-top:12px}
+@media(max-width:650px){#paths button{grid-template-columns:1fr}}
 </style></head><body>
-<header><nav><a class="portal-back-link" href="../index.html">‹ 一覧</a><div><small>成人　/　敗血症性ショック</small><h1>ピトレシン開始ガイド</h1></div><button id="btnOpenReset" type="button">リセット</button></nav></header>
+<header><nav><a class="portal-back-link" href="../index.html">‹ 一覧</a><div><small>成人　/　敗血症性ショック</small><h1>敗血症時の昇圧薬ガイド</h1></div><button id="btnOpenReset" type="button">リセット</button></nav></header>
 <main>
-<aside><b>国内適応外 ｜ バソプレシン持続静注</b><br>成人の血管拡張性ショックでの併用に限定。小児・妊産婦は対象外。急変時は蘇生・集中治療チームへの連絡を優先してください。</aside>
+<aside><b>成人の敗血症性ショック専用</b>　小児・妊産婦・心停止は対象外。急変時は蘇生・ICU応援を優先。抗菌薬・感染源制御と並行し、輸液反応性とうっ血を再評価します。</aside>
 <form id="guide" autocomplete="off">
+<section>
+<h2>いまの循環動態から選ぶ</h2>
+<p>初期MAPは通常65 mmHgを目安に個別化。血圧と臓器灌流を分けて確認します。該当する行で薬剤の詳細を表示します。</p>
+<div id="paths">
+<button type="button" data-med="ne">輸液中も低血圧・急速に悪化<b>NAD ｜ 第一選択</b></button>
+<button type="button" data-med="vp">MAP維持にNAD増量が必要<b>バソプレシン ｜ 追加</b></button>
+<button type="button" data-med="hc">蘇生後も昇圧薬に依存<b>ヒドロコルチゾン ｜ 補助</b></button>
+<button type="button" data-med="epi">NAD＋バソプレシンでもMAP未達<b>アドレナリン ｜ 難治時</b></button>
+<button type="button" data-med="dob">MAP確保後も低灌流＋心機能低下<b>ドブタミン ｜ 強心</b></button>
+</div>
+<small>投与順は固定しません。心機能低下を伴う場合、SSC 2026では初期からNADまたはアドレナリンの選択肢があります。</small>
+</section>
+<div id="focusMed" tabindex="-1">
+<aside class="danger"><b>国内の併用禁忌</b>　ノルアドリナリン注1mgは他のカテコールアミン製剤投与中に禁忌。アドレナリン・ドブタミンとの併用は本画面で指示しません。ボスミン側の蘇生等の緊急例外をNAD側に適用せず、集中治療医・薬剤師と確認。</aside>
+<section id="sheet" hidden>
+<h2 id="medName"></h2>
+<div class="grid"><div><p id="when"></p><dl id="instructions"></dl>
+<div class="box danger" id="precautions"></div></div>
+<div>
+<b>調製・流量の照合</b>
+<small style="display:block">国内規格での計算例。全量に原液を含みます。採用濃度、溶媒、安定性、投与経路とポンプ精度を確認してください。</small>
+<label>組成・投与方法<select id="formula"></select></label>
+<div class="box" id="composition"></div>
+<div id="weightPanel">
+<label>換算体重（20–300 kg）<input id="mass" inputmode="decimal" placeholder="小数2桁まで"></label>
+<label>照合する用量（γ）<input id="targetDose" inputmode="decimal"></label>
+<small id="range"></small></div>
+<label class="tick"><input type="checkbox" id="checkedMed">成人対象・単剤換算。禁忌、併用薬、製剤、院内手順を確認済み</label>
+<div id="conversion" class="box" role="status"></div>
+<small>1 γ ＝ 1 µg/kg/分。流量（mL/h）＝ γ × kg × 60 ÷ 濃度（µg/mL）。小数第3位まで表示。投与指示や自動丸め設定には使えません。</small>
+</div></div>
+</section></div>
+<details open><summary>減量を始める前に</summary>
+<p>感染源対応後、MAPと意識・CRT・尿量・乳酸推移が安定し、増量不要か確認。連続血圧・心電図下で原則1剤ずつ変更し、その都度再評価。低血圧や灌流悪化なら減量を止め、直前量への復帰と原因検索を検討。離脱順と間隔は院内手順を優先します。</p></details>
+<h2 id="avpTitle" tabindex="-1">バソプレシン（ピトレシン）</h2>
+<aside><b>国内適応外 ｜ 持続静注</b>　以下はバソプレシン専用です。上の単剤換算とは独立しています。中心静脈路を推奨。投与終了後も多尿と高Na血症に注意。</aside>
+
 <div class="mode" role="radiogroup" aria-label="投与段階">
 <label><input type="radio" name="phase" id="start" checked><span>追加・開始</span></label>
 <label><input type="radio" name="phase" id="wean"><span>投与中・離脱</span></label></div>
@@ -117,15 +166,92 @@ tr.ref{background:#def4ef;font-weight:bold}
 <b>血圧と灌流をセットで再評価</b>
 <p>連続血圧（可能なら動脈圧）・心電図、意識、末梢冷感、毛細血管再充満、尿量・乳酸の推移を確認。水分出納と血清Naも追跡します。</p>
 <div class="box danger"><b>虚血・低心拍出を疑う変化</b><br>指趾の色調悪化、腹痛・腹部膨満、心電図変化、灌流悪化なら直ちに再評価。減量・中止を含め集中治療医と対応。</div>
-<ul><li><b>目標に到達</b>　過昇圧を避け、NADの減量余地を再検討。離脱順は院内手順に従います。</li><li><b>目標未達</b>　投与経路、循環血液量、心機能、感染源を再確認。固定量を機械的に増やさず、NAD併用下でも低血圧が続けばアドレナリン追加を検討します。</li></ul></section></div></div></form>
+<ul><li><b>目標に到達</b>　過昇圧を避け、NADの減量余地を再検討。離脱順は院内手順に従います。</li><li><b>目標未達</b>　投与経路、循環血液量、心機能、感染源を再確認。固定量を機械的に増やさず、難治時はICUへ相談。アドレナリン追加は国内NADの併用禁忌に注意。</li></ul></section></div></div></form>
 <details><summary>根拠・調製例の位置づけ</summary><ul>
+<li>SSC 2026 Vasopressors / Inotropes、J-SSCG 2024 初期蘇生・ステロイド、SSC 2021 Corticosteroids。HCの用量と開始目安は別に解釈します。</li>
+<li>国内電子添文（ノルアドリナリン注、ボスミン注、ドブタミン持続静注シリンジ、ソル・コーテフ100 mg）。NADとDOBの調節幅はAugusta成人ICU手順例、アドレナリンは米国DailyMedの用量例。国内規格の組成は既存γ換算に合わせた例で全国標準ではありません。減量幅は実務例です。</li>
 <li>SSC 2026「Vasopressors」・J-SSCG 2024 CQ3-7。NAD増量時の追加は条件付き。特定のγを開始条件にしません。</li>
 <li>SSC 2021「Vasoactive agents」の固定量例。UpToDate「Evaluation and management of suspected sepsis and septic shock in adults」および薬剤情報・昇圧薬総論の本文を確認。VASSPR試験（JAMA 2026）では早い追加戦略（NAD換算0.1対0.4 γ）による28日死亡率の有意な低下は示されず。</li>
 <li>ピトレシン注射液20 電子添文 第2・3・4・11項。調製は換算例で、院内標準や安定性を保証しません。1 Aと5 Aでは流量が5倍異なります。</li></ul></details>
-<footer>2026-12-25 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
+<footer>2026-12-26 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
+const cards={
+  ne:{name:'ノルアドレナリン（NAD）', amounts:[3,5], start:0.05, delta:0.02, min:0.01, max:0.5,
+    when:'重い低血圧では輸液と並行して早期開始を検討。中心静脈路確保を待って遅らせず、末梢開始時は院内の濃度・部位制限と漏出監視を徹底。',
+    lines:['0.02–0.05 γ（実務例）。持続静注。','0.02 γずつ、約2分ごとにMAPと灌流を再評価する施設例。','一律の最大量なし。0.3 γ以上で高用量注意。0.5 γは換算範囲の上端。増量が続けば早期にバソプレシンを検討。','安定後は0.02 γずつ下げる例。低用量域では幅を縮小し、急な中止を避ける。'],
+    warn:'国内添文の通常希釈（1 mgを250 mLに溶解）より高濃度。末梢投与可否は別途確認。頻脈、不整脈、末梢虚血、漏出に注意。'},
+  epi:{name:'アドレナリン（ボスミン注）', amounts:[3,5], start:0.05, delta:0.05, min:0.05, max:0.5,
+    when:'NADとバソプレシンでもMAP未達なら投与系、前負荷、心機能、閉塞性要因を直ちに再評価。SSC 2026は追加を提案。国内の併用禁忌に注意。',
+    lines:['米国の敗血症性低血圧の持続静注例は0.05 γから。','米国添文例は10–15分ごとに0.05–0.2 γ幅で調整。連続監視し悪化時は直ちに再評価。','米国用量範囲の上端は2 γ。国内推奨上限ではなく、本画面は0.5 γまでの照合に限定。','安定後は段階的に減量。米国例では30分ごとに評価し12–24時間かけて離脱。低用量で固定幅を引かない。'],
+    warn:'国内承認用法と異なる持続静注例。心停止時の静注・アナフィラキシー筋注には使用不可。頻脈、不整脈、低K、乳酸の薬剤性上昇に注意。'},
+  dob:{name:'ドブタミン（DOB）', amounts:[50,150,300], start:2.5, delta:2.5, min:1, max:20,
+    when:'十分な循環血液量と血圧を確保しても低灌流が続き、心エコーなどで心機能低下・低拍出を確認したとき。SSCのNAD併用案は国内禁忌に注意。低血圧の補正目的で単独使用しない。',
+    lines:['国内通常1–5 γの持続静注。開始例2.5 γ。','施設例は2.5 γ幅、10分ごとに心拍出・末梢灌流・血圧と心拍数を再評価。','国内添文では必要時20 γまで。効果がなければ増量を続けず中止を検討。','心拍出・灌流改善後に段階的に減量。例として2.5 γ幅から低用量で幅を縮小し、再低下を確認。'],
+    warn:'閉塞性肥大型心筋症、成分過敏症は禁忌。動的左室流出路閉塞を除外。頻脈性不整脈、虚血、血圧低下時は直ちに減量・中止を再評価。'},
+  hc:{name:'ヒドロコルチゾン（HC）', amounts:['間欠静注','持続静注'],
+    when:'初期輸液と昇圧薬に反応不十分でショックが続く場合の補助療法。SSC 2021の目安はNADまたはアドレナリン開始から4時間以上で0.25 γ以上。必須条件や待機指示ではありません。',
+    lines:['200 mg/日。50 mgを6時間ごと、または24時間持続のいずれか一方。','MAPに合わせた逐次増減なし。毎日、昇圧薬需要と継続の必要性を評価。','J-SSCG 2024の低用量範囲は200–300 mg/日。本例は200 mg/日固定。300 mgを目標に増量しない。','昇圧薬離脱後に終了を検討。短期投与では漸減せず終了した試験もあり、統一手順なし。慢性使用・副腎不全・長期投与では急に中止せず補充量と漸減計画を確認。'],
+    warn:'敗血症のガイドライン例。国内製剤の承認範囲を確認。副腎クリーゼは別対応。ステロイド重複、高血糖、低K、二次感染、筋力低下に注意。'}
+};
+let key='vp';
+const buttons=document.querySelectorAll('#paths button');
+function selectMed(next,move){
+  key=next;
+  for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.med===key));
+  const c=cards[key], f=el('formula');
+  el('sheet').hidden=!c;
+  f.replaceChildren(new Option('院内手順に合う例を選択',''));
+  el('mass').value=el('targetDose').value='';
+  el('checkedMed').checked=false;
+  if(c){
+    el('medName').textContent=c.name;
+    el('when').textContent=c.when;
+    el('precautions').textContent=c.warn;
+    el('instructions').replaceChildren();
+    c.lines.forEach((line,i)=>{
+      const dt=document.createElement('dt'), dd=document.createElement('dd');
+      dt.textContent=['開始量','調節幅','上限の扱い','離脱・漸減'][i];
+      dd.textContent=line;
+      el('instructions').append(dt,dd);
+    });
+    for(const n of c.amounts) f.add(new Option(key==='hc'?n:n+' mg / 50 mL'+(key==='dob'?' 製剤': '（'+n+' A）'),String(n)));
+    el('weightPanel').hidden=key==='hc';
+    el('range').textContent=key==='hc'?'':'照合範囲 '+c.min+'–'+c.max+' γ（小数3桁まで）。';
+  }
+  convert();
+  if(move){const dest=el(c?'focusMed':'avpTitle');dest.focus();dest.scrollIntoView();}
+}
+function convert(){
+  const out=el('conversion'), desc=el('composition'), c=cards[key];
+  out.textContent=desc.textContent='';
+  out.className='box';
+  const choice=el('formula').value;
+  if(!c||!choice) return;
+  const ok=el('checkedMed').checked;
+  if(!ok) out.textContent='投与条件・製剤の照合待ち';
+  if(key==='hc'){
+    const intermittent=choice==='間欠静注';
+    desc.textContent='ソル・コーテフ100 mgを1 Vごとに添付注射用水2 mLで溶解。'+(intermittent?
+      '1回1 Vから50 mg分を採取。残液は再使用しない。':
+      '2 V分（200 mg）を生食で全量48 mLに調製する計算例（溶解後計4 mLなら生食44 mL）。24時間の安定性・交換間隔を薬剤部と確認。');
+    if(ok) out.textContent=intermittent?'50 mg/mL確認時、1回1 mL（50 mg）を6時間ごとに静注。計200 mg/日。':'200 mg / 48 mL（約4.17 mg/mL）を2 mL/hで24時間持続。計200 mg/日。';
+    return;
+  }
+  const mg=Number(choice), conc=mg*20;
+  desc.textContent=c.name+' ｜ '+(key==='dob'?'調製済みシリンジ1本・希釈なし':
+    '1 mg/1 mL × '+mg+' A ＋ '+(key==='ne'?'生食':'5%ブドウ糖液')+(50-mg)+' mL')+'\n'+mg+' mg / 全量50 mL ＝ '+conc+' µg/mL';
+  if(!ok) return;
+  const kg=readDecimal('mass',20,300), dose=readDecimal('targetDose',c.min,c.max,3);
+  if(!kg||!dose){out.textContent='換算保留。体重と照合用量を範囲内で入力。';return;}
+  const rate=g=>Number((g*kg*60/conc).toFixed(3))+' mL/h';
+  const high=key==='dob'?dose>5:dose>=0.3;
+  out.className='box '+(high?'danger':'');
+  out.textContent=(high?'高用量注意。単位と適応を再確認。\n':'')+c.name+' ｜ '+kg+' kg・'+conc+' µg/mL\n照合量 '+dose+' γ ＝ '+rate(dose)+'\n開始例 '+c.start+' γ ＝ '+rate(c.start)+'\n変更幅の例 '+c.delta+' γ ＝ '+rate(c.delta)+'（差分）';
+}
+for(const b of buttons) b.onclick=()=>selectMed(b.dataset.med,true);
+
 const nadFields=['kg','mg','vol','flow'];
 function readDecimal(id,min,max,places=2){
   const raw=el(id).value;
@@ -170,7 +296,7 @@ function render(){
   if(!weaning && nad.value==='none') notes.push('原則NADを先行。単独開始は本ガイドの対象外です。');
   if(!ready) notes.push('現在と目標のMAPを範囲内の整数で入力してください。');
   else notes.push(low?'目標未達。低灌流と測定・投与系を直ちに確認。':'目標下限以上。過昇圧と臓器灌流を確認。');
-  if(candidate) notes.push(low?'NAD増量中。禁忌・虚血を確認して併用を検討。':'維持に増量が必要ならNAD節減目的の併用を検討。到達のみで追加しません。');
+  if(candidate) notes.push('NAD増量中。バソプレシンの適否は下の禁忌・虚血欄で確認。');
   if(!weaning && ready && nad.value==='flat') notes.push(low?'NAD調整の要否とショックの原因を再評価。':'NADが安定し灌流良好なら一律の追加は不要。');
   if(weaning && nad.value==='up') notes.push('NAD増量中は減量例を表示しません。');
   if(!nadOK) notes.push('NAD換算の入力が不完全です。');
@@ -241,6 +367,14 @@ function render(){
 }
 el('guide').addEventListener('input',event=>{
   const id=event.target.id;
+  if(['formula','targetDose','mass','checkedMed'].includes(id)){
+    if(id==='formula'){
+      el('targetDose').value='';
+      el('checkedMed').checked=false;
+    }
+    convert();
+    return;
+  }
   if(id!=='stable') el('stable').checked=false;
   if(['mix','wean','start','verified'].includes(id)) el('current').value='';
   if(['mix','wean','start'].includes(id)) el('verified').checked=false;
@@ -253,8 +387,8 @@ el('guide').addEventListener('input',event=>{
   render();
 });
 el('guide').addEventListener('submit',e=>e.preventDefault());
-function resetGuide(){ el('guide').reset(); render(); }
+function resetGuide(){ el('guide').reset(); selectMed('vp',false); render(); }
 el('btnOpenReset').onclick=resetGuide;
 window.addEventListener('pageshow',resetGuide);
-render();
+resetGuide();
 </script></body></html>

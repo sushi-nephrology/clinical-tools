@@ -2213,6 +2213,8 @@ check('vasopressin',async function twoAmp11(p,text,fill){
   await fill('current',1.8);
   await p.check('#stable');
   assert.match(await text('step'),/1.2 mL\/h/);
+  await fill('current',2.4);
+  assert.match(await text('critical'),/虚血/);
   await fill('current',2.5);
   assert.match(await text('critical'),/AVP.*超/);
   assert.equal(await text('step'),'');

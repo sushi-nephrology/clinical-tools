@@ -135,11 +135,11 @@ html{scroll-padding-top:26vh}
 <div id="pSingle" hidden><div class="row"><label>入力単位<select id="pWay"><option value="dose">用量</option><option value="flow">流量（mL/h）</option></select></label>
 <label><span id="pUnit"></span><input id="pValue" inputmode="decimal" placeholder="任意"></label></div>
 <div id="pResult" role="status"></div></div>
-<small>単剤の算術換算です。用量の適否・併用は判定しません。実測値と院内手順を照合してください。</small>
+<small>単剤の換算例です。適応・併用は判定しません。ポンプ刻みと現物を確認。患者変更時はリセット。</small>
 <dl id="pNotes"></dl>
 <details><summary>観察項目・投与のコツ</summary><p id="pWatch"></p></details>
 <button id="moreChecks" type="button">この薬の患者別照合へ →</button>
-<small>共通体重だけを引き継ぎます。早見表の組成・数値は現用量に反映しません。</small>
+<small>体重は共通です。詳細照合の現用量は保持し、早見表の組成・流量で上書きしません。</small>
 </section>
 </div>
 <div id="fullGuide" hidden>
@@ -318,7 +318,7 @@ html{scroll-padding-top:26vh}
 <div id="lookup" hidden>
 <h3 id="caption"></h3>
 <table aria-labelledby="caption"><thead><tr><th>単位/分</th><th>単位/時</th><th>mL/h</th></tr></thead><tbody id="rows"></tbody></table>
-<small>色付きは固定量例（0.03単位/分）。増量手順ではありません。0.04単位/分超は虚血リスクのため救済的使用の領域で、本ツールの対象外です。</small>
+<small>色付きは固定量例（0.03単位/分）。増量手順ではありません。0.04単位/分は虚血に特に注意。これを超える量は虚血リスクのため救済的使用の領域で、本ツールの対象外です。</small>
 </div>
 </section>
 <section><h2><i>4</i>開始後に見ること</h2>
@@ -327,13 +327,14 @@ html{scroll-padding-top:26vh}
 <div class="box danger"><b>虚血・低心拍出を疑う変化</b><br>指趾の色調悪化、腹痛・腹部膨満、心電図変化、灌流悪化なら直ちに再評価。減量・中止を含め集中治療医と対応。</div>
 <ul><li><b>目標に到達</b>　過昇圧を避け、NADの減量余地を再検討。離脱順は院内手順に従います。</li><li><b>目標未達</b>　投与経路、循環血液量、心機能、感染源を再確認。固定量を機械的に増やさず、難治時はICUへ相談。アドレナリン追加は国内NADの併用禁忌に注意。</li></ul></section></div></div></div></div></form>
 <details><summary>根拠・調製例の位置づけ</summary><ul>
-<li>変更幅は算術比較用。NAD 0.02 γ・DOB 2.5 γは海外施設例、AD 0.05 γは米国例。小さい幅、変更率50%の制限、ポンプ刻み、HC 12時間交換は院内照合が必要な画面設定です。</li>
+<li>早見表の「書籍例」は参考資料 pp.72–79 の実践例です。詳細照合とは調節幅や開始例が異なります。異なる方法を混ぜず院内手順を優先してください。</li>
+<li>詳細照合の変更幅は算術比較用。NAD 0.02 γ・DOB 2.5 γは海外施設例、AD 0.05 γは米国例。小さい幅、変更率50%の制限、ポンプ刻み、HC 12時間交換は院内照合が必要な画面設定です。</li>
 <li>SSC 2026 Vasopressors / Inotropes、J-SSCG 2024 初期蘇生・ステロイド、SSC 2021 Corticosteroids。HCの用量と開始目安は別に解釈します。</li>
 <li>国内電子添文（ノルアドリナリン注、ボスミン注、ドブタミン持続静注シリンジ、ソル・コーテフ100 mg）。NADとDOBの調節幅はAugusta成人ICU手順例、アドレナリンは米国DailyMedの用量例。国内規格の組成は既存γ換算に合わせた例で全国標準ではありません。減量幅は実務例です。</li>
 <li>SSC 2026「Vasopressors」・J-SSCG 2024 CQ3-7。NAD増量時の追加は条件付き。特定のγを開始条件にしません。</li>
 <li>SSC 2021「Vasoactive agents」の固定量例。UpToDate「Evaluation and management of suspected sepsis and septic shock in adults」および薬剤情報・昇圧薬総論の本文を確認。VASSPR試験（JAMA 2026）では早い追加戦略（NAD換算0.1対0.4 γ）による28日死亡率の有意な低下は示されず。</li>
-<li>ピトレシン注射液20 電子添文 第2・3・4・11項。調製は換算例で、院内標準や安定性を保証しません。1 Aと5 Aでは流量が5倍異なります。</li></ul></details>
-<footer>第10C弾 ｜ 2026-12-26 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
+<li>ピトレシン注射液20 電子添文 第2・3・4・11項。調製は換算例で、院内標準や安定性を保証しません。2 Aは全量40 mL、1 A・5 Aは全量50 mL。1 Aと5 Aでは流量が5倍異なります。</li></ul></details>
+<footer>第11弾 ｜ 2026-12-26 更新 ｜ 診療補助用。入力は保存しません。最新版・院内手順と照合してください。</footer></main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -378,11 +379,11 @@ function quickCalc(prefix='q'){
   out.textContent='';
   el(prefix+'High').hidden=q?.factor!==30;
   if(!q) return;
+  if(prefix==='p'&&!el('pValue').value) return;
   if(q.factor===30&&!el(prefix+'Verified').checked){out.textContent='高濃度の確認待ち。';return;}
   const kg=readDecimal('kg',20,300), c=cards[q.k];
   if(c&&!kg){out.textContent='共通体重を確認。';return;}
   const x=readDecimal(prefix+'Value',0.0001,100000,byFlow?2:4);
-  if(prefix==='p'&&!el('pValue').value) return;
   if(!x){out.textContent='正の数を入力（流量は小数2桁、用量は4桁まで）。';return;}
   const factor=c?kg*60/(20*q.m):q.factor;
   const dose=byFlow?x/factor:x, flow=byFlow?x:x*factor;
@@ -393,9 +394,9 @@ function quickCalc(prefix='q'){
     out.textContent='換算保留。照合範囲 '+min+(min===max?'':'–'+max)+' '+q.unit+'、流量 0.01–300 mL/h。単位と現物を再確認。';
     return;
   }
-  const high=q.k==='dob'?dose>5:c?dose>=HIGH:avp&&(q.factor===30||dose>0.03);
+  const high=q.k==='dob'?dose>5:c?dose>=HIGH:avp&&(q.factor===30||dose>0.03+1e-9);
   if(high) out.className='box danger';
-  out.textContent=(avp&&dose>0.03?'書籍の維持範囲を超過。虚血に注意。':'')+(high?'高用量または高濃度を確認。':'')+'単純換算 ｜ '+q.name+(c?'・'+kg+' kg':'')+'\n'+
+  out.textContent=(avp&&dose>0.03+1e-9?'書籍の維持範囲を超過。虚血に注意。':'')+(high?'高用量または高濃度を確認。':'')+'単純換算 ｜ '+q.name+(c?'・'+kg+' kg':'')+'\n'+
     Number(dose.toPrecision(7))+' '+q.unit+' ≈ '+Number(flow.toPrecision(7))+' mL/h';
 }
 const buttons=document.querySelectorAll('#paths button');
@@ -687,6 +688,7 @@ function safetySummary(active,nadOK,holds){
   if(on&&current&&(a===1||a===2||a===5&&el('verified').checked)){
     const dose=current/quickMix['avp'+a].factor;
     lines.push('AVP '+(20*a)+'単位 / '+quickMix['avp'+a].ml+' mL ｜ '+current+' mL/h ＝ '+dose.toFixed(5)+' 単位/分');
+    if(dose>0.03&&dose<=0.04) messages.push('AVP 0.03単位/分超。臓器・四肢虚血と現用量を確認。');
     if(dose>0.04){
       avpPending=true;
       block('AVP 0.04単位/分超。現物・組成・流量を直ちに再確認。');
@@ -1100,7 +1102,7 @@ function pocketRender(){
   }
   rates.append(t);
   const note=document.createElement('small');
-  note.textContent=(q.k?'γ＝µg/kg/分。※ 高用量注意。':'')+'表は換算例。上から順に増量しない。';
+  note.textContent=(q.k?'γ＝µg/kg/分。※ 高用量注意。':'')+'概算値。増量手順ではありません。';
   rates.append(note);
 }
 function switchView(full,match=false){

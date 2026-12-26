@@ -1909,6 +1909,12 @@ check('vasopressin',async function titration10C(p,text,fill){
   await set('vpOn','yes');
   assert.match(await text('weanPlan'),/同時変更/);
   await set('epiOn','yes');
+  assert.ok(!await p.isChecked('#compare'));
+  assert.equal(await text('afterRate'),'');
+  await p.check('#compare');
+  await set('direction','up');
+  await set('increment','0.02');
+  await set('precision','0.1');
   await p.check('#approveDelta');
   assert.equal(await text('afterRate'),'');
   assert.match(await text('compareNote'),/併用/);
@@ -1955,6 +1961,12 @@ check('vasopressin',async function steroidPumps10C(p,text,fill){
     await set('formula','100 mg / '+ml+' mL');
     await p.check('#checkedMed');
     assert.ok((await text('conversion')).includes(f+' mL/h。12時間'));
+    for(const x of ['',f+'e0',f+'.000','-1','abc']){
+      await fill('hcFlow',x);
+      await p.check('#checkedMed');
+      assert.match(await text('conversion'),/換算保留/);
+      assert.doesNotMatch(await text('hcNow'),/mg/);
+    }
     await fill('hcFlow',2*f);
     assert.match(await text('hcNow'),/400 mg\/日.*相違/);
     assert.ok(!await p.isChecked('#checkedMed'));

@@ -404,8 +404,8 @@ function convert(blocks,active){
   out.className='box';
   const choice=el('formula').value;
   if(!c||!choice||el('compare').checked) return;
-  if(['epi','dob'].includes(key)&&el(key+'On').value==='yes' && el(key+'Mix').value!==choice){
-    out.textContent='換算保留。現用組成と選択組成を照合。';
+  if(['epi','dob'].includes(key)&&el(key+'On').value==='yes' && (el(key+'Mix').value!==choice||!readDecimal(key+'Flow',0.01,300))){
+    out.textContent='換算保留。実測流量・現用組成と選択組成を照合。';
     return;
   }
   const ok=el('checkedMed').checked;
@@ -426,7 +426,7 @@ function convert(blocks,active){
       out.textContent='換算保留。現用HCと投与方法・濃度を照合。';
       return;
     }
-    if(el('hcOn').value==='yes' && hcCode!=='iv' && Number(el('hcFlow').value)!==(hcCode==='half'?4:2)){
+    if(el('hcOn').value==='yes' && hcCode!=='iv' && readDecimal('hcFlow',0.01,300)!==(hcCode==='half'?4:2)){
       out.textContent='換算保留。現用流量・1日量と処方の相違を確認。';
       return;
     }

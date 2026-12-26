@@ -171,7 +171,7 @@ html{scroll-padding-top:26vh}
 <aside class="danger"><b>国内の併用禁忌</b>　ノルアドリナリン注1mgは他のカテコールアミン製剤投与中に禁忌。アドレナリン・ドブタミンとの併用は本画面で指示しません。ボスミン側の蘇生等の緊急例外をNAD側に適用せず、集中治療医・薬剤師と確認。</aside>
 <section id="sheet" hidden>
 <h2 id="medName"></h2>
-<div class="grid"><div><p id="when"></p><dl id="instructions"></dl>
+<div class="grid"><div><p id="when"></p><b>一般的な参考例（患者別の指示ではありません）</b><dl id="instructions"></dl>
 <div class="box danger" id="precautions"></div></div>
 <div>
 <div id="compareSwitch" hidden><label class="tick"><input type="checkbox" id="compare">投与中のポンプから変更後の流量を比較</label></div>
@@ -459,6 +459,11 @@ function selectMed(next,move){
   render();
   if(move) el(key==='hc'?'focusMed':'other').focus();
 }
+// The same patient state must govern the HC assessment and new regimen display.
+function hcContext(active){
+  const used=active||valueOfField('vpOn')==='yes'||valueOfField('epiOn')==='yes';
+  return {used,persistent:used&&valueOfField('depend')==='yes'};
+}
 function convert(blocks,active){
   const out=el('conversion'), desc=el('composition'), c=cards[key];
   out.textContent=desc.textContent='';
@@ -481,6 +486,13 @@ function convert(blocks,active){
   }
   if(!ok) out.textContent='換算保留。投与条件・製剤の照合待ち';
   if(key==='hc'){
+    const ongoing=valueOfField('hcOn')==='yes';
+    if(!ongoing&&!hcContext(active).persistent){
+      out.className='box danger';
+      out.textContent='HC開始例を保留。現用昇圧薬と初期蘇生後の依存持続を確認。副腎不全の補充は別途評価。';
+      return;
+    }
+    const label=ongoing?'投与中の処方との照合用（重複に注意）｜ ':'昇圧薬依存時の参考例（開始指示ではありません）｜ ';
     const intermittent=choice==='間欠静注';
     const hcCode=({'間欠静注':'iv','持続静注':'200','100 mg / 24 mL':'100','100 mg / 48 mL':'half'})[choice];
     if(el('hcOn').value==='yes'&&el('hcMix').value!==hcCode){
@@ -494,13 +506,13 @@ function convert(blocks,active){
     if(choice.startsWith('100 mg')){
       const ml=choice.includes('24 mL')?24:48;
       desc.textContent='ソル・コーテフ100 mg 1 Vを添付注射用水2 mLで溶解。生食で全量'+ml+' mL（溶解後2 mLなら生食'+(ml-2)+' mL）。安定性・交換間隔を薬剤部と確認。';
-      if(ok) out.textContent='100 mg / '+ml+' mLを'+(ml/12)+' mL/h。12時間ごとに交換、2本で計200 mg/日。間欠投与との重複に注意。';
+      if(ok) out.textContent=label+'100 mg / '+ml+' mLを'+(ml/12)+' mL/h。12時間ごとに交換、2本で計200 mg/日。間欠投与との重複に注意。';
       return;
     }
     desc.textContent='ソル・コーテフ100 mgを1 Vごとに添付注射用水2 mLで溶解。'+(intermittent?
       '1回1 Vから50 mg分を採取。残液は再使用しない。':
       '2 V分（200 mg）を生食で全量48 mLに調製する計算例（溶解後計4 mLなら生食44 mL）。24時間の安定性・交換間隔を薬剤部と確認。');
-    if(ok) out.textContent=intermittent?'50 mg/mL確認時、1回1 mL（50 mg）を6時間ごとに静注。計200 mg/日。':'200 mg / 48 mL（約4.17 mg/mL）を2 mL/hで24時間持続。計200 mg/日。';
+    if(ok) out.textContent=label+(intermittent?'50 mg/mL確認時、1回1 mL（50 mg）を6時間ごとに静注。計200 mg/日。':'200 mg / 48 mL（約4.17 mg/mL）を2 mL/hで24時間持続。計200 mg/日。');
     return;
   }
   const mg=Number(choice), conc=mg*20;
@@ -626,7 +638,7 @@ function assess({ready,low,above,active,nadOK,valid}){
   const volume=val('volume'), poor=val('poor'), pump=val('pump'), tachy=val('tachy');
   const other=val('other'), cap=el('cap'), hr=readDecimal('hr',1,300,0);
   const bpOK=ready && (!above || (valid(cap) && Number(cap.value)>=Number(val('map'))));
-  const used=active||vp==='yes'||epi==='yes';
+  const {used,persistent}=hcContext(active);
   const known=[nad,vp,epi,dob,other].every(Boolean);
   const incompatible=(active && (epi==='yes'||dob==='yes')) || (epi==='yes'&&dob==='yes');
   const urgent=[], blocks=[];
@@ -692,7 +704,7 @@ function assess({ready,low,above,active,nadOK,valid}){
   if(!hc) h='HCの投与状況を確認。重複投与を回避。';
   else if(hc==='yes') h=dep==='no' && known && !used && other==='no' && bpOK && !low && poor==='no' && dob==='no'?
     '昇圧薬離脱後。循環安定と投与期間を確認し終了可否を再評価。':'HC投与中。追加せず、昇圧薬需要・血糖・電解質と継続の必要性を毎日評価。';
-  else if(dep==='yes' && used) h='ヒドロコルチゾンの適否を並行評価。初期蘇生への反応、他のステロイドとの重複を確認。';
+  else if(persistent) h='ヒドロコルチゾンの適否を並行評価。初期蘇生への反応、他のステロイドとの重複を確認。';
   else if(dep==='yes') h='昇圧薬依存と投与状況を照合。HC開始判断を保留。';
   else h=dep==='no'?'ショック経過を再評価。HCを機械的に追加しません。':'初期蘇生後の昇圧薬依存の有無を確認。';
   if(history!=='no') h+=history==='yes'?' 副腎不全・長期使用歴あり。急な中止を避け、補充計画を確認。':' 副腎不全・長期使用歴を確認。';

@@ -1702,6 +1702,8 @@ check('vasopressin',async function sepsis(p,text,fill){
     assert.equal(await p.inputValue('#targetDose'),'');
   }
   await pick('hc');
+  await p.selectOption('#nad','flat');
+  await p.selectOption('#depend','yes');
   await mix('間欠静注');
   await p.check('#checkedMed');
   assert.match(await text('conversion'),/1 mL.*6時間/);
@@ -2097,4 +2099,38 @@ check('vasopressin',async function quick10D(p,text,fill){
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.click('#btnOpenReset');
   assert.equal(await text('qResult'),'');
+});
+
+check('vasopressin',async function hcIndication10D(p,text,fill){
+  const set=(id,v)=>p.selectOption('#'+id,v);
+  await p.click('[data-med="hc"]');
+  await fill('map',75);
+  await fill('goal',65);
+  await fill('cap',80);
+  for(const id of ['hcOn','vpOn','dobOn','epiOn','other']) await set(id,'no');
+  await set('nad','none');
+  for(const form of ['持続静注','間欠静注','100 mg / 24 mL','100 mg / 48 mL']){
+    await set('formula',form);
+    for(const dep of ['no','','yes']){
+      await set('depend',dep);
+      await p.check('#checkedMed');
+      assert.match(await text('conversion'),/HC開始例を保留/);
+      assert.doesNotMatch(await text('conversion'),/mL\/h|6時間/);
+      assert.equal(await text('composition'),'');
+    }
+    await set('nad','flat');
+    await p.check('#checkedMed');
+    assert.match(await text('conversion'),/参考例.*200 mg\/日/);
+    await set('depend','no');
+    assert.match(await text('conversion'),/保留/);
+    assert.ok(!await p.isChecked('#checkedMed'));
+    await set('nad','none');
+  }
+  await set('hcOn','yes');
+  await set('hcMix','200');
+  await fill('hcFlow',2);
+  await set('formula','持続静注');
+  await p.check('#checkedMed');
+  assert.match(await text('conversion'),/投与中の処方.*2 mL\/h/);
+  assert.match(await text('hcNow'),/200 mg\/日/);
 });

@@ -1068,7 +1068,7 @@ check('tsh',async function specialCases(p,text,fill){
   assert.match(await text('notes'),/FT4/);
   assert.match(await text('follow'),/副腎/);
   await p.click('#tab-table');
-  assert.equal(await p.locator('#rows button').count(),12);
+  assert.equal(await p.locator('#rows button').count(),13);
   await p.click('#rows button:has-text("一般成人")');
   assert.ok(await p.isVisible('#compare'));
   assert.equal(await p.inputValue('#type'),'primary');
@@ -1570,4 +1570,85 @@ check('steroid-cover', async function pastExposure(p, text, fill) {
   assert.equal(await p.inputValue('#peak'),'');
   assert.equal(await p.isVisible('#prior'),false);
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+});
+
+check('tsh',async function ageBands(p,text,fill){
+  await p.context().setOffline(true);
+  await fill('current-tsh-input',3.8);
+  for(const [age,key,goal] of [[18,'adult','1.0〜2.5'],[64,'adult','1.0〜2.5'],[65,'elderly','2.4〜4.2'],[74,'elderly','2.4〜4.2'],[75,'older','正常上限付近〜6.0'],[79,'older','正常上限付近〜6.0'],[80,'very_elderly','4.0〜6.0'],[120,'very_elderly','4.0〜6.0']]){
+    await fill('age',age);
+    assert.equal(await p.inputValue('#profile'),key);
+    assert.ok((await text('target')).includes(goal));
+    assert.match(await text('status'),/基準範囲内/);
+  }
+  for(const age of [17,121,70.5,'-5','abc','']){
+    await fill('age',age);
+    assert.match(await text('target'),/保留/);
+    assert.equal(await text('clinical'),'');
+  }
+  await fill('age',30);
+  assert.match(await text('clinical'),/基準範囲内/);
+  await p.selectOption('#symptoms','yes');
+  assert.match(await text('clinical'),/再検/);
+  await p.check('#risk-cardiac');
+  assert.doesNotMatch(await text('clinical'),/低めの目標/);
+  await p.click('#tab-table');
+  await p.click('#unit-toggle');
+  assert.match(await text('rows'),/4.0〜6.0 mIU\/L/);
+  await p.click('#rows button:has-text("75〜79歳")');
+  assert.equal(await p.inputValue('#profile'),'older');
+  assert.equal(await p.inputValue('#age'),'');
+  assert.equal(await p.inputValue('#current-tsh-input'),'');
+  assert.equal(await p.inputValue('#symptoms'),'');
+  assert.equal(await p.isChecked('#risk-cardiac'),false);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+});
+
+check('tsh',async function ageAndFt4(p,text,fill){
+  await fill('age',85);
+  await fill('current-tsh-input',5.5);
+  assert.match(await text('status'),/基準上限超過/);
+  assert.match(await text('clinical'),/保留/);
+  await fill('ft',1);
+  assert.match(await text('clinical'),/不完全/);
+  await fill('ftLow',0.8);
+  await fill('ftHigh',1.6);
+  assert.match(await text('clinical'),/保留/);
+  await p.selectOption('#symptoms','no');
+  assert.match(await text('clinical'),/許容し得/);
+  for(const [x,re] of [[0.099,/著明低値/],[0.1,/TSH低値/],[2,/低め/],[4,/参考目標内/],[6,/許容し得/],[6.01,/参考例より高値/],[7.5,/許容し得/],[7.51,/不足/]]){
+    await fill('current-tsh-input',x);
+    assert.match(await text('clinical'),re);
+  }
+  await fill('age',79);
+  await fill('current-tsh-input',6.01);
+  assert.match(await text('clinical'),/不足/);
+  await fill('current-tsh-input',6);
+  assert.match(await text('clinical'),/許容し得/);
+  for(const [v,re] of [[0.79,/下限未満/],[0.8,/範囲内/],[1.6,/範囲内/],[1.61,/上限超過/],['',/確認/],[-1,/確認/]]){
+    await fill('ft',v);
+    assert.match(await text('ftResult'),re);
+    if(v!==0.8&&v!==1.6) assert.doesNotMatch(await text('clinical'),/許容し得/);
+  }
+  await fill('ft',1);
+  await fill('ftLow',1.6);
+  assert.match(await text('clinical'),/保留/);
+  await p.selectOption('#ftUnit','pmol/L');
+  for(const id of ['ft','ftLow','ftHigh']) assert.equal(await p.inputValue('#'+id),'');
+  await p.check('#risk-frail');
+  assert.match(await text('warning'),/フレイル/);
+  await p.click('#rangeSettings summary');
+  await fill('high',5);
+  assert.match(await text('target'),/個別/);
+  await p.click('#clear-tsh-btn');
+  assert.equal(await text('clinical'),'');
+  await p.selectOption('#profile','preg_t1');
+  assert.ok(await p.isHidden('#ageFields'));
+  assert.ok(await p.isHidden('#ftFields'));
+  assert.equal(await text('warning'),'');
+  await p.click('#btnOpenReset');
+  assert.equal(await p.inputValue('#ftUnit'),'ng/dL');
+  assert.equal(await p.inputValue('#age'),'');
+  assert.equal(await p.inputValue('#profile'),'adult');
+  assert.equal(await text('ftResult'),'');
 });

@@ -164,3 +164,13 @@
 - [UpToDate, The management of the surgical patient taking glucocorticoids](https://www.uptodate.com/contents/the-management-of-the-surgical-patient-taking-glucocorticoids)（2026-02-03更新）本文のHPA軸抑制区分・周術期管理および Table 2（Graphic 69479 v5.0）を閲覧。安定した局所麻酔小手術で維持量のみ、中等度で侵襲別の短期補充という考え方を注意文に反映。別方式の量を併記・合算しない。長期のPSL換算ちょうど20 mgは本ツールでは従来の保守的な高リスク扱いを維持し、確定診断には使わない。
 - [ESE / Endocrine Society, Diagnosis and Therapy of Glucocorticoid-induced Adrenal Insufficiency, 2024](https://doi.org/10.1093/ejendo/lvae029) R3.1・Table 8。既存の学会指針例を優先。prednisoneからPSLは既存の概算等力価を使用。通常量込の当日総量と追加投与を区別。全身・区域麻酔や重症感染で初回と持続を区別し、重症感染には術後指示を出さない。非全麻・非区域麻酔の腸管処置では連日投与中の通常薬と絶食時の代替を確認。
 - 限界と確認例。成人、抑制を否定できない朝単回、経口吸収良好で通常量のみ既服の場合、小手術でPSL 10−5＝5 mg、HC 40−15＝25 mgは差の検算用。投与時刻や分割は決定しない。PSL 10以上、分割・隔日、中止、既知副腎不全、クリーゼ疑い等では算術差を出さない。過去の最高量、期間、経過日数を現在量や回復判定に流用しない。施設内の麻酔科・内分泌科の方針を優先。
+
+## 第9E弾　成人の原発性甲状腺機能低下症（2026-12-26、医師レビュー待ち）
+
+- apps/tsh.html。安定した非妊娠成人の外来LT4補充中に限定。未治療・急性重症期には使用しない。妊娠希望・妊娠、DTC術後、中枢性の目標は従来どおり。検査値から薬剤用量を指示しない。
+- [UpToDate, Treatment of primary hypothyroidism in adults](https://www.uptodate.com/contents/treatment-of-primary-hypothyroidism-in-adults) 2026-04-13更新、2026年11月までレビュー。Goal TSH、Persistent symptoms、Adverse effects を購読画面で確認。若年成人は施設基準内を基本とし、症状持続かつ上限付近の再確認後に低めを検討。高齢者は上半分や軽度高値を考慮。
+- [ATA 2014 §4b, 4c, 6a](https://doi.org/10.1089/thy.2014.0028) 高齢者の4〜6、TSH 0.1未満の過剰補充に注意、変更後4〜6週。[ETA 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12323320/) 高齢者の目標緩和。[NICE NG145 §1.4](https://www.nice.org.uk/guidance/ng145/chapter/recommendations) 残存症状とFT4。
+- [Burch 2014](https://pubmed.ncbi.nlm.nih.gov/24527720/) は診療実態調査。[Walsh 2006](https://pubmed.ncbi.nlm.nih.gov/16670161/) では低めの目標の優位性は未確立。[SORTED 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7024859/) は80歳以上での短期の実施可能性試験。長期の安全域を決める研究ではない。
+- 以前は65〜79歳と80歳以上で共通の年齢別説明と一般成人基準を表示。今回の区分と数値はアプリ上の参考例であり、院内の正式な治療プロトコルや一律の指針ではない。18〜64歳の1.0〜2.5は任意の例。65〜74歳は(0.61+4.23)/2=2.42から4.23を概算表示し2.4〜4.2。75〜79歳は正常上限付近〜6（2.42未満は低めの注意のみ）。80歳以上は4〜6。7.5は年齢別上限の報告を踏まえた条件付き参考値で治療目標ではない。年齢18〜120歳はUIの入力制限。単位は院内TSH表記 μU/mL、mIU/L、μIU/mLで同一数値。
+- 院内基準の上限超過で年齢別に許容し得る表示はFT4正常・残存症状なしの場合のみ、経過安定の確認を条件とする。FT4の院内基準は未確認。検査票の上下限と同一単位で比較、単位変更時は消去。TSHの個別基準へ変更時は院内用の年齢例を自動適用しない。
+- 架空例。30歳3.8は院内基準内、85歳5.5は院内上限超過かつFT4・症状不明なら保留。FT4 1.0（仮の0.8〜1.6 ng/dL）・症状なしなら85歳7.5は条件付き、7.51は追加評価。79歳では6.0と6.01で区別。0.099は著明低値。医師に区分・年齢別の目安・併存症関連の注意と院内運用の確認を依頼。

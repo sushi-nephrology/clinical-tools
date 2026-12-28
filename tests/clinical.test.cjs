@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all nine local tools without chart export', () => {
+test('portal includes all ten local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,9);
+  assert.equal(files.length,10);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,8 +788,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),9);
-  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
+  assert.equal(await p.locator('a.app-card').count(),10);
+  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin'],['メイロン','meylon']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -2223,4 +2223,82 @@ check('vasopressin',async function twoAmp11(p,text,fill){
   await p.click('#btnOpenReset');
   assert.equal(await text('critical'),'');
   assert.equal(await p.inputValue('#current'),'');
+});
+
+async function gas12(p,fill,product='seven20'){
+  await p.context().setOffline(true);
+  for(const [id,x] of Object.entries({kg:60,be:-10,ph:7.30,co:31,hc:15}))await fill(id,x);
+  for(const [id,x] of Object.entries({sample:'a',cause:'loss',product}))await p.selectOption('#'+id,x);
+  await p.check('#review');
+}
+check('meylon',async function measured12(p,text,fill){
+  assert.equal(await text('stage'),'');
+  await gas12(p,fill);
+  assert.match(await text('estimate'),/120 mEq/);
+  assert.match(await text('gas'),/28.5〜32.5/);
+  assert.match(await text('stage'),/60 mEq.*72.03 mL/);
+  assert.match(await text('stage'),/3容器分.*12.03 mL/);
+  assert.match(await text('stage'),/1379.4 mg.*3.506 g/);
+  await fill('amount',20);
+  assert.match(await text('sodium'),/16.66 mEq.*383 mg.*0.974 g/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.selectOption('#product','eight250');
+  assert.equal(await text('sodium'),'');
+  assert.equal(await text('stage'),'');
+  await p.check('#review');
+  assert.match(await text('stage'),/8.4% 原液 60 mL/);
+  await fill('amount',250);
+  assert.match(await text('sodium'),/250 mEq.*14.61 g/);
+  await p.click('#btnOpenReset');
+  for(const id of ['product','kg','ph','co','hc','be','amount','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
+  for(const id of ['stage','sodium','plan','gas','alerts'])assert.equal(await text(id),'');
+});
+check('meylon',async function hold12(p,text,fill){
+  await gas12(p,fill);
+  for(const [id,x,ok] of [['be',10,-10],['be','',-10],['kg','1e2',60],['kg',0,60],['kg',300.01,60],['ph',7.35,7.30],['ph','',7.30],['co',32.51,31],['co',28.49,31],['hc',22,15],['hc','.',15],['be',-30,-10]]){
+    await fill(id,x);
+    assert.ok(!await p.isChecked('#review'));
+    if(id==='be'&&x==='')assert.match(await text('estimate'),/SBE推定/);
+    await p.check('#review');
+    assert.equal(await text('stage'),'');
+    await fill(id,ok);
+    await p.check('#review');
+    assert.match(await text('stage'),/60 mEq/);
+  }
+  for(const co of [28.5,32.5]){
+    await fill('co',co);await p.check('#review');assert.match(await text('stage'),/60 mEq/);
+  }
+  await p.selectOption('#sample','v');await p.check('#review');
+  assert.equal(await text('gas'),'');assert.equal(await text('stage'),'');
+  await p.selectOption('#sample','a');
+  for(const cause of ['aki','renal','special','lactic','other','']){
+    await p.selectOption('#cause',cause);await p.check('#review');assert.equal(await text('stage'),'');
+  }
+  await p.selectOption('#cause','aki');
+  for(const [id,x] of Object.entries({be:20,co:20,hc:7.5,ph:7.2}))await fill(id,x);
+  await p.click('#neg');await p.check('#review');
+  assert.match(await text('alerts'),/重症/);assert.match(await text('stage'),/120 mEq/);
+  await fill('ph',7.201);await p.check('#review');assert.equal(await text('stage'),'');
+});
+check('meylon',async function dilution12(p,text,fill){
+  await gas12(p,fill,'eight20');
+  await p.click('#pump summary');
+  await fill('draw',60);await fill('total',300);await fill('minutes',120);
+  assert.match(await text('plan'),/240 mL.*\n.*150 mL\/h.*\n.*0.5 mEq\/kg/);
+  await fill('minutes',40);
+  assert.match(await text('plan'),/450 mL\/h/);
+  for(const [id,x,ok] of [['minutes',39,40],['minutes',0,40],['minutes','4e1',40],['minutes','',40],['total',60,300],['total',50,300],['draw',60.01,60]]){
+    await fill(id,x);assert.match(await text('plan'),/保留/);
+    assert.doesNotMatch(await text('plan'),/今回の照合/);
+    await fill(id,ok);
+  }
+  await fill('kg',55);
+  assert.ok(await p.isHidden('#pump'));
+  assert.equal(await text('plan'),'');
+  assert.equal(await p.inputValue('#draw'),'');
+  await p.selectOption('#product','seven250');await fill('amount',250);
+  assert.match(await text('sodium'),/208.25 mEq/);
+  for(const x of ['','1e3','-1','1000.01','0.001']){
+    await fill('amount',x);assert.doesNotMatch(await text('sodium'),/食塩相当/);
+  }
 });

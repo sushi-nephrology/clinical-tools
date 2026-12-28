@@ -216,3 +216,13 @@ HCは別評価。SSC 2021 Corticosteroidsの参考条件のうちNADのみ、開
 早見表のNADは提供資料pp.72–74の開始・調節0.05–0.10 γ、増量時5–10分、離脱30–60分の例。詳細照合は従来の開始0.02–0.05 γと小幅比較を維持。各幅は一律の指示ではない。DOB開始2 γと維持上端15 γはp.76例、電子添文の必要時20 γと区別。AD開始0.05–0.10 γはpp.77–78例。HCは間欠と持続を分け、全量を明示。いずれも調製・速度・配合安定性・ポンプ精度・経路は院内確認が必要。
 
 p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。0.03単位/分×60＝1.8 mL/h、0.01単位/分の差は0.6 mL/h。1 A/50 mL、5 A/50 mLと区別。早見表は0.03まで。詳細の計算上端0.04を増量目標にしない。架空50 kgでNAD 5 mg/50 mLなら0.05 γ＝1.5 mL/h、0.25 γ＝7.5 mL/h。濃度切替で入力クリア。早見表は適応判定なし、詳細画面で患者別に評価。
+
+## 第12弾 · メイロン補正ガイド · 2026-12-28 確認 · 医師・薬剤師レビュー待ち
+
+成人急性代謝性アシドーシス用。小児、妊産婦、DKA、心停止、中毒、慢性定期補正を除外。体重20–300 kg、BE ±40 mEq/L、pH 6.5–7.8、PCO₂ 5–150 mmHg、actual HCO₃⁻ 1–60 mEq/Lは入力制限。判定・再検・投与は担当医が行う。
+
+- PMDA 2023年8月第1版 [7%](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A3238_1_05)・[8.4%](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A7063_1_05) 3・6・9・11・14項。−BE ×0.2×kg。負のBEだけで概算し全量投与を指示しない。Na・HCO₃各833/1000 mEq/L、20/250 mL。Na 22.99 mg、NaCl換算58.44 mg/mEq。[大塚FAQ](https://www.otsukakj.jp/med_nutrition/qa/dikj/product/000297.php) 希釈。Ca含有液と配合不可。細い静脈では希釈緩徐。小児の速度記載を成人に転用しない。
+- [英国8.4% SmPC 4.2](https://www.medicines.org.uk/emc/product/15216/smpc) 初回半量と1.5 mmol/kg/h上限。半量をmEqで比較し、この速度を超える試算を保留する独自設計。7%にも適用。国内規定でも個別の安全速度でもない。5%ブドウ糖液の希釈後全量・時間は手入力。原液0.1–500 mL、全量1–1000 mL、1–1440分、500 mL/h以下はUIの範囲。表示は概算、原液量比較は表示小数2桁まで。使用容器数への切上げなし。
+- [仏専門家指針2019 R1.1・R3.5等](https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/) 消化管・腎性喪失の耐容不良、混合性障害、腎代替療法。[SSC 2026 Sodium bicarbonate](https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) 敗血症性ショック、pH ≤7.2、AKIN 2/3は条件付き。[BICARICU-2](https://pubmed.ncbi.nlm.nih.gov/41159812/) 90日死亡改善なし。他の病態・VBG・乏尿等では定型例を表示しない。
+- [Winter式](https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders)、[SBE近似式](https://www.medigraphic.com/pdfs/inge/ib-2013/ib132e.pdf) 。推定SBEのみでは補正例を出さない。HH式との差>2、BEとSBE差>4、予測代償外、pH≥7.35、HCO₃≥22の保留は入力照合用の独自条件。適応や診断を保証しない。
+- 架空60 kg、BE −10で120 mEq、分割参考値60 mEq。7%で72.03 mL（20 mL×3＋12.03）、8.4%で60 mL。7% 20 mLはNa16.66 mEq≒383 mg、食塩相当0.974 g。調製後の濃度・経路・安定性、肥満・浮腫時の体重設定、施設の投与速度上限は未確認。

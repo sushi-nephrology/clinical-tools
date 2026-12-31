@@ -2292,6 +2292,9 @@ check('meylon',async function hold12(p,text,fill){
   await fill('ph',7.201);assert.doesNotMatch(await text('alerts'),/重症/);
 });
 check('meylon',async function dilution12(p,text,fill){
+  const firstDose=await p.locator('#step2 p').first().innerText();
+  assert.match(firstDose,/UpToDate.*換気が十分な重症例.*8.4%炭酸水素ナトリウム100 mEqまたは1〜2 mEq\/kg.*1〜2分.*30〜60分.*血液ガスと電解質.*国内添文.*7%・8.4%.*緩徐/);
+  assert.equal(await p.locator('#step2 .warn').count(),0);
   assert.equal(await p.locator('#step2 table').count(),1);
   assert.equal(await p.locator('#step2 #stock tr').count(),4);
   assert.deepEqual(await p.locator('#stock tr').first().locator('td').allTextContents(),['7% 20 mL','16.66','383','0.97']);

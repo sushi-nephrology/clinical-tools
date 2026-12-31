@@ -54,39 +54,16 @@ tr.chosen{background:#ddf5f1;font-weight:700}
 summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-left:20px;margin-bottom:0}
 [hidden],.info:empty,.warn:empty,.result:empty{display:none!important}
 @media(max-width:760px){.grid{display:block}nav,main{padding:12px}nav{gap:6px}section,details{padding:14px}.trio{gap:6px}.pair{gap:8px}nav button{padding:8px}td,th{padding:8px 3px}}
+main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #008785;padding-left:10px}section p{font-size:15px;line-height:1.7}.guide :is(th,td){text-align:left;padding:10px 6px}.guide th:first-child{width:42%}.guide td:first-child{font-weight:650}.guide thead{background:#eff6fa}.guide tbody tr:first-child{background:#e8f7f4}.grid{margin-top:8px}#pump{margin-top:10px}
 </style>
 </head>
 <body>
 <header><nav><a href="../index.html" class="portal-back-link">‹ 一覧</a><h1>メイロン補正ガイド</h1><button type="button" id="btnOpenReset">リセット</button></nav></header>
 <main>
 <p class="notice"><b>成人の急性代謝性アシドーシス</b> ｜ 原因治療と換気確保を優先。小児・妊産婦、心停止、中毒、DKA、慢性の定期補正は対象外。</p>
-<div class="grid">
-<section id="initial">
-<h2>初回投与量の換算表</h2>
-<small>単位換算用。行は投与順序や推奨量を示しません。</small>
-<table aria-label="初回投与量の換算"><thead><tr><th>Na・HCO₃⁻<br>各 mEq</th><th>7%<br>mL</th><th>8.4%<br>mL</th><th>食塩相当<br>g</th></tr></thead><tbody><tr><td>25</td><td>30.01</td><td>25</td><td>1.46</td></tr>
-<tr><td>50</td><td>60.02</td><td>50</td><td>2.92</td></tr>
-<tr><td>75</td><td>90.04</td><td>75</td><td>4.38</td></tr>
-<tr><td>100</td><td>120.05</td><td>100</td><td>5.84</td></tr>
-<tr><td>150</td><td>180.07</td><td>150</td><td>8.77</td></tr></tbody></table>
-<small>7% 20 mLは16.66 mEq、8.4% 20 mLは20 mEq。容器単位に切り上げないでください。</small>
-</section>
-<section id="maintenance">
-<h2>持続投与液の組成一覧</h2>
-<small>約150 mEq/L調製例 ｜ 表内はmL。原液を含む最終量。</small>
-<table aria-label="持続投与液の組成"><thead><tr><th>原液</th><th>原液量</th><th>5%糖液</th><th>全量</th><th>Na<br>mEq</th></tr></thead><tbody>
-<tr><td>7%</td><td>90</td><td>410</td><td>500</td><td>74.97</td></tr>
-<tr><td>8.4%</td><td>75</td><td>425</td><td>500</td><td>75</td></tr>
-<tr><td>7%</td><td>180</td><td>820</td><td>1000</td><td>149.94</td></tr>
-<tr><td>8.4%</td><td>150</td><td>850</td><td>1000</td><td>150</td></tr>
-</tbody></table>
-<small>5%ブドウ糖液を全量まで加える。500 mLは濃度換算用。原因治療・初回補正後も重症が続く場合に検討。腎障害と容量過剰があれば透析を優先評価。</small>
-</section></div>
 <form id="form" autocomplete="off" novalidate>
-<div class="grid">
-<div>
 <section>
-<h2>血液ガスと体重</h2>
+<h2>重炭酸不足量の計算</h2>
 <div class="pair">
 <label>体重（kg）<input id="kg" inputmode="decimal" placeholder="20〜300"></label>
 <div><label for="be">BE（mEq/L）</label><div id="signField"><button type="button" id="neg" aria-label="BEの符号を反転">±</button><input id="be" inputmode="decimal" placeholder="−40〜40"></div></div>
@@ -101,25 +78,26 @@ summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-le
 <small>同じ検体の実測pH、PCO₂（5–150 mmHg）、actual HCO₃⁻（1–60 mEq/L）。標準HCO₃⁻は使用しません。</small>
 <label>検体<select id="sample"><option value="">選択してください</option><option value="a">動脈血</option><option value="v">静脈血</option></select></label>
 <div id="alerts" class="warn" role="alert"></div>
-<div id="gas" class="info" role="status"></div>
+
 <a class="hint" href="./abg-analyzer.html">AG・混合性障害を血液ガス解析で確認 ↗</a>
 </section>
-<section>
-<h2>製剤とナトリウム負荷</h2>
-<table aria-label="メイロン1容器の電解質量">
-<thead><tr><th>1容器</th><th>Na＝HCO₃⁻<br>mEq</th><th>Na<br>mg</th><th>食塩相当<br>g</th></tr></thead>
-<tbody id="stock"></tbody></table>
-<small>食塩相当量はNaから換算した値です。製剤に食塩が入っているという意味ではありません。</small>
-<label>使用するメイロン静注<select id="product"><option value="">濃度・容量を現物と照合して選択</option></select></label>
-<div id="strength" class="info"></div>
-<label>原液のNa量だけ調べる（任意・mL）<input id="amount" inputmode="decimal" placeholder="原液量 0.1〜1000"></label>
-<div id="sodium" class="result" role="status"></div>
+<section id="indications">
+<h2>メイロンの投与適応</h2>
+<small>成人の急性代謝性アシドーシス ｜ 動脈血pH、HCO₃⁻（mEq/L）</small>
+<table class="guide"><thead><tr><th>血液ガス所見</th><th>UpToDateの方針</th></tr></thead>
+<tbody>
+<tr><td>pH＜7.1 かつ HCO₃⁻≦6</td><td>重炭酸投与を提案（Grade 2C）</td></tr>
+<tr><td>pH 7.1〜7.2、HCO₃⁻ 6〜13</td><td>一部の著者は投与を支持</td></tr>
+<tr><td>pH＜7.1、HCO₃⁻＞6</td><td>換気不十分・呼吸性アシドーシスの合併を評価</td></tr>
+<tr><td>pH＞7.2</td><td>上記の積極的な投与対象には該当せず、原因・病態別に判断</td></tr>
+</tbody></table>
+<small>2026年のSODa-BIC試験を踏まえ、軽度〜中等度のアシデミアへの一律投与には慎重な立場です。表にない組み合わせも個別に評価します。</small>
 </section>
-</div>
-<div>
 <section>
-<h2>適応と初回量を確認</h2>
-<p class="hint">BEの計算値だけでは静注の適応は決まりません。補正後に血ガスを再検し、残量を自動で追加しないでください。</p>
+<h2>具体的な投与方法 STEP1</h2>
+<h3>換気と原因を確認</h3>
+<p>重炭酸投与で生じるCO₂を排出できるか確認します。換気が不十分な場合は呼吸管理を優先し、原因治療を並行します。</p>
+<div id="indication" class="info"></div>
 <label>病態<select id="cause">
 <option value="">原因・適応を選択</option>
 <option value="loss">消化管・腎からの塩基喪失で全身状態不良</option>
@@ -130,7 +108,27 @@ summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-le
 <option value="other">その他・未確定</option>
 </select></label>
 <div id="reason" class="info"></div>
-<div id="indication" class="info"></div><label>初回量の比較方法<select id="method">
+
+</section>
+<section>
+<h2>具体的な投与方法 STEP2</h2>
+<h3>初回投与と再検</h3>
+<p>換気が十分な重症例での海外の初回例は、8.4%製剤で<b>100 mEq または 1〜2 mEq/kg</b>のいずれか。投与後<b>30〜60分</b>で血液ガスと電解質を再検し、悪化時は直ちに評価します。</p>
+<div class="warn">海外の1〜2分での急速投与例は国内添文と異なります。国内では緩徐に静注し、院内手順と投与経路を確認してください。</div>
+<div class="grid">
+<div id="initial">
+<h3>初回投与量の換算表</h3>
+<small>単位換算用。行は投与順序や推奨量を示しません。</small>
+<table aria-label="初回投与量の換算"><thead><tr><th>Na・HCO₃⁻<br>各 mEq</th><th>7%<br>mL</th><th>8.4%<br>mL</th><th>食塩相当<br>g</th></tr></thead><tbody><tr><td>25</td><td>30.01</td><td>25</td><td>1.46</td></tr>
+<tr><td>50</td><td>60.02</td><td>50</td><td>2.92</td></tr>
+<tr><td>75</td><td>90.04</td><td>75</td><td>4.38</td></tr>
+<tr><td>100</td><td>120.05</td><td>100</td><td>5.84</td></tr>
+<tr><td>150</td><td>180.07</td><td>150</td><td>8.77</td></tr></tbody></table>
+<small>7% 20 mLは16.66 mEq、8.4% 20 mLは20 mEq。容器単位に切り上げないでください。</small>
+</div>
+<div><h3>選択した製剤で照合</h3><label>使用するメイロン静注<select id="product"><option value="">濃度・容量を現物と照合して選択</option></select></label>
+<div id="strength" class="info"></div>
+<label>初回量の比較方法<select id="method">
 <option value="">選択してください（併用しない）</option>
 <option value="one">重症例 ｜ 1 mEq/kg</option><option value="two">重症例 ｜ 2 mEq/kg</option><option value="fixed">重症例 ｜ 固定100 mEq</option>
 <option value="half">別法 ｜ BE不足量の半量（英国製剤例）</option></select></label>
@@ -147,15 +145,20 @@ summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-le
 <div id="plan" class="info" role="status"></div>
 <small>表示は算術照合です。最適な濃度や速度を保証しません。院内手順と投与経路、総水分量を確認。</small>
 </details>
-<h3>調製から再評価まで</h3>
-<ol>
-<li>CO₂を排出できるか確認。腎不全・乏尿、心不全、重症高血圧、Na・水分負荷が問題なら腎臓内科・ICUと相談。難治時は腎代替療法の適応を評価。</li>
-<li>できるだけ太い静脈から緩徐に静注。細い末梢しかない場合は適量の5％ブドウ糖液等で希釈し緩徐に点滴。<b>Ca含有液と混合しない。</b> 生食での希釈はNa負荷が増えるため避ける。血管痛・漏出に注意。</li>
-<li>投与中・部分補正後にpH、PCO₂、HCO₃⁻、Na、K、イオン化Ca、呼吸・循環・尿量を再評価。悪化時はすぐ再検。追加前に新しい検体で再計算。</li>
-</ol>
+</div></div>
+<p class="hint">できるだけ太い静脈から緩徐に静注。細い末梢しかない場合は適量の5％ブドウ糖液等で希釈し緩徐に点滴。<b>Ca含有液と混合しない。</b> 生食での希釈はNa負荷が増えるため避ける。血管痛・漏出に注意。</p>
 </section>
 <section>
-<h2>投与後の再評価</h2>
+<h2>具体的な投与方法 STEP3</h2>
+<h3>持続投与を検討</h3>
+<p>原因治療と複数回の補正後もpH 7.3に達せず、重症アシドーシスが続く場合の海外例です。5%ブドウ糖液で約150 mEq/Lに調製し、全量1 Lを2〜4時間で投与後、pHとHCO₃⁻を再評価します。</p>
+<p class="hint">体重によっては英国製剤の速度上限例を超えます。腎障害・容量過剰で追加負荷が困難なら腎代替療法を評価してください。</p>
+<a class="hint" href="#maintenance">等張液の作成例へ ↓</a>
+</section>
+<section>
+<h2>具体的な投与方法 STEP4</h2>
+<h3>補正目標と再評価</h3><div class="result"><b>pH ≧7.30 または HCO₃⁻ ≧16 mEq/L</b></div>
+<p class="hint">重症急性例の参考目標です。いずれかに達したら追加を見直します。Na・K・イオン化Ca、換気、循環、尿量も確認し、未達でも自動で追加しません。</p>
 <p class="hint">初回後30〜60分で血ガス・電解質を再検。悪化時は直ちに評価。以下は新しい動脈血のみ。</p>
 <div class="trio"><label>再検pH<input id="rp" inputmode="decimal" placeholder="6.5〜7.8"></label><label>PaCO₂<input id="rc" inputmode="decimal" placeholder="5〜150"></label><label>HCO₃⁻<input id="rh" inputmode="decimal" placeholder="1〜60"></label></div>
 <small>PaCO₂はmmHg、HCO₃⁻はmEq/L。初回血ガス・体重を編集すると再検値を消去します。</small>
@@ -163,12 +166,33 @@ summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-le
 <div id="follow" class="info" role="status"></div>
 </section>
 <section>
-<h2>累積Na・輸液量</h2>
+<h2>製剤とナトリウム負荷</h2>
+<table aria-label="メイロン1容器の電解質量">
+<thead><tr><th>1容器</th><th>Na＝HCO₃⁻<br>mEq</th><th>Na<br>mg</th><th>食塩相当<br>g</th></tr></thead>
+<tbody id="stock"></tbody></table>
+<small>食塩相当量はNaから換算した値です。製剤に食塩が入っているという意味ではありません。</small>
+<small>原液換算はSTEP2で選択した製剤を使用します。</small><label>原液のNa量だけ調べる（任意・mL）<input id="amount" inputmode="decimal" placeholder="原液量 0.1〜1000"></label>
+<div id="sodium" class="result" role="status"></div>
+
+
+<h3>累積Na・輸液量</h3>
 <p class="hint">実際に投与した原液と5%ブドウ糖液の累計をそれぞれ入力。未使用は0。予定量や他の輸液は含みません。</p>
 <div class="trio"><label>7%原液<input id="done7" inputmode="decimal" placeholder="mL"></label><label>8.4%原液<input id="done8" inputmode="decimal" placeholder="mL"></label><label>5%糖液<input id="water" inputmode="decimal" placeholder="mL"></label></div>
 <small>各0〜10000 mL、小数2桁まで。希釈液欄は原液を除く。</small>
 <div id="sum" class="result" role="status"></div>
 </section>
+<section id="maintenance">
+<h2>等張液の作成例</h2>
+<small>持続投与液の組成一覧 ｜ Na濃度が等張に近い約150 mEq/Lの例 ｜ 表内はmL。原液を含む最終量。</small>
+<table aria-label="持続投与液の組成"><thead><tr><th>原液</th><th>原液量</th><th>5%糖液</th><th>全量</th><th>Na<br>mEq</th></tr></thead><tbody>
+<tr><td>7%</td><td>90</td><td>410</td><td>500</td><td>74.97</td></tr>
+<tr><td>8.4%</td><td>75</td><td>425</td><td>500</td><td>75</td></tr>
+<tr><td>7%</td><td>180</td><td>820</td><td>1000</td><td>149.94</td></tr>
+<tr><td>8.4%</td><td>150</td><td>850</td><td>1000</td><td>150</td></tr>
+</tbody></table>
+<small>5%ブドウ糖液を全量まで加える。500 mLは濃度換算用。原因治療・初回補正後も重症が続く場合に検討。腎障害と容量過剰があれば透析を優先評価。</small>
+</section>
+</form>
 <details><summary>計算式・保留条件・出典</summary>
 <p>国内添文のアシドーシス用量式は不足塩基量 × 0.2 × 体重。BEが負の場合に−BEを不足塩基量とする概算で、HCO₃⁻を24に戻す量とは異なります。検体・機器によるBEの違いに注意。</p>
 <p>7％は0.833、8.4％は1 mEq/mL。Na 1 mEqあたり22.99 mg、食塩相当58.44 mg。表示値は概算、計算は丸め前の値で行います。</p>
@@ -179,8 +203,7 @@ summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-le
 <li><a href="https://www.medicines.org.uk/emc/product/15216/smpc">英国8.4％製剤 SmPC 4.2</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/">仏専門家指針 R3.5等</a></li>
 <li><a href="https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">SSC 2026</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/41159812/">BICARICU-2</a></li>
 </ul></details>
-</div></div></form>
-<footer>第12B弾 ｜ 2026-12-31　入力は保存しません。別の患者ではリセットしてください。</footer>
+<footer>第12C弾 ｜ 2026-12-31　入力は保存しません。別の患者ではリセットしてください。</footer>
 </main>
 <script>
 'use strict';
@@ -232,7 +255,7 @@ function reassess(eligible){
   else if(r!=='risk'){
     if(!eligible)notes.push('初回の病態・適応・検体と安全確認が必要です。');
     else if(ph>7.2||hc>13)notes.push('原因治療を継続し、追加の必要性を個別評価。');
-    else notes.push(r==='once'?'重症が続く場合のみ、再検したNa・K・イオン化Caと換気を確認し追加補正の要否を検討。':'原因治療後も重症が続けば、持続投与液の組成一覧を参照。海外例は150 mEq/Lを1 L、2〜4時間。英国製剤の速度例1.5 mEq/kg/時を超え得ます。速度・水分量は院内基準と個別照合し、再検。');
+    else notes.push(r==='once'?'重症が続く場合のみ、再検したNa・K・イオン化Caと換気を確認し追加補正の要否を検討。':'原因治療後も重症が続けば、等張液の作成例（持続投与液）を参照。海外例は150 mEq/Lを1 L、2〜4時間。英国製剤の速度例1.5 mEq/kg/時を超え得ます。速度・水分量は院内基準と個別照合し、再検。');
   }
   show('follow',notes.join('\n'));
   const d=['done7','done8','water'].map(num);
@@ -243,7 +266,7 @@ function render(){
   const kg=num('kg'),be=num('be'),ph=num('ph'),co=num('co'),hc=num('hc');
   const a=$('sample').value, cause=$('cause').value, p=products[$('product').value];
   const issues=[], stops=[];
-  for(const id of ['gas','alerts','reason','stage','sodium','plan','strength','hold'])show(id,'');
+  for(const id of ['alerts','reason','stage','sodium','plan','strength','hold'])show(id,'');
   for(const id of Object.keys(specs)){
     const bad=$(id).value!==''&&num(id)===null;
     $(id).setAttribute('aria-invalid',String(bad));
@@ -278,7 +301,6 @@ function render(){
   if(a==='v')stops.push('静脈血。動脈血の代償式を適用せず、換気と動脈血で再評価。');
   if(a==='a'&&hc&&hc<22&&co){
     const mid=1.5*hc+8;
-    show('gas','Winter式の予測PaCO₂ '+fmt(mid-2)+'〜'+fmt(mid+2)+' mmHg（治療目標ではありません）');
     if(co>mid+2+1e-9)stops.push('予測よりPaCO₂高値。呼吸性アシドーシス併存を疑い、CO₂排出と換気を先に評価。');
     else if(co<mid-2-1e-9)stops.push('予測よりPaCO₂低値。呼吸性アルカローシス併存を評価。');
   }

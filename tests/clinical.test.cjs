@@ -2235,7 +2235,7 @@ check('meylon',async function measured12(p,text,fill){
   assert.equal(await text('stage'),'');
   await gas12(p,fill);
   assert.match(await text('estimate'),/120 mEq/);
-  assert.match(await text('gas'),/28.5〜32.5/);
+  assert.doesNotMatch(await p.locator('section').first().innerText(),/予測PaCO₂|28.5〜32.5/);
   assert.match(await text('stage'),/60 mEq.*72.03 mL/);
   assert.match(await text('stage'),/3容器分.*12.03 mL/);
   assert.match(await text('stage'),/1379.4 mg.*3.506 g/);
@@ -2251,7 +2251,7 @@ check('meylon',async function measured12(p,text,fill){
   assert.match(await text('sodium'),/250 mEq.*14.61 g/);
   await p.click('#btnOpenReset');
   for(const id of ['product','kg','ph','co','hc','be','amount','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
-  for(const id of ['stage','sodium','plan','gas','alerts'])assert.equal(await text(id),'');
+  for(const id of ['stage','sodium','plan','alerts'])assert.equal(await text(id),'');
 });
 check('meylon',async function hold12(p,text,fill){
   await gas12(p,fill);
@@ -2269,7 +2269,7 @@ check('meylon',async function hold12(p,text,fill){
     await fill('co',co);await p.check('#review');assert.match(await text('stage'),/60 mEq/);
   }
   await p.selectOption('#sample','v');await p.check('#review');
-  assert.equal(await text('gas'),'');assert.equal(await text('stage'),'');
+  assert.equal(await p.locator('#gas').count(),0);assert.equal(await text('stage'),'');
   await p.selectOption('#sample','a');
   for(const cause of ['aki','renal','special','lactic','other','']){
     await p.selectOption('#cause',cause);await p.check('#review');assert.equal(await text('stage'),'');
@@ -2337,4 +2337,19 @@ check('meylon',async function severe12b(p,text,fill){
   assert.match(await text('follow'),/終了可否/);assert.match(await text('follow'),/腎代替療法/);
   await fill('rc','');assert.doesNotMatch(await text('follow'),/終了可否/);
   await fill('kg',65);assert.equal(await p.inputValue('#rp'),'');
+});
+
+check('meylon',async function guide12c(p,text,fill){
+  await p.context().setOffline(true);
+  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4','製剤とナトリウム負荷','等張液の作成例']);
+  assert.equal(await p.locator('#indications tbody tr').count(),4);
+  assert.match(await text('indications'),/Grade 2C/);
+  await gas12(p,fill);
+  await fill('co',35);
+  assert.match(await text('alerts'),/呼吸性アシドーシス/);
+  assert.equal(await text('stage'),'');
+  await fill('co',31);
+  assert.doesNotMatch(await text('alerts'),/呼吸性アシドーシス/);
+  await p.click('a[href="#maintenance"]');
+  assert.ok(await p.locator('#maintenance').isVisible());
 });

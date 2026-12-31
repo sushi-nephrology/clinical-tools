@@ -226,3 +226,9 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 - [仏専門家指針2019 R1.1・R3.5等](https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/) 消化管・腎性喪失の耐容不良、混合性障害、腎代替療法。[SSC 2026 Sodium bicarbonate](https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) 敗血症性ショック、pH ≤7.2、AKIN 2/3は条件付き。[BICARICU-2](https://pubmed.ncbi.nlm.nih.gov/41159812/) 90日死亡改善なし。他の病態・VBG・乏尿等では定型例を表示しない。
 - [Winter式](https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders)、[SBE近似式](https://www.medigraphic.com/pdfs/inge/ib-2013/ib132e.pdf) 。推定SBEのみでは補正例を出さない。HH式との差>2、BEとSBE差>4、予測代償外、pH≥7.35、HCO₃≥22の保留は入力照合用の独自条件。適応や診断を保証しない。
 - 架空60 kg、BE −10で120 mEq、分割参考値60 mEq。7%で72.03 mL（20 mL×3＋12.03）、8.4%で60 mL。7% 20 mLはNa16.66 mEq≒383 mg、食塩相当0.974 g。調製後の濃度・経路・安定性、肥満・浮腫時の体重設定、施設の投与速度上限は未確認。
+
+## 第12B弾 メイロン（2026-12-31照合）
+
+- [UpToDate Approach to the adult with metabolic acidosis](https://www.uptodate.com/contents/2291) 2026-11-05更新、Indications / Dosing and administration of bicarbonate therapy。対象・除外は第12弾を継承。動脈血pH<7.1かつHCO₃⁻≤6は弱い提案。呼吸性併存を評価。自動半量表示を廃し、担当医の確認と明示選択で英国半量例または重症の経験量（1または2 mEq/kg、固定100 mEqのいずれか）を比較。後者はBE不要。重複不可。7%は国内濃度での算術換算。急速投与は国内添文14.3.3と異なるため採用しない。
+- 初回30–60分後、pH≥7.30またはHCO₃⁻≥16で終了を評価。再検値・回数区分は独立入力。再検のpH>7.2またはHCO₃⁻>13で追加例を控えるのは独自制限。腎障害・容量負荷時はKRT評価。持続例150 mEq/L 1 Lを2–4時間は海外記載で英国製剤速度例超過の可能性。自動設定なし。500 mLは濃度比較のみ。
+- 架空例60 kg、pH7.09、PaCO₂15、HCO₃⁻4.4、BE−23。1 mEq/kgで60 mEq、固定100 mEqで7%約120.05 mL。7%180 mL＋5%糖液820 mLは149.94 mEq/L。累計は7%20＋8.4%50＋糖液450 mLで520 mL・Na 66.66 mEq。他輸液は対象外。実機、医師・薬剤師による確認待ち。

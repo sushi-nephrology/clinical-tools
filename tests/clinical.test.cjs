@@ -2228,7 +2228,7 @@ check('vasopressin',async function twoAmp11(p,text,fill){
 async function gas12(p,fill,product='seven20'){
   await p.context().setOffline(true);
   for(const [id,x] of Object.entries({kg:60,be:-10,ph:7.30,co:31,hc:15}))await fill(id,x);
-  for(const [id,x] of Object.entries({sample:'a',cause:'loss',product}))await p.selectOption('#'+id,x);
+  for(const [id,x] of Object.entries({sample:'a',cause:'loss',product,method:'half'}))await p.selectOption('#'+id,x);
   await p.check('#review');
 }
 check('meylon',async function measured12(p,text,fill){
@@ -2301,4 +2301,40 @@ check('meylon',async function dilution12(p,text,fill){
   for(const x of ['','1e3','-1','1000.01','0.001']){
     await fill('amount',x);assert.doesNotMatch(await text('sodium'),/食塩相当/);
   }
+});
+
+check('meylon',async function tables12b(p,text,fill){
+  await p.context().setOffline(true);
+  assert.equal(await p.locator('#initial tbody tr').count(),5);
+  assert.equal(await p.locator('#maintenance tbody tr').count(),4);
+  assert.deepEqual(await p.locator('#initial tbody tr').nth(3).locator('td').allTextContents(),['100','120.05','100','5.84']);
+  assert.deepEqual(await p.locator('#maintenance tbody tr').nth(2).locator('td').allTextContents(),['7%','180','820','1000','149.94']);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const [k,v] of Object.entries({done7:20,done8:50,water:450}))await fill(k,v);
+  assert.match(await text('sum'),/520 mL.*66.66 mEq/);
+  for(const x of ['','-1','10001','1e3']){
+    await fill('done7',x);assert.doesNotMatch(await text('sum'),/mEq/);
+  }
+  await fill('done7',0);assert.match(await text('sum'),/500 mL.*50 mEq/);
+  await p.click('#btnOpenReset');assert.equal(await p.inputValue('#water'),'');
+  assert.doesNotMatch(await text('sum'),/mEq/);
+});
+check('meylon',async function severe12b(p,text,fill){
+  await gas12(p,fill);
+  for(const [k,v] of Object.entries({ph:7.09,co:15,hc:4.4,be:-23}))await fill(k,v);
+  for(const [method,m] of [['one',60],['two',120],['fixed',100]]){
+    await p.selectOption('#method',method);await p.check('#review');
+    assert.ok((await text('stage')).includes('HCO₃⁻ '+m+' mEq'));
+  }
+  await fill('ph',7.1);await p.check('#review');assert.equal(await text('stage'),'');
+  await fill('ph',7.09);await p.check('#review');assert.match(await text('stage'),/100 mEq/);
+  for(const [k,v] of Object.entries({rp:7.15,rc:20,rh:7}))await fill(k,v);
+  assert.equal(await text('stage'),'');assert.equal(await p.inputValue('#method'),'');
+  for(const [v,re] of [['once',/追加補正/],['repeat',/持続投与液/],['risk',/腎代替療法/]]){
+    await p.selectOption('#response',v);assert.match(await text('follow'),re);
+  }
+  await fill('rp',7.30);await fill('rc',25);await fill('rh',12);
+  assert.match(await text('follow'),/終了可否/);assert.match(await text('follow'),/腎代替療法/);
+  await fill('rc','');assert.doesNotMatch(await text('follow'),/終了可否/);
+  await fill('kg',65);assert.equal(await p.inputValue('#rp'),'');
 });

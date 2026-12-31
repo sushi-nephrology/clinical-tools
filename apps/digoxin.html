@@ -20,7 +20,7 @@ nav a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:15
 aside{margin-bottom:14px;background:#fff5ef;border-color:#f1d2bf}aside b,.red{color:#992e1c}
 h2{font-size:20px;margin:0 0 12px;line-height:1.4}i{font:700 15px system-ui;color:#007872;margin-right:10px}
 p{margin:10px 0}p:last-child{margin-bottom:0}b,summary{color:#075e64}
-.feature,output{display:block;padding:12px;background:#e7f6f4;border-radius:9px;margin:10px 0}
+.feature,output{white-space:pre-line;display:block;padding:12px;background:#e7f6f4;border-radius:9px;margin:10px 0}
 strong{display:block;color:#035853;font-size:19px}summary{cursor:pointer;font-weight:650;padding:9px 0}details{border-top:1px solid #dae5ed;margin-top:12px}
 input,button{font:inherit;border-radius:8px;border:1px solid #9bb6c6;padding:7px;background:white;color:#103653;max-width:100%}button{cursor:pointer;font-size:14px;padding:10px}
 :focus-visible{outline:3px solid #dd8c15;outline-offset:2px}footer{padding:16px 2px;color:#486276;font-size:14px}
@@ -44,22 +44,24 @@ input,button{font:inherit;border-radius:8px;border:1px solid #9bb6c6;padding:7px
 <div class="feature"><small>参考書の調製例 ｜ 心電図・血圧監視下</small>
 <strong>0.25 mg（1 mL・1A）＋生食50 mL</strong>20分かけて点滴静注。全量は約51 mL。急速静注を避ける。</div>
 <p><b>5～30分で発現、最大効果は1～4時間。</b> 心拍数・血圧・心電図・症状と累積量を再評価。徐脈、伝導障害、新たな不整脈があれば追加を保留。</p>
-<details><summary>追加投与と参考書の施設運用</summary>
+<details><summary>追加投与とUpToDate・参考書の違い</summary>
 <p><b>国内添付文書の成人急速飽和法</b>　1回0.25～0.5 mgを2～4時間ごと、効果が得られたら終了。記載の飽和量1.0～2.0 mgを一律に目指さない。非緊急時は負荷省略も検討。</p>
+<p><b>UpToDateの急速静注負荷例</b>　初回0.25～0.5 mg、その後は6時間ごとに必要性を評価し、必要時0.25 mgを追加。国内法と組み合わせない。総量は除脂肪体重と腎機能で個別に設定。重度CKDでは負荷量も減らし、CKD G5・透析では代替薬を優先して検討。</p>
 <p>参考書では安静時110/分以下を一つの目安に、必要時だけ短期使用。著者施設の原則4A/日と記載上限1.5 mg/24時間は別の数値。初回複数Aや固定間隔での反復を一般化しない。高齢・低体重・腎障害では特に過量に注意。</p></details>
 </section>
 <section id="po"><h2><i>02</i>安定後の内服移行</h2>
-<b>まず継続の要否を判断。</b> 安静時に効きやすく、運動時や敗血症など交感神経緊張時は効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移行できるか検討。
+<b>まず継続の要否を判断。</b> 安静時に効きやすく、運動時や敗血症など交感神経緊張時は効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移行できるか検討。非代償性心不全の間はβ遮断薬の新規開始・増量を避ける。
 <p><b>継続する場合</b>　経口摂取・吸収、最終静注時刻、総投与量、翌朝の心拍数・伝導、腎機能、電解質を再確認。過量が疑わしければ投与を保留し採血。開始時刻は個別に決める。</p>
 <div class="feature"><small>心不全合併時の低用量開始例</small><strong>0.125 mg（125 μg）1日1回</strong>高齢・低体重・腎機能低下では0.0625 mg/日など減量を検討。AKI・透析では個別設計。</div>
 <details><summary>国内用量と静注維持量からの換算</summary>
-国内錠剤の成人維持量は0.25～0.5 mg/日。上の例は心不全指針・海外資料を参考にした少量投与。米国製剤情報では静注維持0.10 mg/日 ≈ 錠剤0.125 mg/日。<b>初日の負荷量には換算を使わない。</b></details></section>
+UpToDateのAF維持量は通常0.125～0.25 mg/日。国内錠剤の成人維持量は0.25～0.5 mg/日。上の例は心不全指針・海外資料を参考にした少量投与。米国製剤情報では静注維持0.10 mg/日 ≈ 錠剤0.125 mg/日。<b>初日の負荷量には換算を使わない。</b></details></section>
 <section id="tdm"><h2><i>03</i>血中濃度と採血時刻</h2>
-<b>原則は次回投与直前。</b> 難しければ最終投与から最低6時間、できれば8時間以上あける。早期は分布途中で高く出る。投与量・投与時刻・採血時刻を記録。
+<b>原則は次回投与直前。</b> トラフが難しい場合、国内TDM指針では最終投与から6～8時間以上、UpToDateでは最低6時間、できれば12時間後。早期は分布途中で高く出る。投与量・投与時刻・採血時刻を記録。
+<p><b class="red">進行した腎障害・血液透析</b>　UpToDateでは最終投与12～24時間後を目安にする。6・8時間値で維持量を判断しない。中毒疑いなら直ちに採血。</p>
 <form autocomplete="off"><label for="last">最終投与時刻<br><small>点滴は終了時刻</small></label><input id="last" type="time" required><button type="reset" id="btnOpenReset">リセット</button></form>
 <output id="window" for="last" aria-live="polite"></output>
 <p><b>定常状態</b>　腎機能正常なら開始・変更7日後以降。腎障害では消失半減期の4倍以上。負荷後の安全確認値とは区別する。</p>
-<p><b>心不全合併時は0.5～0.9 ng/mL</b> が目安。米国AF指針では測定時1.2 ng/mL未満。上限まで増量しない。中毒疑いでは時刻を待たず採血。</p></section>
+<p><b>心不全合併時は0.5～0.9 ng/mL</b> が目安。AFのレート調節では心拍数・症状で効果を評価し、濃度は主に過量の確認に使う。米国AF指針では測定時1.2 ng/mL未満。上限まで増量しない。中毒疑いでは時刻を待たず採血。</p></section>
 <section id="ions"><h2><i>04</i>電解質・腎機能・併用薬</h2>
 <b>低K・低Mg・高Caで中毒リスク上昇。</b> 濃度が目安の範囲内でも起こる。低K・低Mgは追加投与前に補正し再検。Kが上がりにくいときはMgも確認。
 <div class="feature"><small>急性心不全で静注利尿中の管理例</small>
@@ -72,7 +74,11 @@ input,button{font:inherit;border-radius:8px;border:1px solid #9bb6c6;padding:7px
 <p>重い不整脈、循環不全、急性中毒時の高Kは緊急対応。循環器・救急・中毒専門家に連絡し、特異抗体Fabの適応と入手可否を確認。Kを盲目的に補充しない。透析による除去は一般に無効。</p></section>
 <section id="refs"><h2><i>06</i>根拠と適用範囲</h2>
 成人患者を診療する医療者向け。小児・妊娠中の用量は対象外。院内手順・採用製剤を確認。調製例と短期運用は提供参考書「ジゴキシン」p.123と次頁より要約。
-<div id="links">
+<div id="links"><p><b>UpToDate</b>　記事更新日を併記。本文閲覧には契約が必要な場合があります。</p>
+<a rel="noreferrer" href="https://www.uptodate.com/contents/treatment-with-digoxin-initial-dosing-monitoring-and-dose-modification">投与設計・採血と腎機能（2026-09-08）</a>
+<a rel="noreferrer" href="https://www.uptodate.com/contents/atrial-fibrillation-in-adults-rate-control-in-patients-without-heart-failure">心不全のないAFの心拍数調節（2025-12-05）</a>
+<a rel="noreferrer" href="https://www.uptodate.com/contents/atrial-fibrillation-and-heart-failure-management">心不全合併AFの急性期・維持療法（2026-09-25）</a>
+<p><b>添付文書・ガイドライン等</b></p>
 <a rel="noreferrer" href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/431010_2113400A1032_2_05">PMDA ジゴシン注 2026年3月版 §§2,6–10,13</a>
 <a rel="noreferrer" href="https://www.kegg.jp/medicus-bin/japic_med?japic_code=00048845">ジゴシン錠 電子添文 §§6–8</a>
 <a rel="noreferrer" href="https://j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Kato.pdf">JCS 心不全診療 2025 §2.1.10 ジゴキシン</a>
@@ -89,12 +95,12 @@ input,button{font:inherit;border-radius:8px;border:1px solid #9bb6c6;padding:7px
 const last=document.querySelector('#last'), result=document.querySelector('output');
 function showTime(){
   if(!last.validity.valid || !last.value){
-    result.textContent='時刻を入力すると6・8時間後の目安を表示します。';
+    result.textContent='時刻を入力すると6・8・12・24時間後の目安を表示します。';
     return;
   }
   const [hour,minute]=last.value.split(':');
   const at=n=>(+hour+n>=24?'翌日 ':'当日 ')+String((+hour+n)%24).padStart(2,'0')+':'+minute;
-  result.textContent='6時間後 '+at(6)+' ／ 8時間後 '+at(8)+'（途中に追加投与がない場合）';
+  result.textContent='6時間後 '+at(6)+' ／ 8時間後 '+at(8)+'\n12時間後 '+at(12)+' ／ 24時間後 '+at(24)+'\n途中で再投与した場合は時刻を更新。';
 }
 last.addEventListener('input',showTime);
 last.form.addEventListener('reset',()=>{last.value='';showTime()});

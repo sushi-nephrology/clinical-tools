@@ -2396,6 +2396,12 @@ check('digoxin', async function samplingClock(p,text,fill){
     await fill('last',start);
     assert.ok((await read()).includes(a) && (await read()).includes(b));
   }
+  for(const [start,expected] of [['11:59','当日 23:59'],['12:00','翌日 00:00'],['12:01','翌日 00:01'],['23:30','翌日 11:30']]){
+    await fill('last',start);
+    assert.ok((await read()).includes('12時間後 '+expected+' ／ 24時間後 翌日 '+start));
+  }
+  assert.equal(await p.locator('#refs a[href*="uptodate.com"]').count(),3);
+  assert.match(await text('tdm'),/血液透析/);
   await fill('last','');
   assert.doesNotMatch(await read(),/翌日/);
   await p.evaluate(()=>{const t=document.querySelector('#last');t.value='25:90';t.dispatchEvent(new Event('input'))});

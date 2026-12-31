@@ -272,3 +272,10 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 - [Michigan Medicine 2022 利尿中の検査・補正](https://www.ncbi.nlm.nih.gov/books/NBK589894/)
 - [AHA 成人二次救命処置 2025 AF・粗動](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/)
 - [中毒診療コンセンサス 2023 表1・2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/)
+
+### UpToDate 本文照合（2026-12-31）
+- [投与設計・採血と腎機能（2026-09-08）](https://www.uptodate.com/contents/treatment-with-digoxin-initial-dosing-monitoring-and-dose-modification)
+- [心不全のないAFの心拍数調節（2025-12-05）](https://www.uptodate.com/contents/atrial-fibrillation-in-adults-rate-control-in-patients-without-heart-failure)
+- [心不全合併AFの急性期・維持療法（2026-09-25）](https://www.uptodate.com/contents/atrial-fibrillation-and-heart-failure-management)
+
+Rapid digoxin loading、Maintenance digoxin dosing、血清濃度測定の各節を参照。海外の分割負荷例（6時間間隔）は国内の2～4時間法と併用しない。AF単独の濃度について同記事の維持量節と濃度節で数値に幅があり、一律の目標域は設けず米国AF指針の測定時上限と心不全指針の範囲を区別。腎障害時は採血時刻と定常状態までの日数の両方を考慮。心不全の有無別に安静・運動時の効果と非代償期のβ遮断薬開始・増量回避を照合。従来の6・8時間表示に12・24時間を追加。23:30終了なら翌11:30・翌23:30。投与時刻の指示ではない。

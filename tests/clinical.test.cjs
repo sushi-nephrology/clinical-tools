@@ -792,6 +792,7 @@ test('portal search and guide navigation offline', async t => {
   for (const [term,app] of [['ジゴシン','digoxin'],['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
+    if(app==='digoxin') await p.click('nav a[href="#tdm"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
     await p.click('a.portal-back-link');
     assert.ok(await p.isVisible('#searchInput'));
@@ -2390,30 +2391,39 @@ check('ldl', async function targets(p,text,fill) {
 });
 
 check('digoxin', async function samplingClock(p,text,fill){
+  for(const key of ['iv','po','ions','refs','tox','tdm']){
+    await p.click('nav a[href="#'+key+'"]');
+    await p.waitForSelector('#'+key+':visible');
+    assert.equal(await p.locator('main section:visible').count(),1);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
   const read=()=>text('window');
-  assert.match(await read(),/入力/);
+  await p.click('#now');
+  assert.match(await p.inputValue('#last'),/^\d\d:\d\d$/);
+  await p.click('#btnOpenReset');
+  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
   for(const [start,a,b] of [['08:10','当日 14:10','当日 16:10'],['15:59','当日 21:59','当日 23:59'],['16:00','当日 22:00','翌日 00:00'],['17:59','当日 23:59','翌日 01:59'],['18:00','翌日 00:00','翌日 02:00'],['18:01','翌日 00:01','翌日 02:01']]){
     await fill('last',start);
     assert.ok((await read()).includes(a) && (await read()).includes(b));
   }
   for(const [start,expected] of [['11:59','当日 23:59'],['12:00','翌日 00:00'],['12:01','翌日 00:01'],['23:30','翌日 11:30']]){
     await fill('last',start);
-    assert.ok((await read()).includes('12時間後 '+expected+' ／ 24時間後 翌日 '+start));
+    assert.ok((await read()).includes('12時間後 '+expected+'24時間後 翌日 '+start));
   }
   assert.equal(await p.locator('#refs a[href*="uptodate.com"]').count(),3);
   assert.match(await text('tdm'),/血液透析/);
   await fill('last','');
   assert.doesNotMatch(await read(),/翌日/);
   await p.evaluate(()=>{const t=document.querySelector('#last');t.value='25:90';t.dispatchEvent(new Event('input'))});
-  assert.match(await read(),/入力/);
+  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
   await fill('last','23:59');
   await p.click('#btnOpenReset');
   assert.equal(await p.inputValue('#last'),'');
-  assert.match(await read(),/入力/);
+  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
   await fill('last','00:00');
   await p.reload();
   assert.equal(await p.inputValue('#last'),'');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.click('a[href="#tox"]');
+  await p.click('nav a[href="#tox"]');
   assert.ok(await p.isVisible('#tox'));
 });

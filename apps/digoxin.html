@@ -9,71 +9,159 @@
 <meta name="app-keywords" content="AF RVR ジゴシン ジギタリス digoxin 心房細動 レートコントロール TDM 血中濃度 電解質 中毒">
 <meta name="app-updated" content="2026-12-31">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:#18354a;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere}
-header{background:#103653;color:white}main,.wrap,nav div{max-width:1024px;margin:auto;padding:16px}
-.wrap>div,form{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-a{color:#005c79;text-underline-offset:3px}header a{color:white}small,header a{font-size:14px}header small{color:#c1e7ed}
-h1{font-size:clamp(21px,4vw,30px);margin:10px 0 0;line-height:1.4}h1 span{display:inline-block}
-nav{background:white;position:sticky;top:0;border-bottom:1px solid #d4e2eb}nav div{display:flex;padding:0 8px}
-nav a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:15px;padding:12px 0}nav a:hover,nav a:focus{background:#e0f2f4}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}section,aside{background:white;border:1px solid #d9e4eb;border-radius:14px;padding:18px;scroll-margin-top:85px;min-width:0}
-aside{margin-bottom:14px;background:#fff5ef;border-color:#f1d2bf}aside b,.red{color:#992e1c}
-h2{font-size:20px;margin:0 0 12px;line-height:1.4}i{font:700 15px system-ui;color:#007872;margin-right:10px}
-p{margin:10px 0}p:last-child{margin-bottom:0}b,summary{color:#075e64}
-.feature,output{white-space:pre-line;display:block;padding:12px;background:#e7f6f4;border-radius:9px;margin:10px 0}
-strong{display:block;color:#035853;font-size:19px}summary{cursor:pointer;font-weight:650;padding:9px 0}details{border-top:1px solid #dae5ed;margin-top:12px}
-input,button{font:inherit;border-radius:8px;border:1px solid #9bb6c6;padding:7px;background:white;color:#103653;max-width:100%}button{cursor:pointer;font-size:14px;padding:10px}
-:focus-visible{outline:3px solid #dd8c15;outline-offset:2px}footer{padding:16px 2px;color:#486276;font-size:14px}
-#tox{border-top:4px solid #bb4a35}#refs a{display:block;padding:5px}form{background:#f1f5f8;padding:10px;border-radius:10px}
-@media(max-width:740px){.grid{grid-template-columns:1fr}main{padding:10px}section,aside{padding:14px}nav a{font-size:14px}.wrap{padding:14px}h1 span{font-size:19px}}
-@media(max-width:330px),(max-height:450px){nav{position:static}}
-@media print{nav,form,output,header a{display:none}.grid{display:block}section{break-inside:avoid}body{font-size:11pt}}
+*{box-sizing:border-box}
+:root{--ink:#103653;--teal:#006d67;--dim:#52697d;--line:#dce5eb;--red:#a32d25;--mint:#e7f6f2}
+body{margin:0;color:#193449;background:#f1f5f8;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+a{color:var(--teal);text-underline-offset:4px}header{background:var(--ink);color:white}
+.wrap,main,nav>div{max-width:1060px;margin:auto;padding:0 22px}
+.wrap,.bar,.heading,.row,form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wrap{padding-block:18px}.wrap a{color:white;font-size:14px;text-decoration:none}
+h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.3}h1 span{font-size:14px;font-weight:500;color:#b9e8ea;display:inline-block;margin-left:10px}
+.bar{font-size:14px;color:#d9edf4}.bar a{border-bottom:1px solid #86a4b9}
+nav{background:white;position:sticky;top:0;z-index:2;box-shadow:0 1px 4px #15354e18}
+nav>div{display:grid;grid-template-columns:repeat(6,1fr)}
+nav a{color:var(--dim);display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;padding:16px 0}
+nav a:last-of-type{color:var(--red)}
+nav a[aria-current],nav a:hover{color:var(--teal);border-color:currentColor;background:#edf8f6}
+nav a:last-of-type[aria-current],nav a:last-of-type:hover{color:var(--red);background:#fff1ed}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+main{padding-block:20px}.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
+article,aside{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;padding:22px;box-shadow:0 2px 4px #14345804}
+aside{background:#fff5ef;color:#762c21;border-color:#f1d6c6;padding:14px 20px;margin-bottom:16px}
+aside b,.danger,#tox h2{color:var(--red)}aside p+p{margin-top:4px}
+h2{font-size:21px;line-height:1.45;color:var(--ink);margin-bottom:14px}
+h3{font-size:16px;color:var(--teal);margin:16px 0 5px}
+small,footer,.muted{font-size:14px;color:var(--dim)}
+b{color:var(--ink)}.heading{margin-bottom:14px;flex-wrap:wrap;gap:4px}.heading h2{margin:0}
+.hero{background:var(--mint);padding:16px;border-radius:12px;margin:14px 0;color:#095c58}
+.metrics{display:flex;align-items:flex-start;justify-content:space-around;gap:4px;text-align:center}
+.metrics div{flex:1}.metrics div+div{border-left:1px solid #b7dcd5}
+.metrics span,.metrics small{display:block;font-size:14px;color:#366661}
+strong{color:var(--teal);font-size:24px;line-height:1.4}
+.metrics strong{font-size:clamp(18px,3vw,25px);white-space:nowrap}.metrics em{font-style:normal;font-size:.64em}
+.row{align-items:baseline;border-top:1px solid var(--line);padding:12px 0;justify-content:flex-start}
+.row:last-child{padding-bottom:0}.row>b{flex:0 0 6em;color:var(--teal)}
+details{border-top:1px solid var(--line);margin-top:12px}
+aside details{border-color:#f0d6c8;margin-top:8px}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--teal);font-weight:700;padding:12px 0 2px}
+summary::-webkit-details-marker{display:none}summary:after{content:'＋';font-size:19px}details[open]>summary:after{content:'−'}details[open]>summary{padding-bottom:10px}
+aside summary{color:var(--red);padding:6px 0 0}
+ul,ol{margin:8px 0;padding-left:1.4em}li+li{margin-top:8px}li::marker{color:var(--teal);font-weight:bold}
+.note{border-left:3px solid #db8844;background:#fff7e9;color:#73370d;padding:10px 13px;margin:12px 0}
+.note:last-child{margin-bottom:0}
+.timeline{border-left:2px solid #bfded9;padding-left:20px;margin:15px 0 16px 6px}
+.timeline b{display:block;position:relative;color:var(--teal)}
+.timeline b:before{position:absolute;content:'';width:10px;height:10px;background:var(--teal);border:3px solid white;border-radius:100%;left:-29px;top:6px}
+.timeline p+p{margin-top:16px}
+.next{display:flex;justify-content:flex-end;gap:18px;margin-top:20px;flex-wrap:wrap}.next a{font-weight:600}
+input,button{font:inherit;background:white;border:1px solid #8ba4b6;border-radius:9px;min-height:44px;padding:8px;color:var(--ink);max-width:100%}
+form{flex-wrap:wrap;gap:8px;margin:16px 0}input{flex:1;min-width:135px;font-size:20px;font-weight:600}button{cursor:pointer;font-size:15px;padding-inline:14px}
+label{width:100%;font-weight:650}label small{font-weight:400}
+output{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+output div{padding:12px;background:#f0f5f9;border-radius:10px}output div:nth-child(n+3){background:var(--mint)}
+output span,output strong{display:block}output strong{font-size:20px;color:var(--ink)}
+#links a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#links p{margin:20px 0 6px}
+footer{margin-top:26px;border-top:1px solid #d6e0e6;padding-top:14px}
+:focus-visible{outline:3px solid #e99025;outline-offset:2px}section{scroll-margin-top:86px}
+@media(max-width:800px){
+.layout{grid-template-columns:1fr;gap:12px}.wrap{align-items:stretch;flex-direction:column-reverse;gap:9px;padding:12px 16px}
+h1{font-size:23px}h1 span{font-size:13px}.bar,.wrap a{font-size:13px}
+nav>div{padding:0}nav a{flex-direction:column;gap:2px;font-size:13px;padding:10px 0 7px}
+main{padding:12px}aside,article{padding:15px;border-radius:13px}aside{font-size:15px;margin-bottom:12px}
+h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){padding:14px}
+.metrics strong{font-size:clamp(17px,5.6vw,23px)}.metrics small,.metrics span{font-size:13px}
+.row{gap:8px}.row>b{flex-basis:5.4em}.next{justify-content:space-between;gap:8px}
+}
+@media(max-width:360px){main{padding:8px}article,aside{padding:12px}.row{display:block}.row>b{display:block;margin-bottom:4px}output strong{font-size:17px}h1 span{margin-left:5px}}
+@media(max-height:440px){nav{position:static}}
+@media print{nav,form,output,.next,.bar,button,footer{display:none}section[hidden]{display:block}section{margin-bottom:16px}article,aside{break-inside:avoid}body{font-size:11pt;background:white}header,h1 span{color:black;background:white}.layout{display:block}}
 </style></head>
-<body><header><div class="wrap"><div><a class="portal-back-link" href="../index.html">← 臨床ツール一覧</a><small>成人 ｜ 頻脈性心房細動</small></div>
-<h1>ジゴキシン <span>クイックリファレンス</span></h1>
-心拍数の調節に使用。洞調律への復帰は期待しない。</div></header>
-<nav aria-label="項目"><div><a href="#iv">静注</a><a href="#po">内服</a><a href="#tdm">採血</a><a href="#ions">K・Mg</a><a href="#tox">中毒</a><a href="#refs">根拠</a></div></nav>
-<main>
-<aside><b>投与前に除外</b>　AFによるショック・急性肺水腫など循環動態が不安定なら同期下電気的カルディオバージョンを優先。早期興奮性AF（WPW）には投与しない。
-<details><summary class="red">国内注射剤の禁忌・投与前チェック</summary>
-房室ブロック、洞房ブロック、ジギタリス中毒、閉塞性心筋疾患、本剤成分・ジギタリス剤への過敏症歴、ジスルフィラム・シアナミド使用中は禁忌。
-<p>12誘導心電図、血圧、心拍数、除脂肪体重、Cr・CCrと尿量、K・Mg・Ca、併用薬、過去2～3週間のジギタリス投与歴を確認。既用例では残存量を考慮し追加負荷を避ける。</p></details></aside>
-<div class="grid">
-<section id="iv"><h2><i>01</i>静注と再評価</h2>
-心不全合併などでβ遮断薬等が使いにくい、または効果不十分な場合に検討。EFだけで第一選択と決めない。
-<div class="feature"><small>参考書の調製例 ｜ 心電図・血圧監視下</small>
-<strong>0.25 mg（1 mL・1A）＋生食50 mL</strong>20分かけて点滴静注。全量は約51 mL。急速静注を避ける。</div>
-<p><b>5～30分で発現、最大効果は1～4時間。</b> 心拍数・血圧・心電図・症状と累積量を再評価。徐脈、伝導障害、新たな不整脈があれば追加を保留。</p>
-<details><summary>追加投与とUpToDate・参考書の違い</summary>
-<p><b>国内添付文書の成人急速飽和法</b>　1回0.25～0.5 mgを2～4時間ごと、効果が得られたら終了。記載の飽和量1.0～2.0 mgを一律に目指さない。非緊急時は負荷省略も検討。</p>
-<p><b>UpToDateの急速静注負荷例</b>　初回0.25～0.5 mg、その後は6時間ごとに必要性を評価し、必要時0.25 mgを追加。国内法と組み合わせない。総量は除脂肪体重と腎機能で個別に設定。重度CKDでは負荷量も減らし、CKD G5・透析では代替薬を優先して検討。</p>
-<p>参考書では安静時110/分以下を一つの目安に、必要時だけ短期使用。著者施設の原則4A/日と記載上限1.5 mg/24時間は別の数値。初回複数Aや固定間隔での反復を一般化しない。高齢・低体重・腎障害では特に過量に注意。</p></details>
-</section>
-<section id="po"><h2><i>02</i>安定後の内服移行</h2>
-<b>まず継続の要否を判断。</b> 安静時に効きやすく、運動時や敗血症など交感神経緊張時は効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移行できるか検討。非代償性心不全の間はβ遮断薬の新規開始・増量を避ける。
-<p><b>継続する場合</b>　経口摂取・吸収、最終静注時刻、総投与量、翌朝の心拍数・伝導、腎機能、電解質を再確認。過量が疑わしければ投与を保留し採血。開始時刻は個別に決める。</p>
-<div class="feature"><small>心不全合併時の低用量開始例</small><strong>0.125 mg（125 μg）1日1回</strong>高齢・低体重・腎機能低下では0.0625 mg/日など減量を検討。AKI・透析では個別設計。</div>
-<details><summary>国内用量と静注維持量からの換算</summary>
-UpToDateのAF維持量は通常0.125～0.25 mg/日。国内錠剤の成人維持量は0.25～0.5 mg/日。上の例は心不全指針・海外資料を参考にした少量投与。米国製剤情報では静注維持0.10 mg/日 ≈ 錠剤0.125 mg/日。<b>初日の負荷量には換算を使わない。</b></details></section>
-<section id="tdm"><h2><i>03</i>血中濃度と採血時刻</h2>
-<b>原則は次回投与直前。</b> トラフが難しい場合、国内TDM指針では最終投与から6～8時間以上、UpToDateでは最低6時間、できれば12時間後。早期は分布途中で高く出る。投与量・投与時刻・採血時刻を記録。
-<p><b class="red">進行した腎障害・血液透析</b>　UpToDateでは最終投与12～24時間後を目安にする。6・8時間値で維持量を判断しない。中毒疑いなら直ちに採血。</p>
-<form autocomplete="off"><label for="last">最終投与時刻<br><small>点滴は終了時刻</small></label><input id="last" type="time" required><button type="reset" id="btnOpenReset">リセット</button></form>
-<output id="window" for="last" aria-live="polite"></output>
-<p><b>定常状態</b>　腎機能正常なら開始・変更7日後以降。腎障害では消失半減期の4倍以上。負荷後の安全確認値とは区別する。</p>
-<p><b>心不全合併時は0.5～0.9 ng/mL</b> が目安。AFのレート調節では心拍数・症状で効果を評価し、濃度は主に過量の確認に使う。米国AF指針では測定時1.2 ng/mL未満。上限まで増量しない。中毒疑いでは時刻を待たず採血。</p></section>
-<section id="ions"><h2><i>04</i>電解質・腎機能・併用薬</h2>
-<b>低K・低Mg・高Caで中毒リスク上昇。</b> 濃度が目安の範囲内でも起こる。低K・低Mgは追加投与前に補正し再検。Kが上がりにくいときはMgも確認。
-<div class="feature"><small>急性心不全で静注利尿中の管理例</small>
-<p><b>K</b>　4.0 mEq/L超を目安に検討。<br><b>Mg</b>　心室性不整脈の合併・既往があれば2.0 mg/dL超を検討。</p>一律の投与基準ではない。乏尿・腎不全での過補正に注意。</div>
-<p>主に腎排泄。半減期は腎機能正常で約36～48時間。脱水・AKIで蓄積。静注利尿中は腎機能・電解質を少なくとも毎日、高リスクならより頻回に確認。</p>
-<details><summary>相互作用の確認</summary>アミオダロン、ベラパミル、クラリスロマイシンで濃度上昇。開始・中止時は用量と再採血を検討。β遮断薬併用で徐脈・房室ブロック、ループ利尿薬で低K・低Mgに注意。</details></section>
-<section id="tox"><h2 class="red"><i>05</i>中毒疑い ｜ 投与を中止</h2>
-食欲低下・悪心・嘔吐、せん妄、視覚異常、著明な徐脈、規則的な遅い心室応答、房室ブロック、二段脈、多源性心室期外収縮、心房頻拍に注意。
-<p><b class="red">直ちに12誘導心電図・連続監視。</b> ジゴキシン濃度、K・Mg・Ca、腎機能を採血。投与直後なら分布後にも再検。結果を待って救急対応を遅らせない。</p>
-<p>重い不整脈、循環不全、急性中毒時の高Kは緊急対応。循環器・救急・中毒専門家に連絡し、特異抗体Fabの適応と入手可否を確認。Kを盲目的に補充しない。透析による除去は一般に無効。</p></section>
-<section id="refs"><h2><i>06</i>根拠と適用範囲</h2>
-成人患者を診療する医療者向け。小児・妊娠中の用量は対象外。院内手順・採用製剤を確認。調製例と短期運用は提供参考書「ジゴキシン」p.123と次頁より要約。
+<body><header><div class="wrap"><h1>ジゴキシン<span>クイックリファレンス</span></h1>
+<div class="bar"><a class="portal-back-link" href="../index.html">← 臨床ツール一覧</a><span>成人・頻脈性AF ｜ 心拍数調節</span></div></div></header>
+<nav aria-label="診療場面"><div>
+<a href="#iv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3l6 6M18 6l-4 4M8 6l10 10M10 8l-7 7 6 6 7-7M6 18l-4 4M8 11l2 2"/></svg>静注</a>
+<a href="#po"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19a5 5 0 0 1 0-7L12 5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM9 8l7 7"/></svg>内服</a>
+<a href="#tdm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"/></svg>採血</a>
+<a href="#ions"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13ZM9 15q0 3 3 3"/></svg>K・Mg</a>
+<a href="#refs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>根拠</a>
+<a href="#tox"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1.5 21h21ZM12 9v5M12 17v.3"/></svg>中毒</a></div></nav><main><section id="iv">
+<aside><p><b>循環動態が不安定</b>　AFによるショック・急性肺水腫では同期下電気的カルディオバージョンを優先。</p>
+<p><b>早期興奮性AF（WPW）には投与しない。</b></p>
+<details><summary>注射剤の禁忌・投与前チェック</summary>
+<b>国内添付文書の禁忌</b>
+<ul><li>房室ブロック、洞房ブロック、ジギタリス中毒、閉塞性心筋疾患</li><li>本剤成分・ジギタリス剤への過敏症歴</li><li>ジスルフィラム・シアナミド使用中</li></ul>
+<b>投与前に確認</b>
+<ul><li>12誘導心電図、血圧・心拍数、除脂肪体重</li><li>Cr・CCr・尿量、K・Mg・Ca、併用薬</li><li>過去2～3週間のジギタリス使用歴。既用例では残存量を考慮し、追加負荷を避ける。</li></ul></details></aside>
+<div class="layout"><article>
+<div class="heading"><h2>点滴静注の調製例</h2><small>参考書 p.123</small></div>
+<div class="metrics hero"><div><span>ジゴシン注</span><strong>0.25 <em>mg</em></strong><small>1 A・1 mL</small></div><div><span>加える生食</span><strong>50 <em>mL</em></strong><small>全量 約51 mL</small></div><div><span>投与時間</span><strong>20 <em>分</em></strong><small>点滴静注</small></div></div>
+<p><b>心電図・血圧を監視し、急速静注を避ける。</b></p>
+<p class="note">高齢・低体重・腎障害では過量に注意。重度CKDでは負荷量も減らし、G5・透析では代替薬を優先して検討。</p>
+<details><summary>どの患者で検討するか</summary>心不全合併などでβ遮断薬等が使いにくい場合や、効果不十分な場合に検討。EFだけで第一選択と決めない。目的は心拍数調節であり、洞調律への復帰は期待しない。</details>
+</article><article><h2>静注後の再評価</h2>
+<div class="timeline"><p><b>5～30分　効果発現</b>心拍数・血圧・心電図・症状を追う。</p>
+<p><b>1～4時間　最大効果</b>早期の心拍数だけで追加を決めない。</p>
+<p><b>追加前　累積量と反応を確認</b>徐脈・伝導障害・新たな不整脈があれば追加を保留。<a href="#tox">中毒時の対応へ</a></p></div>
+<details><summary>追加量・間隔を出典別に確認</summary>
+<p class="note">以下は別々の方法。併用せず、効果が得られたら追加を終了。緊急性が低ければ負荷省略も検討。</p>
+<h3>国内添付文書 ｜ 成人急速飽和法</h3>
+<b>1回0.25～0.5 mg、2～4時間ごと。</b> 記載の飽和量1.0～2.0 mgを一律に目指さない。
+<h3>UpToDate ｜ 急速静注負荷例</h3>
+初回0.25～0.5 mg。<b>6時間ごとに再評価し、必要時0.25 mgを追加。</b> 総量は除脂肪体重・腎機能に合わせる。
+<h3>参考書 ｜ 施設での短期使用例</h3>
+安静時110/分以下が一つの目安。施設の原則4 A/日と書中の上限1.5 mg/24時間は異なる。複数Aの初回投与や定時反復を一般化しない。</details></article></div>
+<div class="next"><a href="#ions">K・Mgと併用薬 →</a><a href="#po">内服への移行 →</a></div></section>
+<section id="po"><div class="layout"><article><h2>静注後も続けるか</h2>
+<div class="timeline"><p><b>① 継続の必要性</b>安静時に効きやすく、運動時・敗血症などでは効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移れるか検討。</p>
+<p><b>② 内服前の確認</b>経口摂取・吸収、最終静注時刻と総量、心拍数・伝導、腎機能、電解質を確認。</p>
+<p><b>③ 開始時刻を個別に決める</b>翌朝も再評価。過量が疑わしければ投与を保留し、直ちに採血。</p></div>
+<p class="note">非代償性心不全の間はβ遮断薬の新規開始・増量を避ける。</p></article>
+<article><h2>内服の維持量</h2><div class="hero">心不全合併時の低用量開始例<br><strong>0.125 mg　1日1回</strong><br>1回125 μg</div>
+<p>高齢・低体重・腎機能低下では0.0625 mg/日などへの減量を検討。AKI・透析では個別設計。</p>
+<h3>維持量同士の換算例（米国製剤情報）</h3>
+静注 0.10 mg/日 ≈ 錠剤 0.125 mg/日
+<p class="note">初日の負荷量から維持量を換算しない。</p>
+<details><summary>国内錠剤とUpToDateの用量</summary>
+<p>国内添付文書の成人維持量は0.25～0.5 mg/日。UpToDateのAF維持量は通常0.125～0.25 mg/日。上の少量例は心不全指針・海外資料を参考にしたもの。</p></details></article></div>
+<div class="next"><a href="#iv">← 静注に戻る</a><a href="#tdm">採血時刻を確認 →</a></div></section>
+<section id="tdm"><aside><b>中毒疑いは直ちに採血。</b> トラフや計算時刻を待たない。<a href="#tox">中毒対応へ</a></aside>
+<div class="layout"><article><h2>採血時刻を調べる</h2>
+<b>原則は次回投与直前（トラフ）。</b>
+<form autocomplete="off"><label for="last">最終投与時刻　<small>点滴は終了時刻</small></label>
+<input type="time" id="last" required><button type="button" id="now">現在時刻</button><button type="reset" id="btnOpenReset">リセット</button></form>
+<output id="window" aria-live="polite" for="last"></output>
+<p class="muted">追加投与したら最終時刻を更新。投与量と投与・採血時刻を記録。</p>
+<p class="note"><b>進行した腎障害・血液透析</b><br>12～24時間後が目安。6・8時間値で維持量を判断しない（UpToDate）。</p>
+<details><summary>トラフで採れないとき</summary>国内TDM指針では最終投与から6～8時間以上、UpToDateでは最低6時間、できれば12時間後。分布途中の値は高く出る。</details>
+</article><article><h2>採血結果の見方</h2>
+<div class="row"><b>心不全合併</b><div><strong>0.5～0.9</strong> ng/mL<br>国内心不全指針での目安</div></div>
+<div class="row"><b>AFで測定時</b><div><strong>1.2 未満</strong> ng/mL<br>米国AF指針。上限まで増量しない。</div></div>
+<p>心拍数と症状で効果を評価し、濃度は主に過量の確認に使う。</p>
+<h3>維持量を評価できる時期</h3>
+<ul><li>腎機能正常なら開始・変更から7日後以降。</li><li>腎障害では消失半減期の4倍以上経過後。</li></ul>
+<p class="muted">負荷後の安全確認と定常状態での評価は区別する。</p></article></div></section>
+<section id="ions"><aside><b>低K・低Mg・高Caで中毒リスク上昇。</b> ジゴキシン濃度が目安の範囲内でも注意。</aside>
+<div class="layout"><article><h2>静注利尿中の電解質管理</h2>
+<p>急性心不全での施設例。投与可否の一律の基準には使わない。</p>
+<h3>K　4.0 mEq/L超を検討</h3>低Kを追加投与前に補正し再検。上がりにくければMgも確認。
+<h3>Mg　低値なら補正して再検</h3>心室性不整脈の合併・既往がある場合は2.0 mg/dL超を検討。
+<p class="note">乏尿・腎不全では過補正に注意。静注利尿中は腎機能と電解質を少なくとも毎日、高リスクならより頻回に確認。</p></article>
+<article><h2>併用薬と腎機能</h2>
+<div class="row"><b>濃度上昇</b><div>アミオダロン、ベラパミル、クラリスロマイシン。開始・中止時に用量と再採血を検討。</div></div>
+<div class="row"><b>徐脈・伝導</b><div>β遮断薬で徐脈・房室ブロックに注意。</div></div>
+<div class="row"><b>低K・低Mg</b><div>ループ利尿薬</div></div>
+<h3>脱水・AKIで蓄積</h3>主に腎排泄。腎機能正常時の半減期は約36～48時間。</article></div>
+<div class="next"><a href="#tdm">採血時刻を確認 →</a></div></section>
+<section id="tox"><aside><b>中毒を疑ったらジゴキシンを中止。</b> 結果を待って救急対応を遅らせない。</aside>
+<div class="layout"><article><h2>直ちに行うこと</h2>
+<ol><li><b>12誘導心電図と連続監視</b>を開始。</li><li><b>ジゴキシン濃度、K・Mg・Ca、腎機能</b>を採血。投与直後なら分布後にも再検。</li><li>重い不整脈、循環不全、急性中毒時の高Kでは<b class="danger">直ちに循環器・救急・中毒専門家に連絡。</b> 特異抗体Fabの適応と入手可否を確認。</li></ol>
+<p class="note">Kを盲目的に補充しない。透析によるジゴキシン除去は一般に無効。</p></article>
+<article><h2>中毒を疑う所見</h2>
+<div class="row"><b>消化器</b><div>食欲低下、悪心、嘔吐</div></div>
+<div class="row"><b>神経・視覚</b><div>せん妄、視覚異常</div></div>
+<div class="row"><b>徐脈・伝導</b><div>著明な徐脈、AFで規則的な遅い心室応答、房室ブロック</div></div>
+<div class="row"><b>異所性興奮</b><div>二段脈、多源性心室期外収縮、心房頻拍</div></div></article></div></section>
+<section id="refs"><article><h2>根拠と適用範囲</h2>成人患者を診療する医療者向け。小児・妊娠中の用量は対象外。院内手順・採用製剤を確認。調製例と短期運用は提供参考書「ジゴキシン」p.123と次頁より要約。
 <div id="links"><p><b>UpToDate</b>　記事更新日を併記。本文閲覧には契約が必要な場合があります。</p>
 <a rel="noreferrer" href="https://www.uptodate.com/contents/treatment-with-digoxin-initial-dosing-monitoring-and-dose-modification">投与設計・採血と腎機能（2026-09-08）</a>
 <a rel="noreferrer" href="https://www.uptodate.com/contents/atrial-fibrillation-in-adults-rate-control-in-patients-without-heart-failure">心不全のないAFの心拍数調節（2025-12-05）</a>
@@ -89,21 +177,44 @@ UpToDateのAF維持量は通常0.125～0.25 mg/日。国内錠剤の成人維持
 <a rel="noreferrer" href="https://www.ncbi.nlm.nih.gov/books/NBK589894/">Michigan Medicine 2022 利尿中の検査・補正</a>
 <a rel="noreferrer" href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/">AHA 成人二次救命処置 2025 AF・粗動</a>
 <a rel="noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/">中毒診療コンセンサス 2023 表1・2</a>
-</div></section></div>
-<footer>2026-12-31 更新 ｜ 時刻は端末内のみで計算。オフライン時は版を確認してください。</footer></main>
+</div></article></section>
+<footer>成人AF・医療者向け ｜ 2026-12-31 更新<br>入力は端末内のみ。オフライン時は版を確認してください。</footer></main>
 <script>
 const last=document.querySelector('#last'), result=document.querySelector('output');
-function showTime(){
-  if(!last.validity.valid || !last.value){
-    result.textContent='時刻を入力すると6・8・12・24時間後の目安を表示します。';
-    return;
-  }
-  const [hour,minute]=last.value.split(':');
-  const at=n=>(+hour+n>=24?'翌日 ':'当日 ')+String((+hour+n)%24).padStart(2,'0')+':'+minute;
-  result.textContent='6時間後 '+at(6)+' ／ 8時間後 '+at(8)+'\n12時間後 '+at(12)+' ／ 24時間後 '+at(24)+'\n途中で再投与した場合は時刻を更新。';
+const panels=[...document.querySelectorAll('main section')];
+function selectPanel(){
+  const active=panels.find(p=>'#'+p.id===location.hash)||panels[0];
+  panels.forEach(p=>p.hidden=p!==active);
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+active.id)a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0,0);
 }
+window.addEventListener('hashchange',selectPanel);
+selectPanel();
+function showTime(){
+  result.replaceChildren();
+  const valid=last.validity.valid && last.value;
+  const [hour,minute]=last.value.split(':');
+  for(const n of [6,8,12,24]){
+    const tile=document.createElement('div'), label=document.createElement('span'), value=document.createElement('strong');
+    label.textContent=n+'時間後 ';
+    value.textContent=valid?((+hour+n>=24?'翌日 ':'当日 ')+String((+hour+n)%24).padStart(2,'0')+':'+minute):'—';
+    tile.append(label,value);
+    result.append(tile);
+  }
+  if(!valid)result.setAttribute('aria-label','最終投与時刻を入力してください');
+  else result.removeAttribute('aria-label');
+}
+document.querySelector('#now').onclick=()=>{
+  const d=new Date();
+  last.value=[d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
+  showTime();
+};
 last.addEventListener('input',showTime);
+last.form.addEventListener('submit',e=>e.preventDefault());
 last.form.addEventListener('reset',()=>{last.value='';showTime()});
-window.addEventListener('pageshow',()=>last.form.reset());
+window.addEventListener('pageshow',()=>{last.form.reset();selectPanel()});
 showTime();
 </script></body></html>

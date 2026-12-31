@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all ten local tools without chart export', () => {
+test('portal includes all eleven local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,10);
+  assert.equal(files.length,11);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,8 +788,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),10);
-  for (const [term,app] of [['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin'],['メイロン','meylon']]) {
+  assert.equal(await p.locator('a.app-card').count(),11);
+  for (const [term,app] of [['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -2225,6 +2225,37 @@ check('vasopressin',async function twoAmp11(p,text,fill){
   assert.equal(await p.inputValue('#current'),'');
 });
 
+test('polyp surveillance intervals, exclusions and reset', async t => {
+  const p = await browser.newPage({offline:true});
+  t.after(()=>p.close());
+  await p.goto(pathToFileURL('apps/polyp.html').href);
+  assert.equal(await p.locator('input[type=date]').count(),0);
+  const result = async expected => assert.equal(await p.innerText('#answer'),expected);
+  for (const [id,value] of Object.entries({risk:'ok',quality:'ok',kind:'ad',hist:'no'}))
+    await p.selectOption('#'+id,value);
+  await p.fill('#size','9.9');
+  for (const [n,r] of [['2','3～5年後'],['3','3年後'],['9','3年後'],['10','1年後'],['','腺腫所見を確認'],['0','腺腫所見を確認'],['1','3～5年後']]) {
+    await p.fill('#count',n);
+    await result(r);
+  }
+  for (const [s,r] of [['10','1～3年後'],['19.9','1～3年後'],['20','1年後'],['5','3～5年後']]) {
+    await p.fill('#size',s);
+    await result(r);
+  }
+  await p.selectOption('#kind','both');
+  await result('入力待ち');
+  await p.selectOption('#dys','yes');
+  await result('3年後');
+  await p.selectOption('#quality','local');
+  await result('個別判断');
+  await p.click('#btnOpenReset');
+  await p.waitForSelector('#answer:text("入力待ち")');
+  assert.equal(await p.inputValue('#size'),'');
+  for (const width of [390,1280]) {
+    await p.setViewportSize({width,height:844});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+});
 
 async function gas12(p,fill){
   await p.context().setOffline(true);

@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all eleven local tools without chart export', () => {
+test('portal includes all twelve local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,11);
+  assert.equal(files.length,12);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,8 +788,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),11);
-  for (const [term,app] of [['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
+  assert.equal(await p.locator('a.app-card').count(),12);
+  for (const [term,app] of [['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -2342,4 +2342,48 @@ check('meylon',async function guide12c(p,text,fill){
   assert.equal(await text('indication')==='動脈血の数値と警告を確認。',false);
   await fill('co','');assert.equal(await text('indication'),'');
   assert.ok(await p.locator('#maintenance').isVisible());
+});
+
+check('ldl', async function targets(p,text,fill) {
+  const choose = async values => {
+    for (const [key,value] of Object.entries(values))
+      await p.check('input[name="'+key+'"][value="'+value+'"]');
+  };
+  const additional = async values => {
+    for (const [key,value] of Object.entries(values))
+      await p.selectOption('#'+key,String(value));
+  };
+  await fill('age',70);
+  await choose({fh:0,cad:2,stroke:0,dm:1,ckd:0,pad:0,smoke:0});
+  await additional({other:0,acs:2,severe:0});
+  assert.deepEqual(await Promise.all(['target','acc','ut'].map(text)),['70','55','55']);
+  for (const val of [54,55,56,69,70,71]) {
+    await fill('ldl',val);
+    assert.equal(await text('accHit'),val<55?'達成':'未到達');
+    assert.equal(await text('targetHit'),val<70?'達成':'未到達');
+  }
+  await fill('ldl','');
+  assert.equal(await text('targetHit'),'');
+  await fill('ldl',-1);
+  assert.equal(await text('acc'),'—');
+  await fill('ldl',100);
+  await choose({cad:0,micro:0});
+  for(const [stroke,goal] of [[1,'70'],[2,'70'],[3,'120'],[4,'—'],[0,'120']]){
+    await choose({stroke});
+    assert.equal(await text('target'),goal);
+  }
+  await fill('age',50);
+  await additional({other:0,severe:0,cac:0,multi:0});
+  await choose({hf:0,psex:0,bpTx:1,stat:0});
+  await fill('tc',200); await fill('nowHDL',45); await fill('prBP',160); await fill('egfr',90);
+  assert.equal(await text('prValue'),'9.2%');
+  await fill('egfr',14);
+  assert.equal(await text('prValue'),'対象外');
+  await fill('egfr',90);
+  assert.equal(await text('prValue'),'9.2%');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('#btnOpenReset');
+  assert.equal(await text('target'),'—');
+  assert.equal(await p.inputValue('#age'),'');
+  assert.equal(await p.locator('input:checked').count(),0);
 });

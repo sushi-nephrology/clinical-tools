@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="app-title" content="LDLコレステロール管理目標">
+<meta name="app-categories" content="循環器,代謝,糖尿病">
+<meta name="app-description" content="久山町スコアとPREVENT-ASCVDの10年リスクを自動計算し、日本・ACC/AHA・UpToDateのLDL-C目標を比較。">
+<meta name="app-keywords" content="脂質異常症 動脈硬化 LDL-C HDL コレステロール FH 久山町 糖尿病 CKD PAD ACS 脳梗塞 JAS ACC AHA UpToDate PREVENT CAC">
+<meta name="app-updated" content="2026-12-31">
+<title>LDLコレステロール管理目標</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f9;color:#173349;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#113854;color:white}nav,main{max-width:980px;margin:auto;padding:18px}
+nav,.row,.pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+nav{padding-block:12px;font-size:14px}nav a{color:white;text-decoration:none}
+button{cursor:pointer;background:transparent;color:white;border:1px solid #88a6b9;border-radius:8px;padding:7px 14px}
+h1{font-size:clamp(20px,4vw,27px);margin:4px 0}p{margin:6px 0}small,.sub{display:block;color:#536d80;font-size:13px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;margin:18px 0;align-items:start}
+section,aside,details{background:white;border:1px solid #d9e4ec;border-radius:15px;padding:18px;margin-bottom:14px}
+h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+i{font:700 13px system-ui;background:#def2f1;color:#046865;border-radius:8px;padding:5px 8px}
+.row{padding:10px 0;border-top:1px solid #edf1f4;font-size:14px;font-weight:600}
+.pair>*{flex:1;min-width:0;font-weight:600;font-size:14px}
+#req{font-size:12px}.unit{display:flex;align-items:center;border:1px solid #c5d6e1;border-radius:9px;padding:0 10px;color:#526d80;font-size:12px;margin:5px 0;gap:4px}
+input[type=number]{min-width:0;width:100%;border:none;font:600 18px system-ui;padding:9px 0;color:#153952;background:transparent;outline:none}
+.unit:focus-within,.opts label:focus-within{outline:2px solid #158482}
+.opts{display:flex;flex-shrink:0;gap:4px}.opts label{position:relative;cursor:pointer}
+.opts input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:block;text-align:center;min-width:58px;padding:9px 10px;border:1px solid #cddbe5;border-radius:8px;color:#425d71;font-size:14px}
+.opts input:checked+span{background:#086e72;color:white;border-color:#086e72}
+aside{position:sticky;top:14px;padding:0;overflow:hidden}
+.hero{background:#103c56;color:white;padding:21px}.hero small{color:#bfeae6}
+#target{font-size:45px;line-height:1.45;letter-spacing:-1px;margin-right:8px}
+#label{color:#99ebe0;font-size:14px;font-weight:650}
+.info{padding:18px;font-size:14px;overflow-wrap:anywhere}
+#compare:not(:empty){padding:10px;background:#e4f5f1;color:#075f59;border-radius:8px;font-weight:650;margin-top:12px}
+#note:not(:empty){background:#fff4dc;color:#79500b;padding:10px;margin-top:10px;border-radius:8px}
+summary,a{color:#086675;cursor:pointer}details{font-size:14px}summary{font-weight:650}
+[hidden]{display:none!important}
+@media(max-width:740px){main{padding:12px}.layout{display:block;margin:12px 0}section{padding:14px}aside{position:static}.hero{padding:15px}.row{flex-wrap:wrap;gap:6px}.opts{margin-left:auto}.wide .opts{width:100%}.wide label{flex:1}.wide span{padding-inline:4px}.pair{gap:8px}.unit{padding-inline:7px}h1{font-size:19px}}
+
+nav,main{max-width:1080px}.layout{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+.row{flex-wrap:wrap}.opts{margin-left:auto}.wide .opts{width:100%}.wide label{flex:1}
+.extra{margin-top:14px;font-size:14px;font-weight:600}.extra small{font-weight:400}
+select{width:100%;padding:10px 7px;border:1px solid #b9cddb;background:white;border-radius:8px;font-size:16px;color:#153952;margin:5px 0}
+.hero{padding:18px 12px;background:linear-gradient(115deg,#113955,#095560)}
+.top,#reading{display:flex;align-items:center;justify-content:space-between;margin:0 7px;font-weight:650;font-size:17px}
+#reading{font-size:13px;color:#caf1eb;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;text-align:center}
+.cards>div+div{border-left:1px solid #ffffff35}
+.cards strong{font-size:14px}.cards small{font-size:11px}
+.cards b,#target{display:block;font:700 38px/1.45 system-ui;margin:3px 0}
+.cards span{display:block;font-size:12px;line-height:1.45;padding:0 3px}
+.cards em:not(:empty){display:inline-block;font:650 12px system-ui;border-radius:5px;margin-top:8px;padding:3px 9px}
+.ok{background:#c9f5e9;color:#075348}.over{background:#ffe7c2;color:#783d09}
+article{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #dfebef}article h2{font-size:14px;color:#096c71;margin:0 0 3px}
+.jump{display:none}hr{border:0;border-top:1px solid #d9e4ec;margin:16px 0}
+@media(max-width:850px){.layout{display:block}aside{position:static}.jump{display:block;text-align:center;margin:12px 0}.hero{padding:14px 6px}.cards strong{font-size:13px}.cards small{font-size:10px}.cards b,#target{font-size:33px}}
+@media(min-width:851px){aside{max-height:calc(100vh - 28px);overflow:auto}}
+.estimate,#prSummary{display:flex;gap:14px;align-items:center;border-radius:9px;background:#e6f5f3;color:#095d5e;padding:12px;margin:8px 0;font-size:14px}
+#prValue{font-size:22px;white-space:nowrap}#prSummary{font-weight:650;font-size:13px;padding:9px}
+#prInputs .pair{margin:10px 0}#prHint{margin-bottom:8px}
+#rstroke{display:block}
+#rstroke .opts{display:grid;grid-template-columns:minmax(0,1fr);margin:7px 0;gap:5px}
+#rstroke .opts span{text-align:left;padding:10px 8px 10px 32px;line-height:1.45;font-weight:500}
+#rstroke .opts input{opacity:1;width:16px;height:16px;left:9px;top:50%;transform:translateY(-50%);accent-color:#086e72}
+#rstroke .opts input:checked+span{color:#065b5b;background:#e4f6f4;font-weight:650}
+#rstroke small{font-weight:400}
+</style>
+<header><nav><a class="portal-back-link" href="../index.html">‹　臨床ツール</a><button id="btnOpenReset">入力をクリア</button></nav></header>
+<main>
+<h1>LDLコレステロール管理目標</h1>
+<div class="sub">日本動脈硬化学会（JAS）・ACC/AHA・UpToDate</div><small>ASCVD（atherosclerotic cardiovascular disease）＝動脈硬化性心血管疾患</small>
+<div class="layout">
+<form autocomplete="off">
+<section><h2><i>01</i>基本情報</h2>
+<div class="pair">
+<label>年齢<div class="unit"><input type="number" id="age" min="18" max="120" placeholder="年齢">歳</div></label>
+<label>現在のLDL-C<span id="req">（任意）</span><div class="unit"><input type="number" id="ldl" min="0.1" max="2000" step="any" placeholder="測定値">mg/dL</div></label>
+</div>
+<div id="family"></div>
+</section>
+<section id="history"><h2><i>02</i>既往歴・合併症</h2>
+<div id="disease"></div>
+
+</section>
+<section id="score" hidden><h2><i>03</i>久山町スコア</h2>
+<div class="pair">
+<label>収縮期血圧<div class="unit"><input id="bp" type="number" min="30" max="350" step="any">mmHg</div></label>
+<label>HDL-C<div class="unit"><input id="hdl" type="number" min="0.1" max="500" step="any">mg/dL</div></label>
+</div><div id="factors"></div><div id="baseline" hidden><label>治療前 LDL-C<div class="unit"><input type="number" id="pre" min="0.1" max="2000" step="any">mg/dL</div></label></div>
+<small>HDL-Cは治療前の値を使用してください。服薬中は基本情報に現在のLDL-Cを入力し、スコアには治療前のLDL-Cを使います。降圧薬服用中はリスクを過小評価する可能性があります。</small>
+</section>
+<section id="foreign" hidden><h2><i>米国</i>追加の判定項目</h2><div id="usa"></div></section>
+<section id="prPanel" hidden>
+<h2><i>米国</i>PREVENT-ASCVD</h2>
+<small>10年リスク・基本モデル（30〜79歳）</small>
+<div id="exclusion"></div>
+<div id="prInputs">
+<small id="prHint"></small>
+<div id="prsex"></div>
+<div class="pair">
+<label id="prPressure">収縮期血圧<div class="unit"><input type="number" id="prBP" min="90" max="200" step="any" placeholder="90〜200">mmHg</div></label>
+<label id="prHDL">現在のHDL-C<div class="unit"><input type="number" id="nowHDL" min="20" max="100" step="any" placeholder="20〜100">mg/dL</div></label>
+</div>
+<div class="pair">
+<label>総コレステロール<div class="unit"><input type="number" id="tc" min="130" max="320" step="any" placeholder="130〜320">mg/dL</div></label>
+<label>eGFR<div class="unit"><input type="number" id="egfr" min="15" max="140" step="any" placeholder="15〜140"></div></label>
+</div>
+<small>現在の検査値を入力してください。eGFRの単位は mL/min/1.73 m² です。</small>
+<div id="prmed"></div>
+</div>
+<div class="estimate" aria-live="polite"><strong id="prValue"></strong><span id="prText"></span></div>
+<small>米国集団に基づく推定値です。糖尿病などで個別の管理目標がある場合は、その目標を優先します。</small>
+</section>
+<a class="jump" href="#results">目標値の比較を見る ↓</a>
+</form>
+<aside aria-live="polite" id="results">
+<div class="hero"><div class="top">LDL-C 管理目標 <small>mg/dL 未満</small></div>
+<div id="reading"></div><div class="cards">
+<div><strong>日本 JAS</strong><small>2022 / FH 2025</small><b id="target">—</b><span id="targetState"></span><em id="targetHit"></em></div><div><strong>ACC/AHA</strong><small>2026</small><b id="acc">—</b><span id="accState"></span><em id="accHit"></em></div><div><strong>UpToDate</strong><small>2026年12月</small><b id="ut">—</b><span id="utState"></span><em id="utHit"></em></div>
+</div></div>
+<div class="info">
+<article><h2>日本 JAS</h2><div id="reason"></div><div id="compare" hidden></div><div id="note"></div></article>
+<article><h2>ACC/AHA</h2><div id="prSummary" hidden></div><div id="accWhy"></div></article>
+<article><h2>UpToDate</h2><div id="utWhy"></div></article>
+<small>達成状況は表示した数値との比較です。低下率や薬物療法の適否は含みません。</small></div>
+</aside>
+</div>
+<details><summary>判定基準・適用範囲・出典</summary>
+<p>日本の判定で用いる明らかなアテロームは、頭蓋内外動脈の狭窄が50%以上、または弓部大動脈粥腫の最大肥厚が4 mm以上の場合です。現在喫煙は毎日1本以上の習慣的喫煙で、過去喫煙は「なし」とします。</p>
+<p>一次予防で糖尿病・CKD・PADのいずれもない場合は、40〜79歳で久山町スコアを使用します。10年発症リスクが2%未満は低リスク、2%以上10%未満は中リスク、10%以上は高リスクです。</p>
+<p>成人FHヘテロ接合体は専用の指針を適用します。FH疑い・ホモ接合体、家族性Ⅲ型高脂血症は個別評価とします。80歳以上は本ツールでは自動判定を控えます。</p>
+<a href="https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/GL2022_s/jas_gl2022_3_230210.pdf#page=71" target="_blank" rel="noreferrer">動脈硬化性疾患予防ガイドライン2022年版（図3-1・3-2、表3-2・3-3）↗</a><br>
+<a href="https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/JAS_FH_GL2025.pdf#page=14" target="_blank" rel="noreferrer">成人家族性高コレステロール血症診療ガイドライン フォーカスアップデート2025（図12）↗</a>
+<hr>
+<p><b>米国基準とUpToDate</b>　臨床的ASCVDには動脈硬化性の冠動脈疾患、虚血性脳卒中、PADなどを含みます。主要イベントは直近12か月のACS、別の心筋梗塞、虚血性脳卒中、症候性PADの4区分です。2区分以上、または1区分と高リスク因子2つ以上で超高リスクとします。反復イベントは個別に確認してください。</p>
+<p>高リスク因子は65歳以上、糖尿病、現在喫煙、高血圧、心不全歴、冠血行再建歴、最大耐容量スタチンとエゼチミブの併用でもLDL-C 100 mg/dL以上です。直近のACSではUpToDateの早期強化方針を表示します。</p>
+<p>一次予防のACC/AHA欄では、CACの高度所見、重症高コレステロール血症、糖尿病などの個別推奨を優先します。PREVENTは米国集団に基づく推定値です。UpToDateは二次予防とCAC陽性例の解説を参照し、一般一次予防は原典確認としています。UpToDateは2026年12月に確認できた記載に基づき、自動更新はありません。</p>
+<p><b>PREVENT-ASCVD</b>　米国の10年基本モデルを端末内で計算します。年齢・性別・現在の総コレステロールとHDL-C・収縮期血圧・eGFR・糖尿病・現在喫煙・降圧薬・スタチンを使用します。BMIはこのモデルの計算には入りません。追加因子を含む拡張モデル、心不全・総CVDリスク、30年リスクは扱いません。</p>
+<p>本ツールでは30〜79歳で既知の心血管疾患、心不全、FH、重症高コレステロール血症、CAC陽性、維持透析を除いた場合に計算欄を表示します。リスク区分の境界は3%、5%、10%で、丸める前の値を使います。米国で開発されたモデルのため、日本人への適用には注意が必要です。</p>
+<a target="_blank" rel="noreferrer" href="https://professional.heart.org/en/guidelines-and-statements/prevent-calculator">AHA公式 PREVENT計算機 ↗</a> ・ <a target="_blank" rel="noreferrer" href="https://pubmed.ncbi.nlm.nih.gov/37947085/">Khanらの原著 ↗</a><br>
+<a target="_blank" rel="noreferrer" href="https://www.jacc.org/doi/10.1016/j.jacc.2025.11.016">ACC/AHA 2026 脂質異常症ガイドライン ↗</a><br>
+<a target="_blank" rel="noreferrer" href="https://www.uptodate.com/contents/management-of-low-density-lipoprotein-cholesterol-ldl-c-in-the-secondary-prevention-of-cardiovascular-disease">UpToDate 二次予防・冠動脈石灰化 ↗</a><br>
+<a target="_blank" rel="noreferrer" href="https://www.uptodate.com/contents/low-density-lipoprotein-cholesterol-lowering-therapy-in-the-primary-prevention-of-cardiovascular-disease">UpToDate 一次予防 ↗</a>
+</details>
+<small>医療者向けの判断補助です。目標は到達努力目標であり、患者の状態を踏まえて個別に判断してください。入力内容はアプリに保存・送信されません。</small>
+</main>
+<script>
+const $=id=>document.getElementById(id), form=document.querySelector('form');
+const questions={};
+function ask(group,id,title,options=['なし','あり']){
+ questions[id]=title;
+ $(group).insertAdjacentHTML('beforeend','<div class="row '+(options.length>2?'wide':'')+'" id="r'+id+'" role="group" aria-label="'+title+'"><span>'+title+'</span><div class="opts">'+options.map((o,i)=>'<label><input type="radio" name="'+id+'" value="'+i+'"><span>'+o+'</span></label>').join('')+'</div></div>')
+}
+ask('family','fh','家族性脂質異常症',['なし','FHヘテロ','その他・疑い']);
+$('family').insertAdjacentHTML('beforeend','<small>「その他・疑い」はFHホモ接合体、家族性Ⅲ型高脂血症、FH疑いなど。</small>');
+ask('disease','cad','冠動脈疾患',['なし','あり（非ACS）','ACS歴あり']);
+$('rcad').insertAdjacentHTML('afterend','<small>ACS＝急性冠症候群（心筋梗塞・不安定狭心症など）</small>');
+ask('disease','stroke','脳梗塞の既往',['なし','アテローム血栓性脳梗塞','その他の脳梗塞（明らかなアテロームあり）','その他の脳梗塞（明らかなアテロームなし）','病型不明（脳梗塞の既往あり）']);
+$('rstroke').insertAdjacentHTML('beforeend','<small>明らかなアテロームとは、頭蓋内外動脈の狭窄が50%以上、または弓部大動脈粥腫の最大肥厚が4 mm以上の場合です。</small>');
+ask('disease','dm','糖尿病');
+ask('disease','ckd','慢性腎臓病（CKD）');
+ask('disease','pad','末梢動脈疾患（PAD）');
+ask('disease','micro','糖尿病性細小血管症');
+
+$('rmicro').querySelector('span').innerHTML+=' <small>網膜症・腎症・神経障害</small>';
+ask('disease','smoke','現在喫煙（過去はなし）');
+ask('factors','sex','性別',['女性','男性']);
+ask('factors','igt','耐糖能異常');
+ask('factors','treated','脂質低下薬の使用');
+// US risk factors are read only when relevant. Never infer negative history from a blank field.
+function extra(id,title,choices=['なし','あり'],hint=''){
+ const block=document.createElement('div');
+ block.id='r'+id;block.className='extra';
+ block.innerHTML='<label>'+title+'<select id="'+id+'"><option value="">選択してください</option>'+choices.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label>'+(hint?'<small>'+hint+'</small>':'');
+ $('usa').append(block)
+}
+extra('other','その他の臨床的ASCVD',['なし','あり'],'冠動脈疾患・脳梗塞・PADは上の回答を反映します。ここでは動脈硬化性のTIA、大動脈瘤、動脈血行再建歴などを確認します。');
+extra('acs','ACSと心筋梗塞の内訳',['12か月超前のACSのみ（梗塞なし）','直近12か月のACS（同一の梗塞を含む）','12か月超前の心筋梗塞のみ','直近12か月のACS＋別の心筋梗塞'],'同一の心筋梗塞とACSは二重に数えません。');
+extra('sym','PADの症状',['無症候性','症候性']);
+extra('risk','追加の高リスク因子の数',['なし','1つ','2つ以上'],'高血圧、心不全歴、PCIまたはCABG歴、最大耐容量スタチン＋エゼチミブでもLDL-C ≥100 mg/dLの4項目。年齢・糖尿病・喫煙は自動加算します。');
+extra('kidney','CKDの病期',['G1〜2','G3〜5（透析なし）','維持透析']);
+extra('severe','未治療時の重症高コレステロール血症',['該当なし','該当あり','不明'],'LDL-C ≥190 mg/dLなど。二次性の原因を除外して判断してください。');
+extra('cac','冠動脈石灰化（CACスコア）',['未測定・所見なし','1〜99','100〜299','300〜999','1000以上','軽度（非心臓CTで偶然指摘）']);
+extra('pct','CACの標準化パーセンタイル',['75未満','75以上','不明']);
+extra('eligible','CAC推奨の対象年齢',['女性・45歳未満','男性・40歳以上']);
+extra('plus','FH以外の追加ASCVD危険因子');
+extra('multi','糖尿病に加えて複数のASCVD危険因子',undefined,'高血圧、喫煙などの併存を臨床的に評価してください。');
+extra('range','治療前のLDL-Cは70〜189 mg/dLか',['範囲外・不明','範囲内']);
+// Khan et al., PREVENT-ASCVD, sex-specific 10-year base model.
+// Coefficients follow the term order below. Lipid inputs in mg/dL.
+function prevent10(male,age,tc,hdl,sbp,egfr,dm,smoke,bpTx,statin){
+ const a=(age-55)/10,n=(tc-hdl)*.02586-3.5,h=(hdl*.02586-1.3)/.3;
+ const low=(Math.min(sbp,110)-110)/20,b=(Math.max(sbp,110)-130)/20;
+ const g=(60-Math.min(egfr,60))/15,u=(90-Math.max(egfr,60))/15;
+ const terms=[1,a,n,h,low,b,dm,smoke,g,u,bpTx,statin,bpTx*b,statin*n,a*n,a*h,a*b,a*dm,a*smoke,a*g];
+ const coef=male?
+ [-3.500655,.7099847,.1658663,-.1144285,-.2837212,.3239977,.7189597,.3956973,.3690075,.0203619,.2036522,-.0865581,-.0322916,.114563,-.0300005,.0232747,-.0927024,-.2018525,-.0970527,-.1217081]:
+ [-3.819975,.719883,.1176967,-.151185,-.0835358,.3592852,.8348585,.4831078,.4864619,.0397779,.2265309,-.0592374,-.0395762,.0844423,-.0567839,.0325692,-.1035985,-.2417542,-.0791142,-.1671492];
+ const logit=terms.reduce((sum,t,i)=>sum+t*coef[i],0);
+ return 100/(1+Math.exp(-logit))
+}
+ask('exclusion','hf','心不全の既往');
+ask('prsex','psex','性別',['女性','男性']);
+ask('prmed','bpTx','降圧薬の使用');
+ask('prmed','stat','スタチンの使用');
+function classify(p){return p>=10?'高リスク':p>=5?'中リスク':p>=3?'境界リスク':'低リスク'}
+function formatRisk(p){
+ const short=+p.toFixed(1);
+ return classify(short)===classify(p)?short.toFixed(1)+'%':short+'%未満'
+}
+function refreshPrevent(v,age,scoring){
+ const panel=$('prPanel'),summary=$('prSummary');
+ summary.hidden=true;summary.textContent='';
+ const eligible=age>=30&&age<=79&&Number.isInteger(age)&&v.fh===0&&v.cad===0&&v.stroke===0&&v.pad===0&&
+ v.dm!==undefined&&v.ckd!==undefined&&$('other').value==='0'&&$('cac').value==='0'&&$('severe').value==='0'&&
+ (!v.ckd||['0','1'].includes($('kidney').value));
+ panel.hidden=!eligible;
+ if(!eligible)return {message:'PREVENTの適用条件と追加項目を確認してください。'};
+ $('prInputs').hidden=v.hf!==0;
+ const reuse= scoring&&v.treated===0;
+ $('prsex').hidden=$('prPressure').hidden=scoring;
+ $('prHDL').hidden=$('rstat').hidden=reuse;
+ $('prHint').textContent=scoring?'年齢・糖尿病・喫煙と、上の性別・収縮期血圧'+(reuse?'・HDL-C':'')+'を反映します。':'年齢・糖尿病・喫煙は上の入力を反映します。';
+ const prompt=(message,blocked=false)=>{
+  $('prValue').textContent=blocked?'対象外':'—';
+  $('prText').textContent=message;
+  return {message,blocked}
+ };
+ if(v.hf===1)return prompt('心不全の既往がある場合は適用しません。',true);
+ if(v.hf!==0)return prompt('心不全の既往を選択してください。');
+ if(scoring&&v.treated===undefined)return prompt('久山町スコア欄の脂質低下薬の使用を選択してください。');
+ const sex=scoring?v.sex:v.psex,stat=reuse?0:v.stat;
+ const missing=[[sex,'性別'],[v.smoke,'現在喫煙'],[v.bpTx,'降圧薬の使用'],[stat,'スタチンの使用']].filter(x=>x[0]===undefined);
+ const fields=[[scoring?'bp':'prBP','収縮期血圧',90,200],['tc','総コレステロール',130,320],[reuse?'hdl':'nowHDL','現在のHDL-C',20,100],['egfr','eGFR',15,140]];
+ const values=[];
+ for(const [id,name,min,max] of fields){
+  const el=$(id),num=el.valueAsNumber;
+  if(el.validity.badInput||el.value!==''&&(!el.validity.valid||num<min||num>max))return prompt(name+'の計算範囲は'+min+'〜'+max+'です。値と単位を確認してください。',true);
+  if(el.value==='')missing.push([null,name]);
+  values.push(num)
+ }
+ if(missing.length)return prompt('未入力　'+missing.map(x=>x[1]).join('、'));
+ const [bp,tc,hdl,gfr]=values;
+ const risk=prevent10(sex,age,tc,hdl,bp,gfr,v.dm,v.smoke,v.bpTx,stat);
+ $('prValue').textContent=formatRisk(risk);
+ $('prText').textContent=classify(risk)+' ・ 10年間の発症リスク';
+ summary.hidden=false;
+ summary.textContent='PREVENT-ASCVD 10年　'+formatRisk(risk)+'　'+classify(risk);
+ return {risk}
+}
+function paint(key,n,status,reason,current){
+ $(key).textContent=n||'—';
+ $(key+'State').textContent=status;
+ $(key+'Why').textContent=reason;
+ const tag=$(key+'Hit');
+ tag.textContent=n&&current?(current<n?'達成':'未到達'):'';
+ tag.className=tag.textContent?(current<n?'ok':'over'):'';
+}
+function international(v,age,current,scoring,base){
+ const used=new Set();
+ $('prPanel').hidden=$('prSummary').hidden=true;
+ $('prValue').textContent=$('prSummary').textContent='';
+
+ function field(k){
+  used.add(k);
+  return $(k).value===''||!$(k).validity.valid?null:+$(k).value
+ }
+ function draw(acc,ut=acc){
+  for(const el of $('usa').children){
+   el.hidden=!used.has(el.id.slice(1));
+   if(el.hidden)el.querySelector('input,select').value=''
+  }
+  $('foreign').hidden=!used.size;
+  paint('acc',...acc,current);paint('ut',...ut,current)
+ }
+ const waiting=[0,'入力待ち','米国基準の追加項目を選択してください。'];
+ const individual=msg=>[0,'個別評価',msg];
+ const original=[0,'原典確認','一般一次予防の独自目標は確認できていません。ACC/AHAの値は転用していません。'];
+ if(!age&&$('age').validity.valid)return draw([0,"入力待ち","年齢を入力してください。"]);
+ if(!age||!$('age').validity.valid||v.fh===2)return draw(individual('本ツールの自動比較は18〜79歳で、FH疑い・ホモ接合体などは除きます。'));
+ if(!$('ldl').validity.valid)return draw([0,'入力確認','現在のLDL-Cを確認してください。']);
+ if(['fh','cad','stroke','dm','pad'].some(k=>v[k]===undefined))return draw([0,'入力待ち','家族性脂質異常症、冠動脈疾患、脳梗塞の既往、糖尿病、PADを選択してください。']);
+ const other=field('other'),acs=v.cad===2?field('acs'):0,sym=v.pad?field('sym'):0;
+ if([other,acs,sym].includes(null))return draw(waiting);
+ const clinical=v.cad||v.stroke||v.pad||other;
+ const events=Number(acs>0)+Number(acs===3)+Number(v.stroke>0)+sym;
+ const knownBase=scoring&&v.treated!==undefined&&base>0&&(!v.treated||$('pre').validity.valid);
+ if(scoring&&v.treated===1&&!$('pre').validity.valid)return draw([0,'入力確認','治療前LDL-Cの入力を確認してください。']);
+ const severe=knownBase&&base>=190?1:field('severe');
+ const kidney=v.ckd?field('kidney'):0;
+ if(clinical){
+  const auto=Number(age>=65)+v.dm+(v.smoke||0);
+  const more=events===1&&auto<2?field('risk'):0;
+  if(events===1&&(more===null||v.smoke===undefined&&auto+more<2))return draw([0,'入力待ち','現在喫煙と追加の高リスク因子を確認してください。']);
+  const high=events>=2||events===1&&auto+more>=2;
+  const why='主要イベント '+events+'区分'+(events===1?'、高リスク因子 '+(auto+more)+'項目'+(more===2||auto>=2||v.smoke===undefined?'以上':''):'')+'。';
+  const standard=high?[55,'超高リスク',why]:[70,'二次予防',why+'さらに55未満も検討可能です。'];
+  const ut=acs===1||acs===3?[55,'直近のACS','直近12か月のACSでは早期に55未満を目指す方針です。']:standard;
+  let acc=standard;
+  if(v.ckd===undefined||kidney===null)acc=[0,'入力待ち','CKDと病期を確認してください。'];
+  else if(kidney===2)acc=individual('維持透析中の治療は個別判断です。');
+  else if(!high){
+   if(kidney===1||severe===1)acc=[55,'二次予防',kidney===1?'臨床的ASCVDにCKD G3以上を合併。':'臨床的ASCVDと重症高コレステロール血症の合併。'];
+   else if(severe===2)acc=individual('重症高コレステロール血症の有無により55または70未満です。');
+   else if(severe===null||kidney===null||v.ckd===undefined)acc=[0,'入力待ち','CKDと未治療時の重症高コレステロール血症を確認してください。'];
+  }
+  return draw(acc,ut)
+ }
+ const cac=field('cac');
+ if(cac===null)return draw(waiting);
+ const ut=cac?[70,'冠動脈石灰化','CAC陽性の一般的な目標です。'+(cac===3||cac===4?'300以上では55未満も妥当です。':'')]:original;
+ const pct=cac===1?field('pct'):0;
+ const eligible=cac&&age>=40&&age<45?(scoring?v.sex:field('eligible')):Number(age>=45);
+ if(severe===null||v.ckd===undefined||kidney===null)return draw([0,'入力待ち','CKD・病期と未治療時の重症高コレステロール血症を確認してください。'],ut);
+ if(kidney===2||severe===2)return draw(individual('維持透析中または重症高コレステロール血症の有無が不明です。'),ut);
+ if(cac&&!eligible)return draw(individual('CAC基準は男性40歳以上・女性45歳以上です。性別・年齢を確認してください。'),ut);
+ if(cac===4)return draw([55,'CAC ≥1000','高度の冠動脈石灰化があります。'],ut);
+ if(cac===2||cac===3||pct===1)return draw([70,'冠動脈石灰化','CAC 100以上または75パーセンタイル以上。'+(cac===3?'55未満への強化も検討可能です。':'')],ut);
+ if(severe){
+  const plus=v.fh||v.dm||cac||kidney||field('plus');
+  if(plus===null)return draw(waiting,ut);
+  return draw([plus?70:100,'重症高LDL-C',plus?'FH、追加危険因子またはCACを伴います。':'FH・追加危険因子・CACの合併なし。'],ut)
+ }
+ if(v.fh)return draw(individual('FHではPREVENTを用いず、専門的に評価してください。'),ut);
+ const estimate=cac?{}:refreshPrevent(v,age,scoring);
+ if(v.dm){
+  if(age<40||age>75)return draw(individual('糖尿病の自動判定は40〜75歳です。'),ut);
+  const multi=field('multi');
+  if(multi===null)return draw(waiting,ut);
+  if(multi)return draw([70,'糖尿病 · 強化考慮','複数の危険因子があり、通常の100未満からの強化を考慮します。'],ut);
+ }
+ if(pct===null||pct===2)return draw(pct===null?waiting:individual('CAC 1〜99では75パーセンタイルを境に100未満と70未満に分かれます。'),ut);
+ if(cac)return draw([100,'軽度の石灰化','軽度のCACに対する目標です。'],ut);
+ if(v.dm)return draw([100,'糖尿病','40〜75歳の糖尿病に対する基本目標です。'],ut);
+ if(age<30)return draw(individual('PREVENTの対象は30〜79歳です。'),ut);
+ const range=knownBase?Number(base>=70&&base<190):field('range');
+ if(range===null)return draw(waiting,ut);
+ if(!range)return draw(individual('治療前LDL-C 70〜189 mg/dLの範囲を確認してください。'),ut);
+ const risk=estimate.risk;
+ if(risk===undefined)return draw([0,estimate.blocked?'個別評価':'入力待ち',estimate.message],ut);
+ const msg=kidney?'CKD G3以上ではリスク値とは別に薬物療法の適応を評価してください。':'';
+ return draw(risk>=10?[70,'高リスク',msg+'10年リスクが10%以上です。']:risk>=3?[100,classify(risk),msg+'脂質低下療法を行う場合の目標です。']:[0,'低リスク',msg+'一律の数値を示さず、長期リスクや危険因子を確認します。'],ut)
+}
+
+function update(){
+ const v=Object.fromEntries([...new FormData(form)].map(([k,x])=>[k,+x]));
+ const age=+$('age').value,ldl=+$('ldl').value,bp=+$('bp').value,hdl=+$('hdl').value;
+ const jasStroke=v.stroke===1||v.stroke===2;
+ const strokeName=v.stroke===1?'アテローム血栓性脳梗塞':'明らかなアテロームを伴う脳梗塞';
+ const sec=!!v.cad||jasStroke, primary=v.cad===0&&(v.stroke===0||v.stroke===3);
+ const general=v.fh===0, basic=primary&&general, diabetic=basic&&v.dm===1;
+ const scoring=basic&&v.dm===0&&v.ckd===0&&v.pad===0;
+ const active={fh:true,cad:v.fh!==2,stroke:v.fh!==2,dm:general,ckd:general&&!sec,pad:general&&!sec,micro:diabetic,smoke:diabetic||scoring,sex:scoring,igt:scoring,treated:scoring};
+ for(const k in active){
+  const row=$('r'+k);row.hidden=!active[k]&&!(v.fh!==2&&["dm","ckd","pad","smoke"].includes(k));
+  if(row.hidden)row.querySelectorAll('input').forEach(x=>x.checked=false)
+ }
+ $('history').hidden=v.fh===2;
+ $('score').hidden=!scoring;
+ const treated=scoring&&v.treated===1;
+ $('baseline').hidden=!treated;
+ const base=treated?+$('pre').value:ldl;
+ $('req').textContent=scoring&&!treated?'（必須）':'（任意）';
+ $('reading').textContent=ldl&&$('ldl').validity.valid?'現在値 '+ldl+' mg/dL':'';
+ international(v,age,ldl,scoring,base);
+ function show(n,label,reason,strict=0){
+  $('target').textContent=n||'—';
+  $('targetState').textContent=label.replace('一次予防 · ','').replace('二次予防 · 厳格目標を考慮','厳格目標を考慮')||'入力待ち';
+  $('targetHit').textContent=n&&ldl?(ldl<n?'達成':'未到達'):'';
+  $('targetHit').className=ldl<n?'ok':'over';
+  $('reason').textContent=(n?label+'。':'')+(n&&v.stroke===3?'明らかなアテロームを伴わないその他の脳梗塞は、日本の二次予防の判定に含めません。':'')+reason+(strict?' 通常の目標は'+strict+' mg/dL未満です。':'');
+  $('compare').textContent=n&&ldl?'入力値 '+ldl+' mg/dL ｜ '+(strict?'厳格目標':'目標')+(ldl<n?'を達成':'に未到達'):'';
+  $('note').textContent=[Math.max(ldl,base)>=180&&general?'LDL-C 180 mg/dL以上です。FHの可能性を確認してください。':'',age>=75&&n?'高齢者ではフレイルや併存疾患を考慮し、目標を個別に検討してください。':''].filter(Boolean).join(' ');
+ }
+ const wait=s=>show(0,'',s),stop=s=>show(0,'個別評価',s);
+ if(v.fh===2)return stop('一般の判定表は適用せず、専門医に相談してください。');
+ if(!$('age').validity.valid||age>=80)return stop('年齢を確認してください。自動判定の対象は18〜79歳です。');
+ if(!$('ldl').validity.valid)return wait('LDL-Cの入力値と単位を確認してください。');
+ if(!age)return wait('年齢を入力し、家族性脂質異常症と既往歴を選択してください。');
+ if(v.stroke===4&&(!v.cad||(general&&v.cad===1&&v.dm===0)))return stop('脳梗塞の病型と明らかなアテロームの有無により日本の管理目標が変わるため、画像所見や診療記録を確認してください。');
+ if(scoring&&age<40)return stop('40歳未満には久山町スコアを適用できません。');
+ const missing=Object.keys(active).filter(k=>active[k]&&v[k]===undefined);
+ if(missing.length)return wait('「'+questions[missing[0]]+'」を選択してください。');
+ if(v.fh===1)return show(sec?70:100,(sec?'二次':'一次')+'予防 · FHヘテロ接合体','成人FHの専用指針を適用。'+(sec?(v.cad?'冠動脈疾患':strokeName)+'の既往あり。':'日本の二次予防基準には該当しません。'));
+ if(sec){
+  const plus=[v.cad===2&&'急性冠症候群',v.dm&&'糖尿病',v.cad&&jasStroke&&'冠動脈疾患と'+strokeName+'の合併'].filter(Boolean);
+  return plus.length?show(70,'二次予防 · 厳格目標を考慮',plus.join('、')+'のため、より厳格な管理を考慮します。',100):show(100,'二次予防',(v.cad?'冠動脈疾患':strokeName)+'の既往があります。')
+ }
+ if(!scoring){
+  const plus=[v.pad&&'PAD',v.micro&&'細小血管症',v.smoke&&'現在喫煙'].filter(Boolean);
+  if(v.dm&&plus.length)return show(100,'一次予防 · 厳格目標を考慮','糖尿病に加え、'+plus.join('、')+'があるため、厳格な管理を考慮します。',120);
+  return show(120,'一次予防 · 高リスク',[v.dm&&'糖尿病',v.ckd&&'CKD',v.pad&&'PAD'].filter(Boolean).join('・')+'があるため高リスクです。')
+ }
+ if(!bp||!hdl||!base||(treated&&!$('pre').validity.valid)||!$('bp').validity.valid||!$('hdl').validity.valid)return wait('治療前のLDL-C、収縮期血圧、HDL-Cの数値を確認してください。');
+ const points=[7*v.sex,[120,130,140,160].filter(t=>bp>=t).length,v.igt,[120,140,160].filter(t=>base>=t).length,hdl<40?2:hdl<60?1:0,v.smoke*2];
+ const total=points.reduce((a,b)=>a+b),decade=Math.floor(age/10);
+ const level=+(total>=[13,8,2,0][decade-4]) + +(total>=[Infinity,19,13,8][decade-4]);
+ show([160,140,120][level],'一次予防 · '+'低中高'[level]+'リスク','久山町スコア '+total+'点（'+decade+'0歳代）。10年発症リスクは'+['2%未満','2%以上10%未満','10%以上'][level]+'。 '+['性別','血圧','耐糖能','LDL-C','HDL-C','喫煙'].map((s,i)=>s+points[i]+'点').join('、')+'。')
+}
+form.oninput=e=>{
+ if(e.target.name==='treated'){
+  $('nowHDL').value='';
+  $('rstat').querySelectorAll('input').forEach(el=>el.checked=false);
+ }
+ if(['fh','cad','stroke','pad','dm','ckd'].includes(e.target.name)){
+  $('prPanel').querySelectorAll('input').forEach(el=>{if(el.type==='radio')el.checked=false;else el.value=''});
+ }
+ if(e.target.id==='cac')$('pct').value='';
+ if(e.target.name==='treated'||e.target.name==='dm'||e.target.name==='ckd'||e.target.name==='pad'||e.target.name==='cad'||e.target.name==='stroke'||e.target.name==='fh')$('pre').value='';
+
+ if(['fh','cad','stroke','pad','dm','ckd'].includes(e.target.name)){
+  $('usa').querySelectorAll('select,input').forEach(x=>x.value='');
+ }
+ update()
+};form.onsubmit=e=>e.preventDefault();
+$('btnOpenReset').onclick=()=>{form.reset();update();$('age').focus()};
+window.onpageshow=()=>{form.reset();update()};update()
+</script>
+</html>

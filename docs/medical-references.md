@@ -248,3 +248,11 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 
 ## 第12F弾（2026-12-31）
 - 第12B弾掲載のUpToDate「Dosing and administration of bicarbonate therapy」参照。換気が十分な重症成人での8.4%の初回例（100 mEqまたは1〜2 mEq/kg、1〜2分）と再検（30〜60分）を一段落に統合。国内メイロン7%・8.4%の電子添文14.3.3はともに緩徐な静注を指示。7%への急速投与の外挿はしない。計算例は変更なし。独立した医師・薬剤師の確認待ち。
+
+## LDLコレステロール管理目標（2026-12-31 照合）
+
+- 新規。18〜79歳を自動比較の対象とし、FH疑い・ホモ接合体、家族性III型高脂血症などは個別評価。妊娠・特殊病態の治療判断や処方は対象外。明示した数値未満を達成とし、薬物療法の適否・低下率は評価しない。
+- [JAS 2022 図3-1・3-2、表3-2・3-3](https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/GL2022_s/jas_gl2022_3_230210.pdf#page=71) と [成人FH 2025 図12](https://www.j-athero.org/jp/wp-content/uploads/publications/pdf/JAS_FH_GL2025.pdf#page=14)。久山町スコアは40〜79歳。脳梗塞の病型・アテローム所見を区別する。厳格目標の考慮と通常値を併記。
+- [ACC/AHA 2026](https://www.jacc.org/doi/10.1016/j.jacc.2025.11.016) の成人一次・二次予防、糖尿病、CKD、重症高LDL-C、冠動脈石灰化の各推奨。[PREVENT原著](https://pubmed.ncbi.nlm.nih.gov/37947085/) のASCVD 10年基本モデル。30〜79歳、未丸めで3・5・10%を区分、原則小数1桁表示。日本への外挿・反復イベントや複数の適用条件は臨床判断が必要。
+- [UpToDate 二次予防](https://www.uptodate.com/contents/management-of-low-density-lipoprotein-cholesterol-ldl-c-in-the-secondary-prevention-of-cardiovascular-disease) の目標選択、ACS、CACを参照。軽度CACでも70 mg/dL未満を選好する点が米国指針と異なる。一般一次予防は数値未確認のため原典参照。自動更新なし。
+- 架空例。70歳、心筋梗塞歴、糖尿病、LDL-C 65 mg/dLでは日本の厳格目標70未満を達成し、米国の超高リスク55未満は未達。[検算例](https://martingmayer.com/preventr/) の50歳女性、降圧薬使用、SBP 160、TC 200、HDL-C 45、糖尿病、非喫煙、スタチンなし、eGFR 90で10年ASCVD 9.2%。独立した医師の全分岐レビューは未確認。

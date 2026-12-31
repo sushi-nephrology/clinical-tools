@@ -37,7 +37,7 @@ aside{position:sticky;top:16px;min-width:0}
 [hidden]{display:none}
 @media(max-width:740px){main{display:block;padding:12px}section,details{padding:15px}aside{position:static;margin-top:16px}select,input{font-size:16px}nav{padding:15px}}
 </style>
-<header><nav><a href="../index.html">‹ 臨床ツール一覧</a><h1>大腸ポリープ切除後の次回内視鏡</h1></nav></header>
+<header><nav><a class="portal-back-link" href="../index.html">‹ 臨床ツール一覧</a><h1>大腸ポリープ切除後の次回内視鏡</h1></nav></header>
 <main>
 <form id="form" autocomplete="off" novalidate>
 <section>
@@ -79,7 +79,7 @@ aside{position:sticky;top:16px;min-width:0}
 <label id="serrated" hidden>SSLの異型（dysplasia）
 <select id="dys"><option value="">選択してください</option><option value="no">なし</option><option value="yes">あり</option><option value="unknown">不明</option></select></label>
 </section>
-<div class="row"><button>推奨時期を確認</button><button type="reset">リセット</button></div>
+<div class="row"><button>推奨時期を確認</button><button id="btnOpenReset" type="reset">リセット</button></div>
 </form>
 <aside>
 <section id="result" aria-live="polite" tabindex="-1">

@@ -2225,84 +2225,62 @@ check('vasopressin',async function twoAmp11(p,text,fill){
   assert.equal(await p.inputValue('#current'),'');
 });
 
-async function gas12(p,fill,product='seven20'){
+
+async function gas12(p,fill){
   await p.context().setOffline(true);
   for(const [id,x] of Object.entries({kg:60,be:-10,ph:7.30,co:31,hc:15}))await fill(id,x);
-  for(const [id,x] of Object.entries({sample:'a',cause:'loss',product,method:'half'}))await p.selectOption('#'+id,x);
-  await p.check('#review');
+  for(const [id,x] of Object.entries({sample:'a',cause:'loss'}))await p.selectOption('#'+id,x);
 }
 check('meylon',async function measured12(p,text,fill){
-  assert.equal(await text('stage'),'');
   await gas12(p,fill);
   assert.match(await text('estimate'),/120 mEq/);
   assert.doesNotMatch(await p.locator('section').first().innerText(),/予測PaCO₂|28.5〜32.5/);
-  assert.match(await text('stage'),/60 mEq.*72.03 mL/);
-  assert.match(await text('stage'),/3容器分.*12.03 mL/);
-  assert.match(await text('stage'),/1379.4 mg.*3.506 g/);
+  await p.click('#loads summary');
   await fill('amount',20);
   assert.match(await text('sodium'),/16.66 mEq.*383 mg.*0.974 g/);
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.selectOption('#product','eight250');
-  assert.equal(await text('sodium'),'');
-  assert.equal(await text('stage'),'');
-  await p.check('#review');
-  assert.match(await text('stage'),/8.4% 原液 60 mL/);
+  assert.match(await text('sodium'),/8.4% 20 mL.*20 mEq/);
   await fill('amount',250);
+  assert.match(await text('sodium'),/208.25 mEq/);
   assert.match(await text('sodium'),/250 mEq.*14.61 g/);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const x of ['','1e3','-1','1000.01','0.001']){
+    await fill('amount',x);assert.doesNotMatch(await text('sodium'),/食塩相当/);
+  }
   await p.click('#btnOpenReset');
-  for(const id of ['product','kg','ph','co','hc','be','amount','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
-  for(const id of ['stage','sodium','plan','alerts'])assert.equal(await text(id),'');
+  for(const id of ['kg','ph','co','hc','be','amount','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
+  for(const id of ['sodium','alerts'])assert.equal(await text(id),'');
 });
 check('meylon',async function hold12(p,text,fill){
   await gas12(p,fill);
   for(const [id,x,ok] of [['be',10,-10],['be','',-10],['kg','1e2',60],['kg',0,60],['kg',300.01,60],['ph',7.35,7.30],['ph','',7.30],['co',32.51,31],['co',28.49,31],['hc',22,15],['hc','.',15],['be',-30,-10]]){
     await fill(id,x);
-    assert.ok(!await p.isChecked('#review'));
     if(id==='be'&&x==='')assert.match(await text('estimate'),/SBE推定/);
-    await p.check('#review');
-    assert.equal(await text('stage'),'');
+    else if(x!=='')assert.ok(await text('alerts'));
     await fill(id,ok);
-    await p.check('#review');
-    assert.match(await text('stage'),/60 mEq/);
+    assert.equal(await text('alerts'),'');
   }
-  for(const co of [28.5,32.5]){
-    await fill('co',co);await p.check('#review');assert.match(await text('stage'),/60 mEq/);
-  }
-  await p.selectOption('#sample','v');await p.check('#review');
-  assert.equal(await p.locator('#gas').count(),0);assert.equal(await text('stage'),'');
+  for(const co of [28.5,32.5]){await fill('co',co);assert.equal(await text('alerts'),'');}
+  await p.selectOption('#sample','v');assert.match(await text('alerts'),/静脈血/);
   await p.selectOption('#sample','a');
   for(const cause of ['aki','renal','special','lactic','other','']){
-    await p.selectOption('#cause',cause);await p.check('#review');assert.equal(await text('stage'),'');
+    await p.selectOption('#cause',cause);assert.equal(!!await text('reason'),!!cause);
   }
-  await p.selectOption('#cause','aki');
   for(const [id,x] of Object.entries({be:20,co:20,hc:7.5,ph:7.2}))await fill(id,x);
-  await p.click('#neg');await p.check('#review');
-  assert.match(await text('alerts'),/重症/);assert.match(await text('stage'),/120 mEq/);
-  await fill('ph',7.201);await p.check('#review');assert.equal(await text('stage'),'');
+  await p.click('#neg');assert.match(await text('alerts'),/重症/);assert.match(await text('estimate'),/240 mEq/);
+  await fill('ph',7.201);assert.doesNotMatch(await text('alerts'),/重症/);
 });
 check('meylon',async function dilution12(p,text,fill){
-  await gas12(p,fill,'eight20');
-  await p.click('#pump summary');
-  await fill('draw',60);await fill('total',300);await fill('minutes',120);
-  assert.match(await text('plan'),/240 mL.*\n.*150 mL\/h.*\n.*0.5 mEq\/kg/);
-  await fill('minutes',40);
-  assert.match(await text('plan'),/450 mL\/h/);
-  for(const [id,x,ok] of [['minutes',39,40],['minutes',0,40],['minutes','4e1',40],['minutes','',40],['total',60,300],['total',50,300],['draw',60.01,60]]){
-    await fill(id,x);assert.match(await text('plan'),/保留/);
-    assert.doesNotMatch(await text('plan'),/今回の照合/);
-    await fill(id,ok);
-  }
-  await fill('kg',55);
-  assert.ok(await p.isHidden('#pump'));
-  assert.equal(await text('plan'),'');
-  assert.equal(await p.inputValue('#draw'),'');
-  await p.selectOption('#product','seven250');await fill('amount',250);
-  assert.match(await text('sodium'),/208.25 mEq/);
-  for(const x of ['','1e3','-1','1000.01','0.001']){
-    await fill('amount',x);assert.doesNotMatch(await text('sodium'),/食塩相当/);
+  assert.equal(await p.locator('#step2 table').count(),2);
+  assert.equal(await p.locator('#step2 #stock tr').count(),4);
+  assert.deepEqual(await p.locator('#stock tr').first().locator('td').allTextContents(),['7% 20 mL','16.66','383','0.97']);
+  assert.equal(await p.locator('#product,#method,#review,#stage,#pump,#plan,#follow,#step4 input,#step4 select').count(),0);
+  assert.doesNotMatch(await p.locator('body').innerText(),/選択した製剤で照合|再検pH/);
+  assert.match(await text('step4'),/7.30.*16 mEq/);
+  for(const tr of await p.locator('#maintenance tbody tr').all()){
+    const [c,v,w,total,na]=await tr.locator('td').allTextContents();
+    assert.equal(+v + +w,+total);assert.ok(Math.abs(+v*(c==='7%'?.833:1)-na)<1e-6);
   }
 });
-
 check('meylon',async function tables12b(p,text,fill){
   await p.context().setOffline(true);
   assert.equal(await p.locator('#initial tbody tr').count(),5);
@@ -2310,6 +2288,7 @@ check('meylon',async function tables12b(p,text,fill){
   assert.deepEqual(await p.locator('#initial tbody tr').nth(3).locator('td').allTextContents(),['100','120.05','100','5.84']);
   assert.deepEqual(await p.locator('#maintenance tbody tr').nth(2).locator('td').allTextContents(),['7%','180','820','1000','149.94']);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click("#loads summary");
   for(const [k,v] of Object.entries({done7:20,done8:50,water:450}))await fill(k,v);
   assert.match(await text('sum'),/520 mL.*66.66 mEq/);
   for(const x of ['','-1','10001','1e3']){
@@ -2319,35 +2298,23 @@ check('meylon',async function tables12b(p,text,fill){
   await p.click('#btnOpenReset');assert.equal(await p.inputValue('#water'),'');
   assert.doesNotMatch(await text('sum'),/mEq/);
 });
+
 check('meylon',async function severe12b(p,text,fill){
   await gas12(p,fill);
   for(const [k,v] of Object.entries({ph:7.09,co:15,hc:4.4,be:-23}))await fill(k,v);
-  for(const [method,m] of [['one',60],['two',120],['fixed',100]]){
-    await p.selectOption('#method',method);await p.check('#review');
-    assert.ok((await text('stage')).includes('HCO₃⁻ '+m+' mEq'));
-  }
-  await fill('ph',7.1);await p.check('#review');assert.equal(await text('stage'),'');
-  await fill('ph',7.09);await p.check('#review');assert.match(await text('stage'),/100 mEq/);
-  for(const [k,v] of Object.entries({rp:7.15,rc:20,rh:7}))await fill(k,v);
-  assert.equal(await text('stage'),'');assert.equal(await p.inputValue('#method'),'');
-  for(const [v,re] of [['once',/追加補正/],['repeat',/持続投与液/],['risk',/腎代替療法/]]){
-    await p.selectOption('#response',v);assert.match(await text('follow'),re);
-  }
-  await fill('rp',7.30);await fill('rc',25);await fill('rh',12);
-  assert.match(await text('follow'),/終了可否/);assert.match(await text('follow'),/腎代替療法/);
-  await fill('rc','');assert.doesNotMatch(await text('follow'),/終了可否/);
-  await fill('kg',65);assert.equal(await p.inputValue('#rp'),'');
+  assert.match(await text('indication'),/重症域/);
+  await fill('ph',7.1);assert.doesNotMatch(await text('indication'),/重症域/);
+  await fill('ph',7.09);assert.match(await text('indication'),/重症域/);
 });
-
 check('meylon',async function guide12c(p,text,fill){
   await p.context().setOffline(true);
-  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4','製剤とナトリウム負荷','等張液の作成例']);
+  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4','等張液の作成例']);
   assert.equal(await p.locator('#indications tbody tr').count(),4);
   assert.match(await text('indications'),/Grade 2C/);
   await gas12(p,fill);
   await fill('co',35);
   assert.match(await text('alerts'),/呼吸性アシドーシス/);
-  assert.equal(await text('stage'),'');
+  assert.equal(await p.locator('#stage').count(),0);
   await fill('co',31);
   assert.doesNotMatch(await text('alerts'),/呼吸性アシドーシス/);
   await p.click('a[href="#maintenance"]');

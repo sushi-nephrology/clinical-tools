@@ -21,7 +21,7 @@
 
 ## 共同開発
 
-[初めての編集とPR提出](CONTRIBUTING.md) · [医学的レビュー](MEDICAL_SAFETY.md) · [画面設計](DESIGN_GUIDE.md) · [管理者向けの保護設定](docs/collaboration.md)
+[臨床ツールの共通方針](AGENTS.md#臨床ツールの共通方針) · [初めての編集とPR提出](CONTRIBUTING.md) · [医学的レビュー](MEDICAL_SAFETY.md) · [画面設計](DESIGN_GUIDE.md) · [管理者向けの保護設定](docs/collaboration.md)
 
 保護設定の有効化を確認するまではフォークから変更を提案してください。公開リポジトリに実患者の情報を含めないでください。
 

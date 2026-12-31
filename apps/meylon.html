@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103653">
+<meta name="app-title" content="メイロン補正ガイド">
+<meta name="app-categories" content="腎臓,電解質,救急,ICU">
+<meta name="app-description" content="成人の代謝性アシドーシス。BEから重炭酸不足量を試算し、7％・8.4％製剤の原液量、Na負荷、食塩相当量を照合。">
+<meta name="app-keywords" content="メイロン 炭酸水素ナトリウム 重炭酸 重曹 代謝性アシドーシス 血液ガス Na 食塩 BE HCO3 Meylon bicarbonate">
+<meta name="app-updated" content="2026-12-31">
+<title>メイロン補正ガイド</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eff4f7;color:#17374c;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}
+header{background:#103653;color:white}
+nav,main{max-width:1020px;margin:auto;padding:16px}
+nav,.line,.pair,.trio{display:flex;align-items:center;gap:12px}
+nav,.line{justify-content:space-between;flex-wrap:wrap}
+nav a,nav button{color:white;font-size:14px}nav button{background:#254d69;border:1px solid #6d91a9}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(18px,3vw,24px)}h2{font-size:18px}h3{font-size:15px;color:#11696b;margin:14px 0 5px}
+a,summary{color:#075e83;font-weight:650}
+section,details{background:white;border-radius:16px;border:1px solid #d6e2e9;padding:18px;margin:0 0 14px}
+button,input,select{font:inherit;border:1px solid #9ab1c0;border-radius:9px;padding:10px 8px;min-width:0;background:white;color:#103653}
+button,summary,select{cursor:pointer}
+button{font-weight:650}input,select{width:100%;margin-top:4px}input::placeholder{color:#637888}
+:focus-visible{outline:3px solid #0b97a5;outline-offset:2px}
+label{font-weight:650;font-size:14px;display:block;margin-top:12px}
+label input,label select{font-size:16px;font-weight:500}
+.pair>*,.trio>*{flex:1;min-width:0}
+.pair,.trio{align-items:end;gap:10px}
+
+
+small,.hint,footer{font-size:13px;color:#486479}
+.hint,small{display:block;margin-top:6px}
+.notice,.warn,.info,.result{padding:12px 14px;border-radius:10px;white-space:pre-line;margin-top:10px;font-size:14px}
+.notice{background:#fff2d7;color:#734305;margin:0 0 14px}
+.warn{background:#ffebe6;color:#8d2c1a;border-left:4px solid #bc4b27}
+.info{background:#eaf3f9}
+.result{background:#e0f5f2;color:#074f50}
+.big{font-size:27px;line-height:1.4;font-weight:740}
+#estimate{background:#123e59;color:white}
+#estimate small{color:#c4e2ec}
+#estimate .big{color:#90f0df}
+
+#estimate,table{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+td,th{text-align:right;padding:9px 4px;border-bottom:1px solid #d4e3e9}
+th{font-size:13px;color:#416175}td:first-child,th:first-child{text-align:left}
+
+.check{display:flex;align-items:flex-start;gap:10px}.check input{width:21px;height:21px;flex:none;accent-color:#006d70}
+#neg{font-size:16px;width:46px;flex:none;margin:4px 0 0;background:#e9f4f7}
+#signField{display:flex;gap:4px}
+summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-left:20px;margin-bottom:0}
+[hidden],.info:empty,.warn:empty,.result:empty{display:none!important}
+@media(max-width:760px){nav,main{padding:12px}nav{gap:6px}section,details{padding:14px}.trio{gap:6px}.pair{gap:8px}nav button{padding:8px}td,th{padding:8px 3px}}
+main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #008785;padding-left:10px}section p{font-size:15px;line-height:1.7}.guide :is(th,td){text-align:left;padding:10px 6px}.guide th:first-child{width:42%}.guide td:first-child{font-weight:650}.guide thead{background:#eff6fa}.guide tbody tr:first-child{background:#e8f7f4}
+</style>
+</head>
+<body>
+<header><nav><a href="../index.html" class="portal-back-link">‹ 一覧</a><h1>メイロン補正ガイド</h1><button type="button" id="btnOpenReset">リセット</button></nav></header>
+<main>
+<p class="notice"><b>成人の急性代謝性アシドーシス</b> ｜ 原因治療と換気確保を優先。小児・妊産婦、心停止、中毒、DKA、慢性の定期補正は対象外。</p>
+<form id="form" autocomplete="off" novalidate>
+<section>
+<h2>重炭酸不足量の計算</h2>
+<div class="pair">
+<label>体重（kg）<input id="kg" inputmode="decimal" placeholder="20〜300"></label>
+<div><label for="be">BE（mEq/L）</label><div id="signField"><button type="button" id="neg" aria-label="BEの符号を反転">±</button><input id="be" inputmode="decimal" placeholder="−40〜40"></div></div>
+</div>
+<small>血ガスのBEを符号付きで入力（空欄ならpH・HCO₃⁻から参考推定）。BD（不足塩基量）10なら BE −10。負号は±ボタンでも入力できます。</small>
+<div id="estimate" class="result" role="status"></div>
+<div class="trio">
+<label>pH<input id="ph" inputmode="decimal" placeholder="6.5〜7.8"></label>
+<label>PCO₂<input id="co" inputmode="decimal" placeholder="mmHg"></label>
+<label>HCO₃⁻<input id="hc" inputmode="decimal" placeholder="mEq/L"></label>
+</div>
+<small>同じ検体の実測pH、PCO₂（5–150 mmHg）、actual HCO₃⁻（1–60 mEq/L）。標準HCO₃⁻は使用しません。</small>
+<label>検体<select id="sample"><option value="">選択してください</option><option value="a">動脈血</option><option value="v">静脈血</option></select></label>
+<div id="alerts" class="warn" role="alert"></div>
+
+<a class="hint" href="./abg-analyzer.html">AG・混合性障害を血液ガス解析で確認 ↗</a>
+</section>
+<section id="indications">
+<h2>メイロンの投与適応</h2>
+<small>成人の急性代謝性アシドーシス ｜ 動脈血pH、HCO₃⁻（mEq/L）</small>
+<table class="guide"><thead><tr><th>血液ガス所見</th><th>UpToDateの方針</th></tr></thead>
+<tbody>
+<tr><td>pH＜7.1 かつ HCO₃⁻≦6</td><td>重炭酸投与を提案（Grade 2C）</td></tr>
+<tr><td>pH 7.1〜7.2、HCO₃⁻ 6〜13</td><td>一部の著者は投与を支持</td></tr>
+<tr><td>pH＜7.1、HCO₃⁻＞6</td><td>換気不十分・呼吸性アシドーシスの合併を評価</td></tr>
+<tr><td>pH＞7.2</td><td>上記の積極的な投与対象には該当せず、原因・病態別に判断</td></tr>
+</tbody></table>
+<small>2026年のSODa-BIC試験を踏まえ、軽度〜中等度のアシデミアへの一律投与には慎重な立場です。表にない組み合わせも個別に評価します。</small>
+</section>
+<section>
+<h2>具体的な投与方法 STEP1</h2>
+<h3>換気と原因を確認</h3>
+<p>重炭酸投与で生じるCO₂を排出できるか確認します。換気が不十分な場合は呼吸管理を優先し、原因治療を並行します。</p>
+<div id="indication" class="info"></div>
+<label>病態<select id="cause">
+<option value="">原因・適応を選択</option>
+<option value="loss">消化管・腎からの塩基喪失で全身状態不良</option>
+<option value="aki">敗血症性ショック＋AKI（AKIN 2・3）</option>
+<option value="lactic">低灌流性乳酸アシドーシス（上記以外）</option>
+<option value="renal">乏尿・無尿、透析中、体液過剰</option>
+<option value="special">DKA・中毒・心停止など専用手順の対象</option>
+<option value="other">その他・未確定</option>
+</select></label>
+<div id="reason" class="info"></div>
+
+</section>
+<section id="step2">
+<h2>具体的な投与方法 STEP2</h2>
+<h3>初回投与と再検</h3>
+<p>UpToDateでは、換気が十分な重症例に対し、初回に8.4%炭酸水素ナトリウム<b>100 mEqまたは1〜2 mEq/kg</b>のいずれかを<b>1〜2分</b>で投与する例を示しています。投与後<b>30〜60分</b>で血液ガスと電解質を再確認します。（国内添文では、メイロン7%・8.4%ともに緩徐に静注するよう記載されています。）</p>
+<h3>製剤とナトリウム負荷</h3>
+<small>1容器に含まれる量</small>
+<table aria-label="メイロン1容器の電解質量">
+<thead><tr><th>1容器</th><th>Na＝HCO₃⁻<br>mEq</th><th>Na<br>mg</th><th>食塩相当<br>g</th></tr></thead>
+<tbody id="stock"></tbody></table>
+<small>食塩相当量はNaから換算した値です。製剤に食塩が入っているという意味ではありません。</small>
+
+<p class="hint">できるだけ太い静脈から緩徐に静注。細い末梢しかない場合は適量の5％ブドウ糖液等で希釈し緩徐に点滴。<b>Ca含有液と混合しない。</b> 生食での希釈はNa負荷が増えるため避ける。血管痛・漏出に注意。</p>
+</section>
+<section id="step3">
+<h2>具体的な投与方法 STEP3</h2>
+<h3>持続投与を検討</h3>
+<p>原因治療と複数回の補正後もpH 7.3に達せず、重症アシドーシスが続く場合の海外例です。5%ブドウ糖液で約150 mEq/Lに調製し、全量1 Lを2〜4時間で投与後、pHとHCO₃⁻を再評価します。</p>
+<p class="hint">体重によっては英国製剤の速度上限例を超えます。腎障害・容量過剰で追加負荷が困難なら腎代替療法を評価してください。</p>
+<div id="maintenance">
+<h3>等張液の作成例</h3>
+<small>持続投与液の組成一覧 ｜ Na濃度が等張に近い約150 mEq/Lの例 ｜ 表内はmL。原液を含む最終量。</small>
+<table aria-label="持続投与液の組成"><thead><tr><th>原液</th><th>原液量</th><th>5%糖液</th><th>全量</th><th>Na<br>mEq</th></tr></thead><tbody>
+<tr><td>7%</td><td>90</td><td>410</td><td>500</td><td>74.97</td></tr>
+<tr><td>8.4%</td><td>75</td><td>425</td><td>500</td><td>75</td></tr>
+<tr><td>7%</td><td>180</td><td>820</td><td>1000</td><td>149.94</td></tr>
+<tr><td>8.4%</td><td>150</td><td>850</td><td>1000</td><td>150</td></tr>
+</tbody></table>
+<small>5%ブドウ糖液を全量まで加える。500 mLは濃度換算用。</small>
+</div>
+</section>
+<section id="step4">
+<h2>具体的な投与方法 STEP4</h2>
+<h3>補正目標と再評価</h3><div class="result"><b>pH ≧7.30 または HCO₃⁻ ≧16 mEq/L</b></div>
+<p class="hint">重症急性例の参考目標です。いずれかに達したら追加を見直します。Na・K・イオン化Ca、換気、循環、尿量も確認し、未達でも自動で追加しません。</p>
+<p class="hint">初回後30〜60分で血ガス・電解質を再検。悪化時は直ちに評価。</p>
+</section>
+
+</form>
+<details><summary>計算式・注意点・出典</summary>
+<p>国内添文のアシドーシス用量式は不足塩基量 × 0.2 × 体重。BEが負の場合に−BEを不足塩基量とする概算で、HCO₃⁻を24に戻す量とは異なります。検体・機器によるBEの違いに注意。</p>
+<p>7％は0.833、8.4％は1 mEq/mL。Na 1 mEqあたり22.99 mg、食塩相当58.44 mg。表示値は概算、計算は丸め前の値で行います。</p>
+<p>Winter式は予測PaCO₂＝1.5×HCO₃⁻＋8±2。HCO₃⁻の照合は0.03×PCO₂×10^(pH−6.1)。差が2 mEq/L超、代償範囲外、pH 7.35以上、HCO₃⁻ 22以上等で警告を表示。推定SBE＝0.9287 × [HCO₃⁻ − 24.4 ＋ 14.83 × (pH − 7.4)]。BEとの差が4 mEq/L超なら警告を表示。入力範囲は誤入力対策です。</p>
+
+<ul><li><a href="https://www.uptodate.com/contents/2291">UpToDate 成人の代謝性アシドーシス</a>（2026年11月5日更新）初回量・再検。目標例はpH ≥7.30 または HCO₃⁻ ≥16 mEq/L。重症例の投与量を国内製剤に換算。適応、経路、速度は施設で確認。</li>
+<li>PMDA メイロン静注 <a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A3238_1_05">7％</a>・<a href="https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A7063_1_05">8.4％</a>（3・6・9・14項）</li>
+<li><a href="https://www.medicines.org.uk/emc/product/15216/smpc">英国8.4％製剤 SmPC 4.2</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/">仏専門家指針 R3.5等</a></li>
+<li><a href="https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">SSC 2026</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/41159812/">BICARICU-2</a></li>
+</ul></details>
+<footer>第12F弾 ｜ 2026-12-31　入力は保存しません。別の患者ではリセットしてください。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const show=(id,s)=>{$(id).textContent=s};
+const fmt=(v,n=2)=>Number(v.toFixed(n));
+
+for(const [name,c] of [['7%',0.833],['8.4%',1]]){
+  for(const size of [20,250]){
+    const m=size*c,label=name+' '+size+' mL';
+    const tr=$('stock').insertRow();
+    for(const v of [label,fmt(m),fmt(m*22.99,0),fmt(m*0.05844)]) tr.insertCell().textContent=v;
+  }
+}
+const specs={
+ kg:[20,300,2,'体重'],be:[-40,40,2,'BE'],ph:[6.5,7.8,3,'pH'],co:[5,150,2,'PCO₂'],hc:[1,60,2,'HCO₃⁻'],
+};
+function num(id){
+  const raw=$(id).value.normalize('NFKC').replace(/−/g,'-');
+  const [lo,hi,places]=specs[id];
+  if(!/^-?\d+(\.\d+)?$/.test(raw)||(raw.split('.')[1]||'').length>places)return null;
+  const x=Number(raw);
+  return x>=lo&&x<=hi?x:null;
+}
+const reasons={
+ loss:'下痢・腎性の塩基喪失などで臨床的に耐容できない場合に補充を検討。原因と継続喪失も評価。',
+ aki:'SSC 2026は敗血症性ショック＋pH ≤7.20＋AKIN 2・3で条件付き提案。BICARICU-2では90日死亡率の有意な改善なし。',
+ lactic:'灌流改善・原因治療を優先。循環改善や昇圧薬減量だけを目的としたルーチン投与は避ける。',
+ renal:'Na・水分貯留に注意。輸液許容量と腎代替療法の必要性を個別評価。',
+ special:'専用の治療手順を優先。一般的な補正例の対象外。',
+ other:'原因と持続する酸負荷を評価。AG・乳酸・ケトン・腎機能を確認。'
+};
+function render(){
+  const kg=num('kg'),be=num('be'),ph=num('ph'),co=num('co'),hc=num('hc');
+  const a=$('sample').value, cause=$('cause').value;
+  const issues=[], stops=[];
+  for(const id of ['alerts','reason'])show(id,'');
+  for(const id of Object.keys(specs)){
+    const bad=$(id).value!==''&&num(id)===null;
+    $(id).setAttribute('aria-invalid',String(bad));
+    if(bad&&['kg','be','ph','co','hc'].includes(id)) issues.push(specs[id][3]+'の範囲・桁数を確認（小数'+specs[id][2]+'桁まで）。');
+  }
+  const sbe=ph!==null&&hc!==null?0.9287*(hc-24.4+14.83*(ph-7.4)):null;
+  const estimated=be===null&&!$('be').value&&sbe!==null;
+  const b=estimated?sbe:be;
+  const deficit=kg&&b!==null&&b<0?-b*0.2*kg:null;
+  const box=$('estimate');
+  box.replaceChildren();
+  if(deficit!==null){
+    const title=document.createElement('b'),big=document.createElement('div'),note=document.createElement('small');
+    title.textContent='推定重炭酸不足量 ｜ '+(estimated?'SBE推定値から':'血ガスBEから');
+    big.className='big';
+    big.textContent=(deficit<0.01?'0.01未満':fmt(deficit))+' mEq';
+    note.textContent=(estimated?'推定SBE '+fmt(b)+' mEq/L。血ガスのBEで確認。':fmt(-b)+' × 0.2 × '+kg+' kg。')+' 全量を一度に投与する指示ではありません。';
+    box.append(title,big,note);
+  }else box.textContent=b!==null&&b>=0?'BEが0以上のため不足量を算出しません。':'体重とBEを入力。BEが空欄ならpHとHCO₃⁻から概算できます。';
+  if(ph!==null&&ph<=7.2)issues.push('pH ≤7.20。重症アシデミアとして直ちに換気・循環・原因を評価し、上級医・ICUへ相談。');
+  if(ph!==null&&ph>=7.35)stops.push('pH 7.35以上。混合性障害や代償を確認。');
+  if(hc!==null&&hc>=22)stops.push('HCO₃⁻ 22以上。呼吸性要因を含め再評価。');
+  if(be!==null&&be>=0)stops.push('BEの符号と病態を再確認。');
+  if(sbe!==null&&be!==null&&Math.abs(sbe-be)>4)stops.push('BEと推定SBEに乖離。検体・符号・機器の定義を再確認。');
+  if(ph!==null&&co&&hc&&Math.abs(0.03*co*10**(ph-6.1)-hc)>2)
+    stops.push('pH・PCO₂・HCO₃⁻の整合性を再確認。別検体や単位の混在に注意。');
+  if(a==='v')stops.push('静脈血。動脈血の代償式を適用せず、換気と動脈血で再評価。');
+  if(a==='a'&&hc&&hc<22&&co){
+    const mid=1.5*hc+8;
+    if(co>mid+2+1e-9)stops.push('予測よりPaCO₂高値。呼吸性アシドーシス併存を疑い、CO₂排出と換気を先に評価。');
+    else if(co<mid-2-1e-9)stops.push('予測よりPaCO₂低値。呼吸性アルカローシス併存を評価。');
+  }
+  show('reason',reasons[cause]||'');
+  const severe=a==='a'&&ph&&hc&&ph<7.1&&hc<=6;
+  if(a==='a'&&ph&&hc&&ph<7.1&&hc>6)stops.push('換気不十分の可能性。呼吸性アシドーシスを評価。');
+  show('alerts',issues.concat(stops).join('\n'));
+  show('indication',a!=='a'||!ph||!hc||!co||stops.length?'':
+    severe?'重症域（pH <7.1 かつ HCO₃⁻ ≤6）。重炭酸投与は弱い推奨。換気と原因を確認。':
+    ph>=7.1&&ph<=7.2&&hc>=6&&hc<=13?'投与を検討する専門家もいる範囲。病態ごとに判断。':'重症例の初回量は適用せず、病態別に判断。');
+}
+$('form').addEventListener('input',render);
+$('form').addEventListener('submit',e=>e.preventDefault());
+$('neg').onclick=()=>{
+  const raw=$('be').value.normalize('NFKC').replace(/−/g,'-');
+  $('be').value=raw.startsWith('-')?raw.slice(1):'-'+raw;
+  render();$('be').focus();
+};
+function reset(){
+  $('form').reset();for(const d of document.querySelectorAll('details'))d.open=false;render();
+}
+$('btnOpenReset').onclick=reset;
+window.addEventListener('pageshow',reset);
+reset();
+</script>
+</body></html>

@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all ten local tools without chart export', () => {
+test('portal includes all eleven local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,10);
+  assert.equal(files.length,11);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,8 +788,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),10);
-  for (const [term,app] of [['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
+  assert.equal(await p.locator('a.app-card').count(),11);
+  for (const [term,app] of [['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -2255,4 +2255,91 @@ test('polyp surveillance intervals, exclusions and reset', async t => {
     await p.setViewportSize({width,height:844});
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+});
+
+async function gas12(p,fill){
+  await p.context().setOffline(true);
+  for(const [id,x] of Object.entries({kg:60,be:-10,ph:7.30,co:31,hc:15}))await fill(id,x);
+  for(const [id,x] of Object.entries({sample:'a',cause:'loss'}))await p.selectOption('#'+id,x);
+}
+check('meylon',async function measured12(p,text,fill){
+  await gas12(p,fill);
+  assert.match(await text('estimate'),/120 mEq/);
+  assert.doesNotMatch(await p.locator('section').first().innerText(),/予測PaCO₂|28.5〜32.5/);
+  assert.equal(await p.locator('#loads,#amount,#done7,#done8,#water,#sum,#sodium,#initial').count(),0);
+  assert.doesNotMatch(await text('step2'),/初回投与量の換算表|累積Na/);
+  await p.click('#btnOpenReset');
+  for(const id of ['kg','ph','co','hc','be','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
+  for(const id of ['indication','alerts'])assert.equal(await text(id),'');
+});
+check('meylon',async function hold12(p,text,fill){
+  await gas12(p,fill);
+  for(const [id,x,ok] of [['be',10,-10],['be','',-10],['kg','1e2',60],['kg',0,60],['kg',300.01,60],['ph',7.35,7.30],['ph','',7.30],['co',32.51,31],['co',28.49,31],['hc',22,15],['hc','.',15],['be',-30,-10]]){
+    await fill(id,x);
+    if(id==='be'&&x==='')assert.match(await text('estimate'),/SBE推定/);
+    else if(x!=='')assert.ok(await text('alerts'));
+    await fill(id,ok);
+    assert.equal(await text('alerts'),'');
+  }
+  for(const co of [28.5,32.5]){await fill('co',co);assert.equal(await text('alerts'),'');}
+  await p.selectOption('#sample','v');assert.match(await text('alerts'),/静脈血/);
+  await p.selectOption('#sample','a');
+  for(const cause of ['aki','renal','special','lactic','other','']){
+    await p.selectOption('#cause',cause);assert.equal(!!await text('reason'),!!cause);
+  }
+  for(const [id,x] of Object.entries({be:20,co:20,hc:7.5,ph:7.2}))await fill(id,x);
+  await p.click('#neg');assert.match(await text('alerts'),/重症/);assert.match(await text('estimate'),/240 mEq/);
+  await fill('ph',7.201);assert.doesNotMatch(await text('alerts'),/重症/);
+});
+check('meylon',async function dilution12(p,text,fill){
+  const firstDose=await p.locator('#step2 p').first().innerText();
+  assert.match(firstDose,/UpToDate.*換気が十分な重症例.*8.4%炭酸水素ナトリウム100 mEqまたは1〜2 mEq\/kg.*1〜2分.*30〜60分.*血液ガスと電解質.*国内添文.*7%・8.4%.*緩徐/);
+  assert.equal(await p.locator('#step2 .warn').count(),0);
+  assert.equal(await p.locator('#step2 table').count(),1);
+  assert.equal(await p.locator('#step2 #stock tr').count(),4);
+  assert.deepEqual(await p.locator('#stock tr').first().locator('td').allTextContents(),['7% 20 mL','16.66','383','0.97']);
+  assert.equal(await p.locator('#product,#method,#review,#stage,#pump,#plan,#follow,#step4 input,#step4 select').count(),0);
+  assert.doesNotMatch(await p.locator('body').innerText(),/選択した製剤で照合|再検pH/);
+  assert.match(await text('step4'),/7.30.*16 mEq/);
+  for(const tr of await p.locator('#maintenance tbody tr').all()){
+    const [c,v,w,total,na]=await tr.locator('td').allTextContents();
+    assert.equal(+v + +w,+total);assert.ok(Math.abs(+v*(c==='7%'?.833:1)-na)<1e-6);
+  }
+});
+check('meylon',async function tables12b(p,text,fill){
+  await p.context().setOffline(true);
+  assert.equal(await p.locator('#step3 #maintenance tbody tr').count(),4);
+  assert.equal(await p.locator('#maintenance h3').innerText(),'等張液の作成例');
+  assert.deepEqual(await p.locator('#maintenance tbody tr').nth(2).locator('td').allTextContents(),['7%','180','820','1000','149.94']);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  for(const [i,m] of [16.66,208.25,20,250].entries()){
+    const cells=await p.locator('#stock tr').nth(i).locator('td').allTextContents();
+    assert.equal(+cells[1],m);
+    assert.equal(+cells[2],Math.round(22.99*m));
+    assert.ok(Math.abs(+cells[3]-0.05844*m)<0.0051);
+  }
+});
+
+check('meylon',async function severe12b(p,text,fill){
+  await gas12(p,fill);
+  for(const [k,v] of Object.entries({ph:7.09,co:15,hc:4.4,be:-23}))await fill(k,v);
+  assert.match(await text('indication'),/重症域/);
+  await fill('ph',7.1);assert.doesNotMatch(await text('indication'),/重症域/);
+  await fill('ph',7.09);assert.match(await text('indication'),/重症域/);
+});
+check('meylon',async function guide12c(p,text,fill){
+  await p.context().setOffline(true);
+  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4']);
+  assert.equal(await p.locator('#indications tbody tr').count(),4);
+  assert.match(await text('indications'),/Grade 2C/);
+  await gas12(p,fill);
+  await fill('co',35);
+  assert.match(await text('alerts'),/呼吸性アシドーシス/);
+  assert.equal(await p.locator('#stage').count(),0);
+  await fill('co',31);
+  assert.doesNotMatch(await text('alerts'),/呼吸性アシドーシス/);
+  assert.equal(await p.locator('a[href="#maintenance"]').count(),0);
+  assert.equal(await text('indication')==='動脈血の数値と警告を確認。',false);
+  await fill('co','');assert.equal(await text('indication'),'');
+  assert.ok(await p.locator('#maintenance').isVisible());
 });

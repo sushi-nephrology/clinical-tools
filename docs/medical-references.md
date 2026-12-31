@@ -220,3 +220,31 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 ## 大腸ポリープ切除後の次回内視鏡（2026-12-31 照合）
 
 [日本消化器内視鏡学会 2020年版](https://www.jstage.jst.go.jp/article/gee/62/8/62_1519/_html/-char/ja) Figure 1、CQ16～18、SSL切除後の項。無症状成人の初回高品質検査・完全切除後が対象。非進行腺腫1～2個で3～5年、3～9個で3年。進行腺腫は1～3年、腺腫10個以上、20 mm以上または治癒切除後のTisは1年を優先。SSLは異型なし3～5年、異型あり3年。併存例で短い方を表示するのは実装上の判断。分割切除や浸潤癌等は個別評価。
+
+## 第12弾 · メイロン補正ガイド · 2026-12-28 確認 · 医師・薬剤師レビュー待ち
+
+成人急性代謝性アシドーシス用。小児、妊産婦、DKA、心停止、中毒、慢性定期補正を除外。体重20–300 kg、BE ±40 mEq/L、pH 6.5–7.8、PCO₂ 5–150 mmHg、actual HCO₃⁻ 1–60 mEq/Lは入力制限。判定・再検・投与は担当医が行う。
+
+- PMDA 2023年8月第1版 [7%](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A3238_1_05)・[8.4%](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/180079_3929400A7063_1_05) 3・6・9・11・14項。−BE ×0.2×kg。負のBEだけで概算し全量投与を指示しない。Na・HCO₃各833/1000 mEq/L、20/250 mL。Na 22.99 mg、NaCl換算58.44 mg/mEq。[大塚FAQ](https://www.otsukakj.jp/med_nutrition/qa/dikj/product/000297.php) 希釈。Ca含有液と配合不可。細い静脈では希釈緩徐。小児の速度記載を成人に転用しない。
+- [英国8.4% SmPC 4.2](https://www.medicines.org.uk/emc/product/15216/smpc) 初回半量と1.5 mmol/kg/h上限。半量をmEqで比較し、この速度を超える試算を保留する独自設計。7%にも適用。国内規定でも個別の安全速度でもない。5%ブドウ糖液の希釈後全量・時間は手入力。原液0.1–500 mL、全量1–1000 mL、1–1440分、500 mL/h以下はUIの範囲。表示は概算、原液量比較は表示小数2桁まで。使用容器数への切上げなし。
+- [仏専門家指針2019 R1.1・R3.5等](https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/) 消化管・腎性喪失の耐容不良、混合性障害、腎代替療法。[SSC 2026 Sodium bicarbonate](https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026) 敗血症性ショック、pH ≤7.2、AKIN 2/3は条件付き。[BICARICU-2](https://pubmed.ncbi.nlm.nih.gov/41159812/) 90日死亡改善なし。他の病態・VBG・乏尿等では定型例を表示しない。
+- [Winter式](https://www.msdmanuals.com/professional/nephrology/acid-base-regulation-and-disorders/acid-base-disorders)、[SBE近似式](https://www.medigraphic.com/pdfs/inge/ib-2013/ib132e.pdf) 。推定SBEのみでは補正例を出さない。HH式との差>2、BEとSBE差>4、予測代償外、pH≥7.35、HCO₃≥22の保留は入力照合用の独自条件。適応や診断を保証しない。
+- 架空60 kg、BE −10で120 mEq、分割参考値60 mEq。7%で72.03 mL（20 mL×3＋12.03）、8.4%で60 mL。7% 20 mLはNa16.66 mEq≒383 mg、食塩相当0.974 g。調製後の濃度・経路・安定性、肥満・浮腫時の体重設定、施設の投与速度上限は未確認。
+
+## 第12B弾 メイロン（2026-12-31照合）
+
+- [UpToDate Approach to the adult with metabolic acidosis](https://www.uptodate.com/contents/2291) 2026-11-05更新、Indications / Dosing and administration of bicarbonate therapy。対象・除外は第12弾を継承。動脈血pH<7.1かつHCO₃⁻≤6は弱い提案。呼吸性併存を評価。自動半量表示を廃し、担当医の確認と明示選択で英国半量例または重症の経験量（1または2 mEq/kg、固定100 mEqのいずれか）を比較。後者はBE不要。重複不可。7%は国内濃度での算術換算。急速投与は国内添文14.3.3と異なるため採用しない。
+- 初回30–60分後、pH≥7.30またはHCO₃⁻≥16で終了を評価。再検値・回数区分は独立入力。再検のpH>7.2またはHCO₃⁻>13で追加例を控えるのは独自制限。腎障害・容量負荷時はKRT評価。持続例150 mEq/L 1 Lを2–4時間は海外記載で英国製剤速度例超過の可能性。自動設定なし。500 mLは濃度比較のみ。
+- 架空例60 kg、pH7.09、PaCO₂15、HCO₃⁻4.4、BE−23。1 mEq/kgで60 mEq、固定100 mEqで7%約120.05 mL。7%180 mL＋5%糖液820 mLは149.94 mEq/L。累計は7%20＋8.4%50＋糖液450 mLで520 mL・Na 66.66 mEq。他輸液は対象外。実機、医師・薬剤師による確認待ち。
+
+## 第12C弾（2026-12-31）
+- 第12B弾と同じ対象・出典・計算・保留条件。上記UpToDateの成人急性代謝性アシドーシスの適応と投与法を4行の参考表と4段階に整理。pH>7.2の行は個別判断を促す要約。1〜2分の海外急速投与例は国内添文14.3.3と異なり計算に採用しない。予測PaCO₂数値を非表示に変更。例としてHCO₃⁻15、PaCO₂35では引き続き呼吸性障害を警告。
+
+## 第12D弾（2026-12-31）
+- 対象、出典、製剤濃度、各表の数値は第12C弾と同一。STEP2の個別補正量・速度判定とSTEP4の再検入力・追加判断を廃止。原液量のみのNa換算は濃度の取り違えに注意し、20 mLなら7% 16.66 mEqと8.4% 20 mEqを並記。合算しない。実投与累計は独立して入力する。医師確認待ち。
+
+## 第12E弾（2026-12-31）
+- 適応、根拠、BE不足量式と警告条件は第12D弾と同一。初回量換算表と任意量・累積量の計算を廃止。製剤別Na表、持続液の4組成は数値を維持。実機・医学レビュー待ち。
+
+## 第12F弾（2026-12-31）
+- 第12B弾掲載のUpToDate「Dosing and administration of bicarbonate therapy」参照。換気が十分な重症成人での8.4%の初回例（100 mEqまたは1〜2 mEq/kg、1〜2分）と再検（30〜60分）を一段落に統合。国内メイロン7%・8.4%の電子添文14.3.3はともに緩徐な静注を指示。7%への急速投与の外挿はしない。計算例は変更なし。独立した医師・薬剤師の確認待ち。

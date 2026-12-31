@@ -792,7 +792,10 @@ test('portal search and guide navigation offline', async t => {
   for (const [term,app] of [['ジゴシン','digoxin'],['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
-    if(app==='digoxin') await p.click('nav a[href="#tdm"]');
+    if(app==='digoxin') {
+      await p.click('nav a[href="#tdm"]');
+      await p.waitForSelector('#tdm:visible');
+    }
     assert.ok(await p.isVisible('#btnOpenReset'));
     await p.click('a.portal-back-link');
     assert.ok(await p.isVisible('#searchInput'));
@@ -2425,5 +2428,6 @@ check('digoxin', async function samplingClock(p,text,fill){
   assert.equal(await p.inputValue('#last'),'');
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.click('nav a[href="#tox"]');
+  await p.waitForSelector('#tox:visible');
   assert.ok(await p.isVisible('#tox'));
 });

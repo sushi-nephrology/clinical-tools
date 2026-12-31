@@ -2370,6 +2370,7 @@ check('ldl', async function targets(p,text,fill) {
   await choose({cad:0,micro:0});
   for(const [stroke,goal] of [[1,'70'],[2,'70'],[3,'120'],[4,'—'],[0,'120']]){
     await choose({stroke});
+    if (await p.isVisible("#rmicro")) await choose({micro:0});
     assert.equal(await text('target'),goal);
   }
   await fill('age',50);

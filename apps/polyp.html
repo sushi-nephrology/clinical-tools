@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="app-title" content="大腸ポリープ切除後の次回内視鏡">
+<meta name="app-categories" content="消化器,内視鏡">
+<meta name="app-description" content="腺腫の個数・最大径、病理所見、SSLの異型から次回の全大腸内視鏡の目安を表示。">
+<meta name="app-keywords" content="大腸カメラ ポリペク サーベイランス フォロー CS TCS JGES 鋸歯状 SSL 腺腫 ポリープ">
+<meta name="app-updated" content="2026-12-31">
+<title>大腸ポリープ切除後の次回内視鏡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f8;color:#15344b;font:15px/1.6 system-ui,sans-serif}
+header{background:#103653;color:white}
+nav,main{max-width:1020px;margin:auto;padding:20px}
+nav a{color:#bde6ee;font-size:14px;text-decoration:none}
+h1{font-size:clamp(19px,4vw,26px);margin:10px 0 0}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:start}
+section,details{background:white;border:1px solid #d7e2e9;border-radius:14px;padding:20px;margin-bottom:14px}
+h2,summary{font-size:17px;margin:0;font-weight:700}
+b, a{color:#006965}
+label{display:block;margin-top:14px;font-weight:600}
+select,input,button{font:inherit;color:inherit;background:white;border:1px solid #aec3d0;border-radius:8px;min-height:46px;padding:8px;width:100%;min-width:0;margin-top:5px}
+select,button,summary{cursor:pointer}
+button{background:#006965;color:white;border:none;font-weight:650}
+button[type=reset]{background:white;color:#36556a;border:1px solid #aec3d0;width:36%}
+.row{display:flex;gap:12px}
+.row label{flex:1;min-width:0}
+p{margin:8px 0 0}
+small,footer{display:block;color:#476072;font-size:13px;margin-top:6px}
+aside{position:sticky;top:16px;min-width:0}
+#result{border-top:5px solid #087d78;background:#f6fffd}
+#result.warn{border-color:#b47518;background:#fffaf0}
+#answer{font-size:25px;font-weight:bold;color:#006965}
+.warn #answer{color:#8b5006}
+#when{font-size:18px;font-weight:650}
+#why{white-space:pre-line}
+[hidden]{display:none}
+@media(max-width:740px){main{display:block;padding:12px}section,details{padding:15px}aside{position:static;margin-top:16px}select,input{font-size:16px}nav{padding:15px}}
+</style>
+<header><nav><a href="../index.html">‹ 臨床ツール一覧</a><h1>大腸ポリープ切除後の次回内視鏡</h1></nav></header>
+<main>
+<form id="form" autocomplete="off" novalidate>
+<section>
+<h2><b>01　</b>検査と患者背景</h2>
+<label>全大腸の観察・切除を完了した日（任意）
+<input type="date" id="date" min="1900-01-01"></label>
+<small>日付を省略すると検査間隔のみ表示します。</small>
+<label>対象条件
+<select id="risk"><option value="">選択してください</option>
+<option value="ok">下記の除外条件なし</option>
+<option value="sym">症状・便潜血陽性など要精査</option>
+<option value="high">高リスク／経過観察中の再検</option>
+<option value="unknown">不明</option></select></label>
+<small>無症状の成人の初回検査が対象。血便・貧血などの精査、炎症性腸疾患、大腸癌既往、強い家族歴、遺伝性腫瘍・ポリポーシス疑い、経過観察中の再検は除外します。</small>
+<label>観察・切除の状況
+<select id="quality"><option value="">選択してください</option>
+<option value="ok">良好・全観察・一括完全切除</option>
+<option value="poor">前処置不良／観察不十分</option>
+<option value="local">分割切除／断端陽性・不明／未切除あり</option>
+<option value="unknown">病理待ち／詳細不明</option></select></label>
+<small>「良好」は前処置が良好で全大腸を観察し、すべての腫瘍性病変をそれぞれ一括完全切除した場合です。</small>
+</section>
+<section>
+<h2><b>02　</b>病理と病変数</h2>
+<label>病変の種類
+<select id="kind"><option value="">選択してください</option>
+<option value="ad">通常型腺腫のみ</option>
+<option value="ssl">無茎性鋸歯状病変（SSL）のみ</option>
+<option value="both">通常型腺腫とSSLの併存</option>
+<option value="tis">粘膜内癌（Tis）・治癒切除済</option>
+<option value="ca">浸潤癌／癌の根治度未確認</option>
+<option value="other">その他（過形成・TSA等）／不明</option></select></label>
+<div id="adenoma" hidden>
+<div class="row">
+<label>腺腫数（個）<input type="number" id="count" min="1" step="1" inputmode="numeric"></label>
+<label>最大径（mm）<input type="number" id="size" min="0.1" step="0.1" inputmode="decimal"></label>
+</div>
+<small>個数・最大径は通常型腺腫のみで集計します。</small>
+<label>絨毛成分（管状絨毛腺腫を含む）または高度異型
+<select id="hist"><option value="">選択してください</option><option value="no">なし</option><option value="yes">あり</option><option value="unknown">不明</option></select></label>
+</div>
+<label id="serrated" hidden>SSLの異型（dysplasia）
+<select id="dys"><option value="">選択してください</option><option value="no">なし</option><option value="yes">あり</option><option value="unknown">不明</option></select></label>
+</section>
+<div class="row"><button>推奨時期を確認</button><button type="reset">リセット</button></div>
+</form>
+<aside>
+<section id="result" aria-live="polite" tabindex="-1">
+<h2>次回の全大腸内視鏡</h2>
+<p id="answer"></p><p id="when"></p><p id="why"></p>
+</section>
+<details><summary>判定基準と出典</summary>
+<p>非進行腺腫は1～2個で3～5年、3～9個で3年。径10 mm以上、絨毛成分または高度異型があれば1～3年。腺腫10個以上、径20 mm以上、治癒切除後のTisでは1年を優先します。</p>
+<p>SSLは異型なしで3～5年、異型ありで3年。腺腫との併存では両方の基準を示し、短い間隔を優先する実装です。併存例専用の推奨ではありません。</p>
+<p><a href="https://www.jstage.jst.go.jp/article/gee/62/8/62_1519/_html/-char/ja" target="_blank" rel="noopener noreferrer">日本消化器内視鏡学会「大腸内視鏡スクリーニングとサーベイランスガイドライン」2020年</a>（Figure 1、CQ16～18、SSL切除後の項）</p>
+</details>
+<footer>医療者向けの判断補助です。年齢、併存疾患、検査負担、本人の希望を考慮して最終決定してください。新たな症状があれば予定を待たず評価してください。入力内容をアプリで保存・送信しません。</footer>
+</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id), val=id=>el(id).value;
+function iso(d){
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function anniversary(date,years){
+ const [y,m,d]=date.split('-').map(Number);
+ return iso(new Date(y+years,m-1,Math.min(d,new Date(y+years,m,0).getDate())));
+}
+function show(title,reason='',when='',warn=false){
+ el('result').classList.toggle('warn',warn);
+ el('answer').textContent=title;
+ el('why').textContent=reason;
+ el('when').textContent=when;
+}
+function update(){
+ const kind=val('kind'),ad=['ad','both'].includes(kind),ssl=['ssl','both'].includes(kind);
+ el('adenoma').hidden=!ad;
+ el('serrated').hidden=!ssl;
+ const today=iso(new Date()), date=val('date');
+ el('date').max=today;
+ const alerts={
+ sym:'定期検査を待たず、診断目的の精査を検討してください。',
+ high:'既往・家族歴や過去の検査に応じた計画が必要です。',
+ poor:'観察できなかった範囲の再検時期を検討してください。',
+ local:'遺残の評価、早期の局所確認や追加治療の要否を優先してください。',
+ ca:'癌の深達度・根治度と追加治療の要否を専門医が評価してください。',
+ other:'この病理構成は自動判定の対象外です。病理と分布を確認してください。',
+ unknown:'患者背景・検査所見・病理の未確定項目を確認してください。'
+ };
+ const values=[val('risk'),val('quality'),kind];
+ if(ad)values.push(val('hist'));
+ if(ssl)values.push(val('dys'));
+ const issues=[...new Set(values.map(v=>alerts[v]).filter(Boolean))];
+ if(issues.length)return show('個別判断',issues.join('\n'),'',true);
+ if(!el('date').validity.valid)return show('日付を確認','1900年以降で本日までの有効な検査日を入力してください。','',true);
+ if(values.includes(''))return show('入力待ち','対象条件、観察・切除状況、該当する病理所見を選択してください。');
+ let rules=[];
+ if(ad){
+  const n=+val('count'),s=+val('size');
+  if(!n||!s||!el('count').validity.valid||!el('size').validity.valid||!Number.isSafeInteger(n))
+   return show('腺腫所見を確認','個数は1以上の整数、最大径は0.1 mm単位の正の数で入力してください。','',true);
+  const advanced=s>=10||val('hist')==='yes';
+  const range=n>=10||s>=20?[1,1]:advanced?[1,3]:n>=3?[3,3]:[3,5];
+  rules.push([...range,'腺腫'+n+'個、最大'+s+' mm、絨毛成分・高度異型'+(val('hist')==='yes'?'のいずれかあり':'なし')]);
+ }
+ if(ssl)rules.push([3,val('dys')==='yes'?3:5,'SSL・異型'+(val('dys')==='yes'?'あり':'なし')]);
+ if(kind==='tis')rules.push([1,1,'粘膜内癌（Tis）の治癒切除後']);
+ const interval=([a,b])=>a+(a===b?'':'～'+b)+'年後';
+ rules.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+ const [a,b]=rules[0];
+ let why=rules.map(r=>r[2]+' → '+interval(r)).join('\n');
+ if(kind==='both')why+='\n併存のため短い方を表示。個別に妥当性を確認してください。';
+ if(ad&&+val('count')>=10)why+='\n累積腺腫数と家族歴を確認し、ポリポーシス疑いは専門評価を優先してください。';
+ let when='';
+ if(date){
+  const start=anniversary(date,a),end=anniversary(date,b);
+  const format=d=>d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日');
+  when=format(start)+(a===b?'':' ～ '+format(end));
+  if(today>end)why='目安を過ぎています。受検歴と再検の要否を確認してください。\n'+why;
+  else if(today>=start)why='現在、検査時期の目安に入っています。\n'+why;
+ }
+ show(interval(rules[0]),why,when);
+}
+el('form').oninput=update;
+el('form').onsubmit=e=>{e.preventDefault();update();el('result').focus();};
+el('form').onreset=()=>setTimeout(update,0);
+window.addEventListener('pageshow',update);
+update();
+</script>
+</html>

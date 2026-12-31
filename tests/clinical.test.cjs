@@ -2235,20 +2235,11 @@ check('meylon',async function measured12(p,text,fill){
   await gas12(p,fill);
   assert.match(await text('estimate'),/120 mEq/);
   assert.doesNotMatch(await p.locator('section').first().innerText(),/予測PaCO₂|28.5〜32.5/);
-  await p.click('#loads summary');
-  await fill('amount',20);
-  assert.match(await text('sodium'),/16.66 mEq.*383 mg.*0.974 g/);
-  assert.match(await text('sodium'),/8.4% 20 mL.*20 mEq/);
-  await fill('amount',250);
-  assert.match(await text('sodium'),/208.25 mEq/);
-  assert.match(await text('sodium'),/250 mEq.*14.61 g/);
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  for(const x of ['','1e3','-1','1000.01','0.001']){
-    await fill('amount',x);assert.doesNotMatch(await text('sodium'),/食塩相当/);
-  }
+  assert.equal(await p.locator('#loads,#amount,#done7,#done8,#water,#sum,#sodium,#initial').count(),0);
+  assert.doesNotMatch(await text('step2'),/初回投与量の換算表|累積Na/);
   await p.click('#btnOpenReset');
-  for(const id of ['kg','ph','co','hc','be','amount','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
-  for(const id of ['sodium','alerts'])assert.equal(await text(id),'');
+  for(const id of ['kg','ph','co','hc','be','cause','sample'])assert.equal(await p.inputValue('#'+id),'');
+  for(const id of ['indication','alerts'])assert.equal(await text(id),'');
 });
 check('meylon',async function hold12(p,text,fill){
   await gas12(p,fill);
@@ -2270,7 +2261,7 @@ check('meylon',async function hold12(p,text,fill){
   await fill('ph',7.201);assert.doesNotMatch(await text('alerts'),/重症/);
 });
 check('meylon',async function dilution12(p,text,fill){
-  assert.equal(await p.locator('#step2 table').count(),2);
+  assert.equal(await p.locator('#step2 table').count(),1);
   assert.equal(await p.locator('#step2 #stock tr').count(),4);
   assert.deepEqual(await p.locator('#stock tr').first().locator('td').allTextContents(),['7% 20 mL','16.66','383','0.97']);
   assert.equal(await p.locator('#product,#method,#review,#stage,#pump,#plan,#follow,#step4 input,#step4 select').count(),0);
@@ -2283,20 +2274,16 @@ check('meylon',async function dilution12(p,text,fill){
 });
 check('meylon',async function tables12b(p,text,fill){
   await p.context().setOffline(true);
-  assert.equal(await p.locator('#initial tbody tr').count(),5);
-  assert.equal(await p.locator('#maintenance tbody tr').count(),4);
-  assert.deepEqual(await p.locator('#initial tbody tr').nth(3).locator('td').allTextContents(),['100','120.05','100','5.84']);
+  assert.equal(await p.locator('#step3 #maintenance tbody tr').count(),4);
+  assert.equal(await p.locator('#maintenance h3').innerText(),'等張液の作成例');
   assert.deepEqual(await p.locator('#maintenance tbody tr').nth(2).locator('td').allTextContents(),['7%','180','820','1000','149.94']);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.click("#loads summary");
-  for(const [k,v] of Object.entries({done7:20,done8:50,water:450}))await fill(k,v);
-  assert.match(await text('sum'),/520 mL.*66.66 mEq/);
-  for(const x of ['','-1','10001','1e3']){
-    await fill('done7',x);assert.doesNotMatch(await text('sum'),/mEq/);
+  for(const [i,m] of [16.66,208.25,20,250].entries()){
+    const cells=await p.locator('#stock tr').nth(i).locator('td').allTextContents();
+    assert.equal(+cells[1],m);
+    assert.equal(+cells[2],Math.round(22.99*m));
+    assert.ok(Math.abs(+cells[3]-0.05844*m)<0.0051);
   }
-  await fill('done7',0);assert.match(await text('sum'),/500 mL.*50 mEq/);
-  await p.click('#btnOpenReset');assert.equal(await p.inputValue('#water'),'');
-  assert.doesNotMatch(await text('sum'),/mEq/);
 });
 
 check('meylon',async function severe12b(p,text,fill){
@@ -2308,7 +2295,7 @@ check('meylon',async function severe12b(p,text,fill){
 });
 check('meylon',async function guide12c(p,text,fill){
   await p.context().setOffline(true);
-  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4','等張液の作成例']);
+  assert.deepEqual(await p.locator('h2').allTextContents(),['重炭酸不足量の計算','メイロンの投与適応','具体的な投与方法 STEP1','具体的な投与方法 STEP2','具体的な投与方法 STEP3','具体的な投与方法 STEP4']);
   assert.equal(await p.locator('#indications tbody tr').count(),4);
   assert.match(await text('indications'),/Grade 2C/);
   await gas12(p,fill);
@@ -2317,6 +2304,8 @@ check('meylon',async function guide12c(p,text,fill){
   assert.equal(await p.locator('#stage').count(),0);
   await fill('co',31);
   assert.doesNotMatch(await text('alerts'),/呼吸性アシドーシス/);
-  await p.click('a[href="#maintenance"]');
+  assert.equal(await p.locator('a[href="#maintenance"]').count(),0);
+  assert.equal(await text('indication')==='動脈血の数値と警告を確認。',false);
+  await fill('co','');assert.equal(await text('indication'),'');
   assert.ok(await p.locator('#maintenance').isVisible());
 });

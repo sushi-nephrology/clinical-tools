@@ -29,8 +29,8 @@ label{font-weight:650;font-size:14px;display:block;margin-top:12px}
 label input,label select{font-size:16px;font-weight:500}
 .pair>*,.trio>*{flex:1;min-width:0}
 .pair,.trio{align-items:end;gap:10px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.grid>*{min-width:0}
+
+
 small,.hint,footer{font-size:13px;color:#486479}
 .hint,small{display:block;margin-top:6px}
 .notice,.warn,.info,.result{padding:12px 14px;border-radius:10px;white-space:pre-line;margin-top:10px;font-size:14px}
@@ -43,7 +43,7 @@ small,.hint,footer{font-size:13px;color:#486479}
 #estimate small{color:#c4e2ec}
 #estimate .big{color:#90f0df}
 
-#sodium,#estimate,table{font-variant-numeric:tabular-nums}
+#estimate,table{font-variant-numeric:tabular-nums}
 table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
 td,th{text-align:right;padding:9px 4px;border-bottom:1px solid #d4e3e9}
 th{font-size:13px;color:#416175}td:first-child,th:first-child{text-align:left}
@@ -53,8 +53,8 @@ th{font-size:13px;color:#416175}td:first-child,th:first-child{text-align:left}
 #signField{display:flex;gap:4px}
 summary{font-size:15px}details p,li{font-size:14px;margin:8px 0}ol,ul{padding-left:20px;margin-bottom:0}
 [hidden],.info:empty,.warn:empty,.result:empty{display:none!important}
-@media(max-width:760px){.grid{display:block}nav,main{padding:12px}nav{gap:6px}section,details{padding:14px}.trio{gap:6px}.pair{gap:8px}nav button{padding:8px}td,th{padding:8px 3px}}
-main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #008785;padding-left:10px}section p{font-size:15px;line-height:1.7}.guide :is(th,td){text-align:left;padding:10px 6px}.guide th:first-child{width:42%}.guide td:first-child{font-weight:650}.guide thead{background:#eff6fa}.guide tbody tr:first-child{background:#e8f7f4}.grid{margin-top:8px}#loads{margin:12px 0;padding:12px}
+@media(max-width:760px){nav,main{padding:12px}nav{gap:6px}section,details{padding:14px}.trio{gap:6px}.pair{gap:8px}nav button{padding:8px}td,th{padding:8px 3px}}
+main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #008785;padding-left:10px}section p{font-size:15px;line-height:1.7}.guide :is(th,td){text-align:left;padding:10px 6px}.guide th:first-child{width:42%}.guide td:first-child{font-weight:650}.guide thead{background:#eff6fa}.guide tbody tr:first-child{background:#e8f7f4}
 </style>
 </head>
 <body>
@@ -115,51 +115,22 @@ main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #00
 <h3>初回投与と再検</h3>
 <p>換気が十分な重症例での海外の初回例は、8.4%製剤で<b>100 mEq または 1〜2 mEq/kg</b>のいずれか。投与後<b>30〜60分</b>で血液ガスと電解質を再検し、悪化時は直ちに評価します。</p>
 <div class="warn">海外の1〜2分での急速投与例は国内添文と異なります。国内では緩徐に静注し、院内手順と投与経路を確認してください。</div>
-<div class="grid">
-<div id="initial">
-<h3>初回投与量の換算表</h3>
-<small>単位換算用。行は投与順序や推奨量を示しません。</small>
-<table aria-label="初回投与量の換算"><thead><tr><th>Na・HCO₃⁻<br>各 mEq</th><th>7%<br>mL</th><th>8.4%<br>mL</th><th>食塩相当<br>g</th></tr></thead><tbody><tr><td>25</td><td>30.01</td><td>25</td><td>1.46</td></tr>
-<tr><td>50</td><td>60.02</td><td>50</td><td>2.92</td></tr>
-<tr><td>75</td><td>90.04</td><td>75</td><td>4.38</td></tr>
-<tr><td>100</td><td>120.05</td><td>100</td><td>5.84</td></tr>
-<tr><td>150</td><td>180.07</td><td>150</td><td>8.77</td></tr></tbody></table>
-<small>7% 20 mLは16.66 mEq、8.4% 20 mLは20 mEq。容器単位に切り上げないでください。</small>
-</div>
-<div><h3>製剤とナトリウム負荷</h3>
+<h3>製剤とナトリウム負荷</h3>
 <small>1容器に含まれる量</small>
 <table aria-label="メイロン1容器の電解質量">
 <thead><tr><th>1容器</th><th>Na＝HCO₃⁻<br>mEq</th><th>Na<br>mg</th><th>食塩相当<br>g</th></tr></thead>
 <tbody id="stock"></tbody></table>
 <small>食塩相当量はNaから換算した値です。製剤に食塩が入っているという意味ではありません。</small>
-</div></div>
-<details id="loads"><summary>任意の原液量・累積Naと輸液量を計算</summary><label>原液のNa量だけ調べる（任意・mL）<input id="amount" inputmode="decimal" placeholder="原液量 0.1〜1000"></label>
-<div id="sodium" class="result" role="status"></div>
 
-
-<h3>累積Na・輸液量</h3>
-<p class="hint">実際に投与した原液と5%ブドウ糖液の累計をそれぞれ入力。未使用は0。予定量や他の輸液は含みません。</p>
-<div class="trio"><label>7%原液<input id="done7" inputmode="decimal" placeholder="mL"></label><label>8.4%原液<input id="done8" inputmode="decimal" placeholder="mL"></label><label>5%糖液<input id="water" inputmode="decimal" placeholder="mL"></label></div>
-<small>各0〜10000 mL、小数2桁まで。希釈液欄は原液を除く。</small>
-<div id="sum" class="result" role="status"></div>
-</details>
 <p class="hint">できるだけ太い静脈から緩徐に静注。細い末梢しかない場合は適量の5％ブドウ糖液等で希釈し緩徐に点滴。<b>Ca含有液と混合しない。</b> 生食での希釈はNa負荷が増えるため避ける。血管痛・漏出に注意。</p>
 </section>
-<section>
+<section id="step3">
 <h2>具体的な投与方法 STEP3</h2>
 <h3>持続投与を検討</h3>
 <p>原因治療と複数回の補正後もpH 7.3に達せず、重症アシドーシスが続く場合の海外例です。5%ブドウ糖液で約150 mEq/Lに調製し、全量1 Lを2〜4時間で投与後、pHとHCO₃⁻を再評価します。</p>
 <p class="hint">体重によっては英国製剤の速度上限例を超えます。腎障害・容量過剰で追加負荷が困難なら腎代替療法を評価してください。</p>
-<a class="hint" href="#maintenance">等張液の作成例へ ↓</a>
-</section>
-<section id="step4">
-<h2>具体的な投与方法 STEP4</h2>
-<h3>補正目標と再評価</h3><div class="result"><b>pH ≧7.30 または HCO₃⁻ ≧16 mEq/L</b></div>
-<p class="hint">重症急性例の参考目標です。いずれかに達したら追加を見直します。Na・K・イオン化Ca、換気、循環、尿量も確認し、未達でも自動で追加しません。</p>
-<p class="hint">初回後30〜60分で血ガス・電解質を再検。悪化時は直ちに評価。</p>
-</section>
-<section id="maintenance">
-<h2>等張液の作成例</h2>
+<div id="maintenance">
+<h3>等張液の作成例</h3>
 <small>持続投与液の組成一覧 ｜ Na濃度が等張に近い約150 mEq/Lの例 ｜ 表内はmL。原液を含む最終量。</small>
 <table aria-label="持続投与液の組成"><thead><tr><th>原液</th><th>原液量</th><th>5%糖液</th><th>全量</th><th>Na<br>mEq</th></tr></thead><tbody>
 <tr><td>7%</td><td>90</td><td>410</td><td>500</td><td>74.97</td></tr>
@@ -167,8 +138,16 @@ main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #00
 <tr><td>7%</td><td>180</td><td>820</td><td>1000</td><td>149.94</td></tr>
 <tr><td>8.4%</td><td>150</td><td>850</td><td>1000</td><td>150</td></tr>
 </tbody></table>
-<small>5%ブドウ糖液を全量まで加える。500 mLは濃度換算用。原因治療・初回補正後も重症が続く場合に検討。腎障害と容量過剰があれば透析を優先評価。</small>
+<small>5%ブドウ糖液を全量まで加える。500 mLは濃度換算用。</small>
+</div>
 </section>
+<section id="step4">
+<h2>具体的な投与方法 STEP4</h2>
+<h3>補正目標と再評価</h3><div class="result"><b>pH ≧7.30 または HCO₃⁻ ≧16 mEq/L</b></div>
+<p class="hint">重症急性例の参考目標です。いずれかに達したら追加を見直します。Na・K・イオン化Ca、換気、循環、尿量も確認し、未達でも自動で追加しません。</p>
+<p class="hint">初回後30〜60分で血ガス・電解質を再検。悪化時は直ちに評価。</p>
+</section>
+
 </form>
 <details><summary>計算式・注意点・出典</summary>
 <p>国内添文のアシドーシス用量式は不足塩基量 × 0.2 × 体重。BEが負の場合に−BEを不足塩基量とする概算で、HCO₃⁻を24に戻す量とは異なります。検体・機器によるBEの違いに注意。</p>
@@ -180,7 +159,7 @@ main{max-width:850px}section{scroll-margin-top:12px}h2{border-left:4px solid #00
 <li><a href="https://www.medicines.org.uk/emc/product/15216/smpc">英国8.4％製剤 SmPC 4.2</a> ／ <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6695455/">仏専門家指針 R3.5等</a></li>
 <li><a href="https://sccm.org/clinical-resources/guidelines/guidelines/surviving-sepsis-campaign-international-guidelines-for-management-of-sepsis-and-septic-shock-2026">SSC 2026</a> ／ <a href="https://pubmed.ncbi.nlm.nih.gov/41159812/">BICARICU-2</a></li>
 </ul></details>
-<footer>第12D弾 ｜ 2026-12-31　入力は保存しません。別の患者ではリセットしてください。</footer>
+<footer>第12E弾 ｜ 2026-12-31　入力は保存しません。別の患者ではリセットしてください。</footer>
 </main>
 <script>
 'use strict';
@@ -196,9 +175,7 @@ for(const [name,c] of [['7%',0.833],['8.4%',1]]){
   }
 }
 const specs={
- done7:[0,10000,2,'7%'],done8:[0,10000,2,'8.4%'],water:[0,10000,2,'糖液'],
  kg:[20,300,2,'体重'],be:[-40,40,2,'BE'],ph:[6.5,7.8,3,'pH'],co:[5,150,2,'PCO₂'],hc:[1,60,2,'HCO₃⁻'],
- amount:[0.1,1000,2,'原液量']
 };
 function num(id){
   const raw=$(id).value.normalize('NFKC').replace(/−/g,'-');
@@ -207,7 +184,6 @@ function num(id){
   const x=Number(raw);
   return x>=lo&&x<=hi?x:null;
 }
-const loadNa=m=>'Na '+fmt(m)+' mEq（約'+fmt(m*22.99,1)+' mg）｜ 食塩相当 '+fmt(m*0.05844,3)+' g';
 const reasons={
  loss:'下痢・腎性の塩基喪失などで臨床的に耐容できない場合に補充を検討。原因と継続喪失も評価。',
  aki:'SSC 2026は敗血症性ショック＋pH ≤7.20＋AKIN 2・3で条件付き提案。BICARICU-2では90日死亡率の有意な改善なし。',
@@ -216,25 +192,16 @@ const reasons={
  special:'専用の治療手順を優先。一般的な補正例の対象外。',
  other:'原因と持続する酸負荷を評価。AG・乳酸・ケトン・腎機能を確認。'
 };
-function totals(){
-  const d=['done7','done8','water'].map(num);
-  const m=d[0]*0.833+d[1];
-  show('sum',d.includes(null)?'3項目すべて入力してください。':'投与済み合計 '+fmt(d[0]+d[1]+d[2])+' mL ｜ HCO₃⁻ '+fmt(m)+' mEq\n'+loadNa(m));
-}
 function render(){
   const kg=num('kg'),be=num('be'),ph=num('ph'),co=num('co'),hc=num('hc');
   const a=$('sample').value, cause=$('cause').value;
   const issues=[], stops=[];
-  for(const id of ['alerts','reason','sodium'])show(id,'');
+  for(const id of ['alerts','reason'])show(id,'');
   for(const id of Object.keys(specs)){
     const bad=$(id).value!==''&&num(id)===null;
     $(id).setAttribute('aria-invalid',String(bad));
     if(bad&&['kg','be','ph','co','hc'].includes(id)) issues.push(specs[id][3]+'の範囲・桁数を確認（小数'+specs[id][2]+'桁まで）。');
   }
-  totals();
-  const amount=num('amount');
-  if($('amount').value)show('sodium',!amount?'原液量は0.1〜1000 mL、小数2桁まで。':
-    '同じ原液量での比較（合算しない）\n7% '+amount+' mL ｜ '+loadNa(amount*0.833)+'\n8.4% '+amount+' mL ｜ '+loadNa(amount));
   const sbe=ph!==null&&hc!==null?0.9287*(hc-24.4+14.83*(ph-7.4)):null;
   const estimated=be===null&&!$('be').value&&sbe!==null;
   const b=estimated?sbe:be;
@@ -266,7 +233,7 @@ function render(){
   const severe=a==='a'&&ph&&hc&&ph<7.1&&hc<=6;
   if(a==='a'&&ph&&hc&&ph<7.1&&hc>6)stops.push('換気不十分の可能性。呼吸性アシドーシスを評価。');
   show('alerts',issues.concat(stops).join('\n'));
-  show('indication',a!=='a'||!ph||!hc||!co||stops.length?'動脈血の数値と警告を確認。':
+  show('indication',a!=='a'||!ph||!hc||!co||stops.length?'':
     severe?'重症域（pH <7.1 かつ HCO₃⁻ ≤6）。重炭酸投与は弱い推奨。換気と原因を確認。':
     ph>=7.1&&ph<=7.2&&hc>=6&&hc<=13?'投与を検討する専門家もいる範囲。病態ごとに判断。':'重症例の初回量は適用せず、病態別に判断。');
 }

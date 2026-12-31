@@ -256,3 +256,19 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 - [ACC/AHA 2026](https://www.jacc.org/doi/10.1016/j.jacc.2025.11.016) の成人一次・二次予防、糖尿病、CKD、重症高LDL-C、冠動脈石灰化の各推奨。[PREVENT原著](https://pubmed.ncbi.nlm.nih.gov/37947085/) のASCVD 10年基本モデル。30〜79歳、未丸めで3・5・10%を区分、原則小数1桁表示。日本への外挿・反復イベントや複数の適用条件は臨床判断が必要。
 - [UpToDate 二次予防](https://www.uptodate.com/contents/management-of-low-density-lipoprotein-cholesterol-ldl-c-in-the-secondary-prevention-of-cardiovascular-disease) の目標選択、ACS、CACを参照。軽度CACでも70 mg/dL未満を選好する点が米国指針と異なる。一般一次予防は数値未確認のため原典参照。自動更新なし。
 - 架空例。70歳、心筋梗塞歴、糖尿病、LDL-C 65 mg/dLでは日本の厳格目標70未満を達成し、米国の超高リスク55未満は未達。[検算例](https://martingmayer.com/preventr/) の50歳女性、降圧薬使用、SBP 160、TC 200、HDL-C 45、糖尿病、非喫煙、スタチンなし、eGFR 90で10年ASCVD 9.2%。独立した医師の全分岐レビューは未確認。
+
+
+## ジゴキシン（2026-12-31 照合、医師確認待ち）
+
+新設。成人頻脈性AF、小児・妊娠中の投与設計を除外。腎障害・透析は個別設計。提供参考書「ジゴキシン」p.123と次頁（書名・版未確認）の施設例は静注調製と短期使用の解説。EF単独での第一選択や一律複数A負荷は採用しない。国内注射剤の急速飽和法と施設上限を区別。錠の添文維持量より少ない開始例は心不全指針・英国資料による。K・Mg目安は静注利尿中の施設例。原液0.25 mg/1 mL＋生食50 mLなら公称51 mL、約4.90 μg/mL、20分なら計算上153 mL/h。実液量は院内確認。流量・体重別用量算出なし。例 18:00終了→翌00:00・02:00。採血可能時刻は定常状態や投与許可を意味しない。
+
+- [PMDA ジゴシン注 2026年3月版 §§2,6–10,13](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/431010_2113400A1032_2_05)
+- [ジゴシン錠 電子添文 §§6–8](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00048845)
+- [JCS 心不全診療 2025 §2.1.10 ジゴキシン](https://j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Kato.pdf)
+- [JCS 薬物血中濃度 2015 ジゴキシン採血時期](https://www.j-circ.or.jp/cms/wp-content/uploads/2020/02/JCS2015_aonuma_d.pdf#page=15)
+- [米国AF指針 2023 §7.2 心拍数調節](https://www.guidelinecentral.com/guideline/6955/)
+- [米国 Digoxin Injection §§2,12 換算・薬理](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b9a4b3c-5f08-475a-a74d-0c7ebba40644)
+- [英国 Digoxin SmPC §4.2 希釈・維持量](https://www.medicines.org.uk/emc/product/5462/smpc)
+- [Michigan Medicine 2022 利尿中の検査・補正](https://www.ncbi.nlm.nih.gov/books/NBK589894/)
+- [AHA 成人二次救命処置 2025 AF・粗動](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/)
+- [中毒診療コンセンサス 2023 表1・2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/)

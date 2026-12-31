@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all twelve local tools without chart export', () => {
+test('portal includes all thirteen local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,12);
+  assert.equal(files.length,13);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,8 +788,8 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),12);
-  for (const [term,app] of [['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
+  assert.equal(await p.locator('a.app-card').count(),13);
+  for (const [term,app] of [['ジゴシン','digoxin'],['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
     assert.ok(await p.isVisible('#btnOpenReset'));
@@ -2387,4 +2387,27 @@ check('ldl', async function targets(p,text,fill) {
   assert.equal(await text('target'),'—');
   assert.equal(await p.inputValue('#age'),'');
   assert.equal(await p.locator('input:checked').count(),0);
+});
+
+check('digoxin', async function samplingClock(p,text,fill){
+  const read=()=>text('window');
+  assert.match(await read(),/入力/);
+  for(const [start,a,b] of [['08:10','当日 14:10','当日 16:10'],['15:59','当日 21:59','当日 23:59'],['16:00','当日 22:00','翌日 00:00'],['17:59','当日 23:59','翌日 01:59'],['18:00','翌日 00:00','翌日 02:00'],['18:01','翌日 00:01','翌日 02:01']]){
+    await fill('last',start);
+    assert.ok((await read()).includes(a) && (await read()).includes(b));
+  }
+  await fill('last','');
+  assert.doesNotMatch(await read(),/翌日/);
+  await p.evaluate(()=>{const t=document.querySelector('#last');t.value='25:90';t.dispatchEvent(new Event('input'))});
+  assert.match(await read(),/入力/);
+  await fill('last','23:59');
+  await p.click('#btnOpenReset');
+  assert.equal(await p.inputValue('#last'),'');
+  assert.match(await read(),/入力/);
+  await fill('last','00:00');
+  await p.reload();
+  assert.equal(await p.inputValue('#last'),'');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('a[href="#tox"]');
+  assert.ok(await p.isVisible('#tox'));
 });

@@ -2408,6 +2408,14 @@ check('digoxin', async function concentrationGuide(p,text){
   assert.match(await text('tdm'),/中毒疑いは直ちに採血/);
   assert.match(await text('tdm'),/12～24時間/);
   assert.doesNotMatch(await text('tdm'),/最終投与時刻|時刻を更新|計算時刻/);
+  await p.click('nav a[href="#iv"]');
+  await p.click('#iv summary:has-text("国内添付文書・参考書との違い")');
+  const example=p.locator('#iv details[open]:has-text("ある施設での短期使用例")');
+  assert.ok(await example.isVisible());
+  assert.ok((await example.innerText()).includes('安静時110/分以下が一つの目安。1Aのみでは効果が乏しく，初回2-3Aまでは繰り返し投与を要することが多いが, 1.0mg/日程度までに原則留める．継続投与はせずに，必要時単回投与のみとして，急性期の数日を脱し安定したらβ遮断薬に変更する．'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('nav a[href="#tdm"]');
+  await p.waitForSelector('#tdm:visible');
   assert.doesNotMatch(await text('iv'),/参考書 p.123|4.90 μg|洞調律への復帰|上の参考書/);
   assert.doesNotMatch(await text('ions'),/乏尿・腎不全/);
   assert.doesNotMatch(await text('renal'),/重度CKDの減量を重ねて/);

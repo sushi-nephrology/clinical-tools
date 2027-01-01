@@ -2394,7 +2394,7 @@ check('ldl', async function targets(p,text,fill) {
 });
 
 check('digoxin', async function samplingClock(p,text,fill){
-  for(const key of ['iv','po','ions','refs','tox','tdm']){
+  for(const key of ['iv','renal','po','ions','refs','tox','tdm']){
     await p.click('nav a[href="#'+key+'"]');
     await p.waitForSelector('#'+key+':visible');
     assert.equal(await p.locator('main section:visible').count(),1);
@@ -2430,4 +2430,24 @@ check('digoxin', async function samplingClock(p,text,fill){
   await p.click('nav a[href="#tox"]');
   await p.waitForSelector('#tox:visible');
   assert.ok(await p.isVisible('#tox'));
+});
+
+check('digoxin', async function renalDosing(p,text,fill){
+  await p.click('#iv a[href="#renal"]');
+  await p.waitForSelector('#renal:visible');
+  const rows=p.locator('#weights tbody tr');
+  assert.equal(await rows.count(),4);
+  for(const [i,kg] of [40,50,60,70].entries()){
+    const cells=await rows.nth(i).locator('th,td').allTextContents();
+    assert.deepEqual(cells,[kg+' kg',...['0.12/0.20','0.15/0.25','0.18/0.30','0.21/0.35'][i].split('/').map(x=>x+' mg')]);
+  }
+  const groups=p.locator('#doses tbody tr');
+  assert.equal(await groups.count(),6);
+  for(const row of (await groups.allTextContents()).slice(2)) assert.match(row,/3～5 μg.kg0.0625 mg48時間ごと/);
+  assert.match(await text('renal'),/透析後の補充投与は原則不要/);
+  assert.match(await text('renal'),/無尿で3.5～5日/);
+  await p.click('#renal a[href="#tdm"]');
+  await p.waitForSelector('#tdm:visible');
+  assert.match(await text('tdm'),/1.0 ng.mL超を避ける/);
+  assert.match(await text('tdm'),/1.2 未満/);
 });

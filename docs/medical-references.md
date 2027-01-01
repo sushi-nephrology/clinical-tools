@@ -279,3 +279,10 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 - [心不全合併AFの急性期・維持療法（2026-09-25）](https://www.uptodate.com/contents/atrial-fibrillation-and-heart-failure-management)
 
 Rapid digoxin loading、Maintenance digoxin dosing、血清濃度測定の各節を参照。海外の分割負荷例（6時間間隔）は国内の2～4時間法と併用しない。AF単独の濃度について同記事の維持量節と濃度節で数値に幅があり、一律の目標域は設けず米国AF指針の測定時上限と心不全指針の範囲を区別。腎障害時は採血時刻と定常状態までの日数の両方を考慮。心不全の有無別に安静・運動時の効果と非代償期のβ遮断薬開始・増量回避を照合。従来の6・8時間表示に12・24時間を追加。23:30終了なら翌11:30・翌23:30。投与時刻の指示ではない。
+
+### 腎機能タブと静注・採血の追補（2026-12-31、医師確認前）
+
+- 成人の頻脈性AF。依頼者提供の要約と上記 UpToDate「Treatment with digoxin: Initial dosing, monitoring, and dose modification」（2026-09-08更新）Rapid digoxin loading、Loading dose adjustments / Renal impairment、Patients requiring hemodialysis、Maintenance digoxin dosing / Ventricular rate control の確認内容に基づく。正常腎機能で除脂肪体重10～12 μg/kg、一般的な総量0.75～1.5 mgは到達目標ではない。重度CKDは負荷量も約1/3～1/2以上減量。G5、HD、CAPD、CRRTは他剤優先で、使用する場合の参考値を総負荷量3～5 μg/kg、維持0.0625 mg/48時間とした。G5・透析への重複減量を避け、CRRTは残存腎機能・条件・TDMで個別化。投与量を自動選択しない。透析後の補充不要。実測体重を体液過剰・肥満時に流用しない。
+- 分割投与の合計量の算術例（mg）。40/50/60/70 kg × 3 μg/kg → 0.12/0.15/0.18/0.21、× 5 μg/kg → 0.20/0.25/0.30/0.35。投与推奨やアンプル単位への丸めなし。
+- 効果発現/最大効果の主表示を米国製剤情報の5～30分/1～4時間からUpToDateの15～30分/1～5時間に変更し、米国値は詳細に保持。米国製剤情報 §12.3 無尿時半減期3.5～5日、透析除去困難。AF維持量節の1.0 ng/mL超回避は同記事の血中濃度節の記載と幅があり、米国AF指針の1.2未満、国内心不全指針の0.5～0.9と区別。個別の有効濃度を判定しない。
+- [Chanら 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3013530/) は低い透析前Kと死亡の関連に関する観察研究。透析後低Kへの注意は提供要約に基づき、透析後の特定の補正目標は設定しない。[AFと心不全の薬剤選択に関する総説](https://pmc.ncbi.nlm.nih.gov/articles/PMC5490978/)も参照。

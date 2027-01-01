@@ -5,8 +5,8 @@
 <title>ジゴキシン クイックリファレンス</title>
 <meta name="app-title" content="ジゴキシン クイックリファレンス">
 <meta name="app-categories" content="循環器,集中治療">
-<meta name="app-description" content="成人の頻脈性心房細動での静注例、内服移行、採血時刻の計算、K・Mg管理と中毒対応。">
-<meta name="app-keywords" content="AF RVR ジゴシン ジギタリス digoxin 心房細動 レートコントロール TDM 血中濃度 電解質 中毒">
+<meta name="app-description" content="成人の頻脈性心房細動での静注・内服、腎機能別用量と透析時の換算、採血時刻、K・Mgと中毒対応。">
+<meta name="app-keywords" content="AF RVR ジゴシン ジギタリス digoxin 心房細動 レートコントロール TDM 血中濃度 電解質 中毒 腎機能 CKD 透析 CAPD CRRT">
 <meta name="app-updated" content="2026-12-31">
 <style>
 *{box-sizing:border-box}
@@ -19,7 +19,7 @@ a{color:var(--teal);text-underline-offset:4px}header{background:var(--ink);color
 h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.3}h1 span{font-size:14px;font-weight:500;color:#b9e8ea;display:inline-block;margin-left:10px}
 .bar{font-size:14px;color:#d9edf4}.bar a{border-bottom:1px solid #86a4b9}
 nav{background:white;position:sticky;top:0;z-index:2;box-shadow:0 1px 4px #15354e18}
-nav>div{display:grid;grid-template-columns:repeat(6,1fr)}
+nav>div{display:grid;grid-template-columns:repeat(7,1fr)}
 nav a{color:var(--dim);display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;padding:16px 0}
 nav a:last-of-type{color:var(--red)}
 nav a[aria-current],nav a:hover{color:var(--teal);border-color:currentColor;background:#edf8f6}
@@ -75,11 +75,22 @@ h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){
 @media(max-width:374px){.bar,.wrap a{font-size:12px}.bar{gap:2px}.wrap{padding-inline:10px}form{gap:6px}form input{min-width:115px;font-size:16px;padding:4px}button{padding-inline:7px;font-size:13px}main{padding:8px}article,aside{padding:12px}.row{display:block}.row>b{display:block;margin-bottom:4px}output strong{font-size:17px}h1 span{margin-left:5px}}
 @media(max-height:440px){nav{position:static}}
 @media print{nav,form,output,.next,.bar,button,footer{display:none}section[hidden]{display:block}section{margin-bottom:16px}article,aside{break-inside:avoid}body{font-size:11pt;background:white}header,h1 span{color:black;background:white}.layout{display:block}}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;text-align:center}
+th,td{border-bottom:1px solid var(--line);padding:10px 4px;line-height:1.5}
+thead{background:var(--ink);color:white}
+tbody th{background:#edf7f5;color:#075b56}
+#weights td{font-weight:650}
+#renal h3{margin-top:14px}
+#renal .layout{grid-template-columns:1fr 1fr}
+@media(max-width:800px){#renal .layout{grid-template-columns:1fr}nav a{font-size:clamp(12px,3.3vw,14px)}}
+@media(max-width:370px){th,td{font-size:13px;padding:9px 2px}nav a{font-size:12px;letter-spacing:-.4px}}
 </style></head>
 <body><header><div class="wrap"><h1>ジゴキシン<span>クイックリファレンス</span></h1>
 <div class="bar"><a class="portal-back-link" href="../index.html">← 臨床ツール一覧</a><span>成人・頻脈性AF ｜ 心拍数調節</span></div></div></header>
 <nav aria-label="診療場面"><div>
 <a href="#iv"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 3l6 6M18 6l-4 4M8 6l10 10M10 8l-7 7 6 6 7-7M6 18l-4 4M8 11l2 2"/></svg>静注</a>
+<a href="#renal"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 13C9 20 2 19 2 12S5 3 8 4Q12 5 9 10Q7 12 9 13ZM15 13C15 20 22 19 22 12S19 3 16 4Q12 5 15 10Q17 12 15 13ZM8 12Q11 12 11 16V21M16 12Q13 12 13 16V21"/></svg>腎機能</a>
 <a href="#po"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19a5 5 0 0 1 0-7L12 5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM9 8l7 7"/></svg>内服</a>
 <a href="#tdm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"/></svg>採血</a>
 <a href="#ions"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13ZM9 15q0 3 3 3"/></svg>K・Mg</a>
@@ -95,28 +106,61 @@ h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){
 <div class="metrics hero"><div><span>ジゴシン注</span><strong>0.25 <em>mg</em></strong><small>1 A・1 mL</small></div><div><span>加える生食</span><strong>50 <em>mL</em></strong><small>全量 約51 mL</small></div><div><span>投与時間</span><strong>20 <em>分</em></strong><small>点滴静注</small></div></div>
 <p class="muted">全量51 mLの場合、最終濃度 約4.90 μg/mL</p>
 <p><b>心電図・血圧を監視し、急速静注を避ける。</b></p>
-<p class="note">高齢・低体重・腎障害では過量に注意。重度CKDでは負荷量も減らし、G5・透析では代替薬を優先して検討。</p>
-<details><summary>どの患者で検討するか</summary>心不全合併などでβ遮断薬等が使いにくい場合や、効果不十分な場合に検討。EFだけで第一選択と決めない。目的は心拍数調節であり、洞調律への復帰は期待しない。</details>
-</article><article><h2>静注後の再評価</h2>
-<div class="timeline"><p><b>5～30分　効果発現</b>心拍数・血圧・心電図・症状を追う。</p>
-<p><b>1～4時間　最大効果</b>早期の心拍数だけで追加を決めない。</p>
+<p class="note">高齢・低体重・腎障害では過量に注意。重度CKDでは負荷量も減らし、G5・透析では代替薬を優先して検討。<br><a href="#renal">腎機能別の用量・透析時の換算表 →</a></p>
+<details><summary>特徴と使いどころ</summary><p>迷走神経を介して房室伝導を抑え、陽性変力作用を持つ。血圧低下は比較的小さい。交感神経緊張時や労作時は効きにくい。</p>心不全合併などでβ遮断薬等が使いにくい場合や、効果不十分な場合に検討。EFだけで第一選択と決めない。目的は心拍数調節であり、洞調律への復帰は期待しない。</details>
+</article><article><div class="heading"><h2>静注後の再評価</h2><small>時間はUpToDateの目安</small></div>
+<div class="timeline"><p><b>15～30分　効果発現</b>心拍数・血圧・心電図・症状を追う。</p>
+<p><b>1～5時間　最大効果</b>早期の心拍数だけで追加を決めない。</p>
 <p><b>追加前　累積量と反応を確認</b>徐脈・伝導障害・新たな不整脈があれば追加を保留。<a href="#tox">中毒時の対応へ</a></p></div>
-<details><summary>追加量・間隔を出典別に確認</summary>
-<p class="note">以下は別々の方法。併用せず、効果が得られたら追加を終了。緊急性が低ければ負荷省略も検討。</p>
+<h3>急速飽和療法 ｜ 腎機能正常の成人</h3>
+<p class="muted">UpToDateの静注例。上の参考書の調製例とは別の方法。</p>
+<table aria-label="腎機能正常成人の急速静注負荷"><tbody>
+<tr><th scope="row">初回</th><td>0.25～0.5 mgを数分かけて静注</td></tr>
+<tr><th scope="row">追加</th><td>6時間ごとに再評価<br>必要時のみ0.25 mg</td></tr>
+<tr><th scope="row">総負荷量</th><td><b>除脂肪体重 × 10～12 μg/kg</b><br>一般的な範囲 0.75～1.5 mg</td></tr>
+<tr><th scope="row">内服維持</th><td>0.125～0.25 mg/日</td></tr></tbody></table>
+<p class="note">低体重では体重換算を優先し、0.75 mgまで必ず投与する必要はない。投与歴と毎回の反応を確認し、効果が得られたら追加を終了。</p>
+<details><summary>国内添付文書・参考書との違い</summary>
+<p>米国製剤情報での静注後の効果発現は5～30分、最大効果は1～4時間。</p>
+<p class="note">国内法とUpToDateの投与法を組み合わせない。効果が得られたら追加を終了。緊急性が低ければ負荷省略も検討。</p>
 <h3>国内添付文書 ｜ 成人急速飽和法</h3>
 <b>1回0.25～0.5 mg、2～4時間ごと。</b> 記載の飽和量1.0～2.0 mgを一律に目指さない。
-<h3>UpToDate ｜ 急速静注負荷例</h3>
-初回0.25～0.5 mg。<b>6時間ごとに再評価し、必要時0.25 mgを追加。</b> 総量は除脂肪体重・腎機能に合わせる。
 <h3>参考書 ｜ 施設での短期使用例</h3>
 安静時110/分以下が一つの目安。施設の原則4 A/日と書中の上限1.5 mg/24時間は異なる。複数Aの初回投与や定時反復を一般化しない。</details></article></div>
 <div class="next"><a href="#ions">K・Mgと併用薬 →</a><a href="#po">内服への移行 →</a></div></section>
+<section id="renal">
+<aside><p><b>CKD G5・透析では可能な限り他剤を優先。</b> 以下はジゴキシンを選ぶ場合のUpToDateの参考例。投与歴、体格、腎機能、各回の反応で個別に調整する。</p></aside>
+<div class="layout"><article><h2>腎機能別の投与量</h2>
+<p>負荷量は<b>静注の総量</b>。維持量は内服の目安。</p>
+<table aria-label="腎機能別の静注総負荷量と内服維持量" id="doses">
+<thead><tr><th scope="col">腎機能</th><th scope="col">総負荷量</th><th scope="col">維持量</th></tr></thead>
+<tbody>
+<tr><th scope="row">正常</th><td>10～12 μg/kg<br><small>除脂肪体重</small></td><td>0.125～0.25 mg<br>1日1回</td></tr>
+<tr><th scope="row">重度CKD</th><td>通常量から<br>約1/3～1/2以上<br>減量</td><td>腎機能・体重<br>で減量</td></tr>
+<tr><th scope="row">CKD G5</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">血液透析</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">CAPD</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">持続的<br>腎代替療法</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr>
+</tbody></table>
+<p class="muted">G5・透析では該当行を参照し、重度CKDの減量を重ねて適用しない。0.0625 mgは62.5 μg、48時間ごとは隔日。</p>
+<p class="note">持続的腎代替療法（CRRT）では、残存腎機能・治療条件・血中濃度に応じて個別化する。AKIでは固定量を適用しない。</p>
+</article>
+<article><h2>透析患者の体重別換算</h2>
+<p><b class="danger">分割投与する総負荷量。1回量ではない。</b><br>肥満・体液過剰では実測体重をそのまま使わない。</p>
+<table id="weights" aria-label="透析時の静注総負荷量換算"><thead><tr><th scope="col">投与設計用体重</th><th scope="col">3 μg/kg</th><th scope="col">5 μg/kg</th></tr></thead><tbody>
+<tr><th scope="row">40 kg</th><td>0.12 mg</td><td>0.20 mg</td></tr><tr><th scope="row">50 kg</th><td>0.15 mg</td><td>0.25 mg</td></tr><tr><th scope="row">60 kg</th><td>0.18 mg</td><td>0.30 mg</td></tr><tr><th scope="row">70 kg</th><td>0.21 mg</td><td>0.35 mg</td></tr>
+</tbody></table>
+<p class="muted">体重（kg）× 3～5（μg/kg）÷ 1,000 ＝ 総量（mg）。換算値は投与を完了すべき目標ではない。</p>
+<h3>透析後の確認</h3>
+<ul><li>透析による除去はごくわずか。<b>透析後の補充投与は原則不要。</b></li>
+<li>透析後の低K血症に特に注意。<a href="#ions">K・Mgを確認</a></li>
+<li>半減期は正常腎機能で36～48時間、<b>無尿で3.5～5日</b>。蓄積に注意。</li>
+<li>高度腎不全・透析での通常採血は最終投与から12～24時間後を目安に。中毒疑いは直ちに採血。<a href="#tdm">時刻を計算</a></li></ul></article></div>
+<div class="next"><a href="#iv">← 静注に戻る</a><a href="#po">内服への移行 →</a></div></section>
 <section id="po"><div class="layout"><article><h2>静注後も続けるか</h2>
 <div class="timeline"><p><b>① 継続の必要性</b>安静時に効きやすく、運動時・敗血症などでは効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移れるか検討。</p>
 <p><b>② 内服前の確認</b>経口摂取・吸収、最終静注時刻と総量、心拍数・伝導、腎機能、電解質を確認。</p>
 <p><b>③ 開始時刻を個別に決める</b>翌朝も再評価。過量が疑わしければ投与を保留し、直ちに採血。</p></div>
 <p class="note">非代償性心不全の間はβ遮断薬の新規開始・増量を避ける。</p></article>
 <article><h2>内服の維持量</h2><div class="hero">心不全合併時の低用量開始例<br><strong>0.125 mg　1日1回</strong><br>1回125 μg</div>
-<p>高齢・低体重・腎機能低下では0.0625 mg/日などへの減量を検討。AKI・透析では個別設計。</p>
+<p>高齢・低体重・腎機能低下では0.0625 mg/日などへの減量を検討。AKIでは個別設計。<b>G5・透析では隔日の参考例</b>を確認。<a href="#renal">腎機能別の用量へ</a></p>
 <h3>維持量同士の換算例（米国製剤情報）</h3>
 静注 0.10 mg/日 ≈ 錠剤 0.125 mg/日
 <p class="note">初日の負荷量から維持量を換算しない。</p>
@@ -130,26 +174,27 @@ h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){
 <input type="time" id="last" required><button type="button" id="now">現在時刻</button><button type="reset" id="btnOpenReset">リセット</button></form>
 <output id="window" aria-live="polite" for="last"></output>
 <p class="muted">追加投与したら最終時刻を更新。投与量と投与・採血時刻を記録。</p>
-<p class="note"><b>進行した腎障害・血液透析</b><br>12～24時間後が目安。6・8時間値で維持量を判断しない（UpToDate）。</p>
+<p class="note"><b>高度腎不全・透析（血液透析など）</b><br>最終投与から12～24時間あけるのが目安。6・8時間値で維持量を判断しない（UpToDate）。</p>
 <details><summary>トラフで採れないとき</summary>国内TDM指針では最終投与から6～8時間以上、UpToDateでは最低6時間、できれば12時間後。分布途中の値は高く出る。</details>
-</article><article><h2>採血結果の見方</h2>
+</article><article><h2>採血結果の見方</h2><p><b>AFの心拍数調節に特定の有効濃度は確立していない。</b> 心拍数・症状・中毒リスクで調整する。</p>
+<p class="note"><b>UpToDateのAF維持量の節では1.0 ng/mL超を避ける。</b> 以下の数値は適用場面が異なる。濃度を上げること自体を目的にしない。</p>
 <div class="row"><b>心不全合併</b><div><strong>0.5～0.9</strong> ng/mL<br>国内心不全指針での目安</div></div>
 <div class="row"><b>AFで測定時</b><div><strong>1.2 未満</strong> ng/mL<br>米国AF指針。上限まで増量しない。</div></div>
-<p>心拍数と症状で効果を評価し、濃度は主に過量の確認に使う。</p>
+<p>UpToDate内でも濃度に関する記載には幅がある。低K・低Mgでは低い濃度でも中毒に注意。</p>
 <h3>維持量を評価できる時期</h3>
 <ul><li>腎機能正常なら開始・変更から7日後以降。</li><li>腎障害では消失半減期の4倍以上経過後。</li></ul>
 <p class="muted">負荷後の安全確認と定常状態での評価は区別する。</p></article></div></section>
-<section id="ions"><aside><b>低K・低Mg・高Caで中毒リスク上昇。</b> ジゴキシン濃度が目安の範囲内でも注意。</aside>
+<section id="ions"><aside><b>低K・低Mg・高Caで中毒リスク上昇。</b> ジゴキシン濃度が目安の範囲内でも注意。透析後は特に低Kを確認。</aside>
 <div class="layout"><article><h2>静注利尿中の電解質管理</h2>
 <p>急性心不全での施設例。投与可否の一律の基準には使わない。</p>
 <h3>K　4.0 mEq/L超を検討</h3>低Kを追加投与前に補正し再検。上がりにくければMgも確認。
 <h3>Mg　低値なら補正して再検</h3>心室性不整脈の合併・既往がある場合は2.0 mg/dL超を検討。
 <p class="note">乏尿・腎不全では過補正に注意。静注利尿中は腎機能と電解質を少なくとも毎日、高リスクならより頻回に確認。</p></article>
-<article><h2>併用薬と腎機能</h2>
+<article><h2>併用薬と腎機能</h2><p>高齢・低体重・AKI・CKDでは中毒リスクが上がる。<a href="#renal">腎機能別の用量へ</a></p>
 <div class="row"><b>濃度上昇</b><div>アミオダロン、ベラパミル、クラリスロマイシン。開始・中止時に用量と再採血を検討。</div></div>
 <div class="row"><b>徐脈・伝導</b><div>β遮断薬で徐脈・房室ブロックに注意。</div></div>
 <div class="row"><b>低K・低Mg</b><div>ループ利尿薬</div></div>
-<h3>脱水・AKIで蓄積</h3>主に腎排泄。腎機能正常時の半減期は約36～48時間。</article></div>
+<h3>脱水・AKIで蓄積</h3>主に腎排泄。半減期は腎機能正常時で約36～48時間、無尿では3.5～5日。</article></div>
 <div class="next"><a href="#tdm">採血時刻を確認 →</a></div></section>
 <section id="tox"><aside><b>中毒を疑ったらジゴキシンを中止。</b> 結果を待って救急対応を遅らせない。</aside>
 <div class="layout"><article><h2>直ちに行うこと</h2>
@@ -171,10 +216,11 @@ h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){
 <a rel="noreferrer" href="https://j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Kato.pdf">JCS 心不全診療 2025 §2.1.10 ジゴキシン</a>
 <a rel="noreferrer" href="https://www.j-circ.or.jp/cms/wp-content/uploads/2020/02/JCS2015_aonuma_d.pdf#page=15">JCS 薬物血中濃度 2015 ジゴキシン採血時期</a>
 <a rel="noreferrer" href="https://www.guidelinecentral.com/guideline/6955/">米国AF指針 2023 §7.2 心拍数調節</a>
-<a rel="noreferrer" href="https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b9a4b3c-5f08-475a-a74d-0c7ebba40644">米国 Digoxin Injection §§2,12 換算・薬理</a>
+<a rel="noreferrer" href="https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b9a4b3c-5f08-475a-a74d-0c7ebba40644">米国 Digoxin Injection §§2,12 換算・薬理・無尿時の半減期</a>
 <a rel="noreferrer" href="https://www.medicines.org.uk/emc/product/5462/smpc">英国 Digoxin SmPC §4.2 希釈・維持量</a>
 <a rel="noreferrer" href="https://www.ncbi.nlm.nih.gov/books/NBK589894/">Michigan Medicine 2022 利尿中の検査・補正</a>
 <a rel="noreferrer" href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/">AHA 成人二次救命処置 2025 AF・粗動</a>
+<a rel="noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3013530/">Chan ほか 2010 血液透析患者の低Kとジゴキシン（観察研究）</a>
 <a rel="noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/">中毒診療コンセンサス 2023 表1・2</a>
 </div></article></section>
 <footer>成人AF・医療者向け ｜ 2026-12-31 更新<br>入力は端末内のみ。オフライン時は版を確認してください。</footer></main>

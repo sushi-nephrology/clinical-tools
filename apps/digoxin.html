@@ -5,7 +5,7 @@
 <title>ジゴキシン クイックリファレンス</title>
 <meta name="app-title" content="ジゴキシン クイックリファレンス">
 <meta name="app-categories" content="循環器,集中治療">
-<meta name="app-description" content="成人の頻脈性心房細動での静注・内服、腎機能別用量と透析時の換算、採血時刻、K・Mgと中毒対応。">
+<meta name="app-description" content="成人の頻脈性心房細動での静注・内服、腎機能別用量と透析時の換算、血中濃度測定、K・Mgと中毒対応。">
 <meta name="app-keywords" content="AF RVR ジゴシン ジギタリス digoxin 心房細動 レートコントロール TDM 血中濃度 電解質 中毒 腎機能 CKD 透析 CAPD CRRT">
 <meta name="app-updated" content="2026-12-31">
 <style>
@@ -14,16 +14,16 @@
 body{margin:0;color:#193449;background:#f1f5f8;font:16px/1.65 system-ui,sans-serif;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 a{color:var(--teal);text-underline-offset:4px}header{background:var(--ink);color:white}
 .wrap,main,nav>div{max-width:1060px;margin:auto;padding:0 22px}
-.wrap,.bar,.heading,.row,form{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wrap,.bar,.heading,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .wrap{padding-block:18px}.wrap a{color:white;font-size:14px;text-decoration:none}
 h1,h2,h3,p{margin:0}h1{font-size:26px;line-height:1.3}h1 span{font-size:14px;font-weight:500;color:#b9e8ea;display:inline-block;margin-left:10px}
 .bar{font-size:14px;color:#d9edf4}.bar a{border-bottom:1px solid #86a4b9}
 nav{background:white;position:sticky;top:0;z-index:2;box-shadow:0 1px 4px #15354e18}
 nav>div{display:grid;grid-template-columns:repeat(7,1fr)}
 nav a{color:var(--dim);display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;text-decoration:none;border-bottom:3px solid transparent;padding:16px 0}
-nav a:last-of-type{color:var(--red)}
+nav a[href="#tox"]{color:var(--red)}
 nav a[aria-current],nav a:hover{color:var(--teal);border-color:currentColor;background:#edf8f6}
-nav a:last-of-type[aria-current],nav a:last-of-type:hover{color:var(--red);background:#fff1ed}
+nav a[href="#tox"][aria-current],nav a[href="#tox"]:hover{color:var(--red);background:#fff1ed}
 svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 main{padding-block:20px}.layout{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:start}
 article,aside{background:white;border:1px solid var(--line);border-radius:16px;min-width:0;padding:22px;box-shadow:0 2px 4px #14345804}
@@ -54,12 +54,6 @@ ul,ol{margin:8px 0;padding-left:1.4em}li+li{margin-top:8px}li::marker{color:var(
 .timeline b:before{position:absolute;content:'';width:10px;height:10px;background:var(--teal);border:3px solid white;border-radius:100%;left:-29px;top:6px}
 .timeline p+p{margin-top:16px}
 .next{display:flex;justify-content:flex-end;gap:18px;margin-top:20px;flex-wrap:wrap}.next a{font-weight:600}
-input,button{font:inherit;background:white;border:1px solid #8ba4b6;border-radius:9px;min-height:44px;padding:8px;color:var(--ink);max-width:100%}
-form{flex-wrap:wrap;gap:8px;margin:16px 0}input{flex:1;min-width:135px;font-size:20px;font-weight:600}button{cursor:pointer;font-size:15px;padding-inline:14px}
-label{width:100%;font-weight:650}label small{font-weight:400}
-output{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-output div{padding:12px;background:#f0f5f9;border-radius:10px}output div:nth-child(n+3){background:var(--mint)}
-output span,output strong{display:block}output strong{font-size:20px;color:var(--ink)}
 #links a{display:block;padding:10px 0;border-bottom:1px solid var(--line)}#links p{margin:20px 0 6px}
 footer{margin-top:26px;border-top:1px solid #d6e0e6;padding-top:14px}
 :focus-visible{outline:3px solid #e99025;outline-offset:2px}section{scroll-margin-top:86px}
@@ -72,9 +66,9 @@ h2{font-size:19px;margin-bottom:10px}.hero{padding:13px 6px}.hero:not(.metrics){
 .metrics strong{font-size:clamp(17px,5.6vw,23px)}.metrics small,.metrics span{font-size:13px}
 .row{gap:8px}.row>b{flex-basis:5.4em}.next{justify-content:space-between;gap:8px}
 }
-@media(max-width:374px){.bar,.wrap a{font-size:12px}.bar{gap:2px}.wrap{padding-inline:10px}form{gap:6px}form input{min-width:115px;font-size:16px;padding:4px}button{padding-inline:7px;font-size:13px}main{padding:8px}article,aside{padding:12px}.row{display:block}.row>b{display:block;margin-bottom:4px}output strong{font-size:17px}h1 span{margin-left:5px}}
+@media(max-width:374px){.bar,.wrap a{font-size:12px}.bar{gap:2px}.wrap{padding-inline:10px}main{padding:8px}article,aside{padding:12px}.row{display:block}.row>b{display:block;margin-bottom:4px}h1 span{margin-left:5px}}
 @media(max-height:440px){nav{position:static}}
-@media print{nav,form,output,.next,.bar,button,footer{display:none}section[hidden]{display:block}section{margin-bottom:16px}article,aside{break-inside:avoid}body{font-size:11pt;background:white}header,h1 span{color:black;background:white}.layout{display:block}}
+@media print{nav,.next,.bar,footer{display:none}section[hidden]{display:block}section{margin-bottom:16px}article,aside{break-inside:avoid}body{font-size:11pt;background:white}header,h1 span{color:black;background:white}.layout{display:block}}
 
 table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px;text-align:center}
 th,td{border-bottom:1px solid var(--line);padding:10px 4px;line-height:1.5}
@@ -94,26 +88,26 @@ tbody th{background:#edf7f5;color:#075b56}
 <a href="#po"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19a5 5 0 0 1 0-7L12 5a5 5 0 0 1 7 7l-7 7a5 5 0 0 1-7 0ZM9 8l7 7"/></svg>内服</a>
 <a href="#tdm"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2"/></svg>採血</a>
 <a href="#ions"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2C10 6 5 10 5 15a7 7 0 1 0 14 0c0-5-5-9-7-13ZM9 15q0 3 3 3"/></svg>K・Mg</a>
-<a href="#refs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>根拠</a>
-<a href="#tox"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1.5 21h21ZM12 9v5M12 17v.3"/></svg>中毒</a></div></nav><main><section id="iv">
+<a href="#tox"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 1.5 21h21ZM12 9v5M12 17v.3"/></svg>中毒</a>
+<a href="#refs"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>根拠</a></div></nav><main><section id="iv">
 <aside><p><b>循環動態が不安定</b>　AFによるショック・急性肺水腫では同期下電気的カルディオバージョンを優先。</p>
 <p><b>早期興奮性AF（WPW）には投与しない。</b></p>
 <p><b>注射剤の禁忌</b>　房室・洞房ブロック、ジギタリス中毒、閉塞性心筋疾患、本剤成分・ジギタリス剤への過敏症歴、ジスルフィラム・シアナミド使用中。</p>
 <details><summary>投与前に確認する項目</summary>
 <ul><li>12誘導心電図、血圧・心拍数、除脂肪体重</li><li>Cr・CCr・尿量、K・Mg・Ca、併用薬</li><li>過去2～3週間のジギタリス使用歴。既用例では残存量を考慮し、追加負荷を避ける。</li></ul></details></aside>
 <div class="layout"><article>
-<div class="heading"><h2>点滴静注の調製例</h2><small>参考書 p.123</small></div>
+<div class="heading"><h2>点滴静注の調製例</h2></div>
 <div class="metrics hero"><div><span>ジゴシン注</span><strong>0.25 <em>mg</em></strong><small>1 A・1 mL</small></div><div><span>加える生食</span><strong>50 <em>mL</em></strong><small>全量 約51 mL</small></div><div><span>投与時間</span><strong>20 <em>分</em></strong><small>点滴静注</small></div></div>
-<p class="muted">全量51 mLの場合、最終濃度 約4.90 μg/mL</p>
+
 <p><b>心電図・血圧を監視し、急速静注を避ける。</b></p>
 <p class="note">高齢・低体重・腎障害では過量に注意。重度CKDでは負荷量も減らし、G5・透析では代替薬を優先して検討。<br><a href="#renal">腎機能別の用量・透析時の換算表 →</a></p>
-<details><summary>特徴と使いどころ</summary><p>迷走神経を介して房室伝導を抑え、陽性変力作用を持つ。血圧低下は比較的小さい。交感神経緊張時や労作時は効きにくい。</p>心不全合併などでβ遮断薬等が使いにくい場合や、効果不十分な場合に検討。EFだけで第一選択と決めない。目的は心拍数調節であり、洞調律への復帰は期待しない。</details>
+<details><summary>特徴と使いどころ</summary><p>迷走神経を介して房室伝導を抑え、陽性変力作用を持つ。血圧低下は比較的小さい。交感神経緊張時や労作時は効きにくい。</p>心不全合併などでβ遮断薬等が使いにくい場合や、効果不十分な場合に検討。EFだけで第一選択と決めない。</details>
 </article><article><div class="heading"><h2>静注後の再評価</h2><small>時間はUpToDateの目安</small></div>
 <div class="timeline"><p><b>15～30分　効果発現</b>心拍数・血圧・心電図・症状を追う。</p>
 <p><b>1～5時間　最大効果</b>早期の心拍数だけで追加を決めない。</p>
 <p><b>追加前　累積量と反応を確認</b>徐脈・伝導障害・新たな不整脈があれば追加を保留。<a href="#tox">中毒時の対応へ</a></p></div>
 <h3>急速飽和療法 ｜ 腎機能正常の成人</h3>
-<p class="muted">UpToDateの静注例。上の参考書の調製例とは別の方法。</p>
+<p class="muted">UpToDateの静注例。</p>
 <table aria-label="腎機能正常成人の急速静注負荷"><tbody>
 <tr><th scope="row">初回</th><td>0.25～0.5 mgを数分かけて静注</td></tr>
 <tr><th scope="row">追加</th><td>6時間ごとに再評価<br>必要時のみ0.25 mg</td></tr>
@@ -139,7 +133,7 @@ tbody th{background:#edf7f5;color:#075b56}
 <tr><th scope="row">重度CKD</th><td>通常量から<br>約1/3～1/2以上<br>減量</td><td>腎機能・体重<br>で減量</td></tr>
 <tr><th scope="row">CKD G5</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">血液透析</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">CAPD</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr><tr><th scope="row">持続的<br>腎代替療法</th><td>3～5 μg/kg</td><td>0.0625 mg<br><b>48時間ごと</b></td></tr>
 </tbody></table>
-<p class="muted">G5・透析では該当行を参照し、重度CKDの減量を重ねて適用しない。0.0625 mgは62.5 μg、48時間ごとは隔日。</p>
+
 <p class="note">持続的腎代替療法（CRRT）では、残存腎機能・治療条件・血中濃度に応じて個別化する。AKIでは固定量を適用しない。</p>
 </article>
 <article><h2>透析患者の体重別換算</h2>
@@ -152,7 +146,7 @@ tbody th{background:#edf7f5;color:#075b56}
 <ul><li>透析による除去はごくわずか。<b>透析後の補充投与は原則不要。</b></li>
 <li>透析後の低K血症に特に注意。<a href="#ions">K・Mgを確認</a></li>
 <li>半減期は正常腎機能で36～48時間、<b>無尿で3.5～5日</b>。蓄積に注意。</li>
-<li>高度腎不全・透析での通常採血は最終投与から12～24時間後を目安に。中毒疑いは直ちに採血。<a href="#tdm">時刻を計算</a></li></ul></article></div>
+<li>高度腎不全・透析での通常採血は最終投与から12～24時間後を目安に。中毒疑いは直ちに採血。<a href="#tdm">血中濃度測定へ</a></li></ul></article></div>
 <div class="next"><a href="#iv">← 静注に戻る</a><a href="#po">内服への移行 →</a></div></section>
 <section id="po"><div class="layout"><article><h2>静注後も続けるか</h2>
 <div class="timeline"><p><b>① 継続の必要性</b>安静時に効きやすく、運動時・敗血症などでは効果が弱い。急性期のみで終了し、安定後にβ遮断薬へ移れるか検討。</p>
@@ -166,14 +160,12 @@ tbody th{background:#edf7f5;color:#075b56}
 <p class="note">初日の負荷量から維持量を換算しない。</p>
 <details><summary>国内錠剤とUpToDateの用量</summary>
 <p>国内添付文書の成人維持量は0.25～0.5 mg/日。UpToDateのAF維持量は通常0.125～0.25 mg/日。上の少量例は心不全指針・海外資料を参考にしたもの。</p></details></article></div>
-<div class="next"><a href="#iv">← 静注に戻る</a><a href="#tdm">採血時刻を確認 →</a></div></section>
-<section id="tdm"><aside><b>中毒疑いは直ちに採血。</b> トラフや計算時刻を待たない。<a href="#tox">中毒対応へ</a></aside>
-<div class="layout"><article><h2>採血時刻を調べる</h2>
-<b>原則は次回投与直前（トラフ）。</b>
-<form autocomplete="off"><label for="last">最終投与時刻　<small>点滴は終了時刻</small></label>
-<input type="time" id="last" required><button type="button" id="now">現在時刻</button><button type="reset" id="btnOpenReset">リセット</button></form>
-<output id="window" aria-live="polite" for="last"></output>
-<p class="muted">追加投与したら最終時刻を更新。投与量と投与・採血時刻を記録。</p>
+<div class="next"><a href="#iv">← 静注に戻る</a><a href="#tdm">血中濃度測定へ →</a></div></section>
+<section id="tdm"><aside><b>中毒疑いは直ちに採血。</b> 次回投与直前まで待たない。<a href="#tox">中毒対応へ</a></aside>
+<div class="layout"><article><h2>血中濃度測定</h2>
+<div class="hero"><b>急性期のみの反復投与</b><p>継続使用しない場合は、血中濃度を特定の目標値に厳密に合わせる必要はありません。</p></div>
+<p>短期でも、腎機能の悪化や相互作用、累積投与量から過量が懸念される場合は血中濃度を確認します。</p>
+<h3>通常の採血</h3><b>次回投与直前（トラフ）が原則です。</b>
 <p class="note"><b>高度腎不全・透析（血液透析など）</b><br>最終投与から12～24時間あけるのが目安。6・8時間値で維持量を判断しない（UpToDate）。</p>
 <details><summary>トラフで採れないとき</summary>国内TDM指針では最終投与から6～8時間以上、UpToDateでは最低6時間、できれば12時間後。分布途中の値は高く出る。</details>
 </article><article><h2>採血結果の見方</h2><p><b>AFの心拍数調節に特定の有効濃度は確立していない。</b> 心拍数・症状・中毒リスクで調整する。</p>
@@ -189,13 +181,13 @@ tbody th{background:#edf7f5;color:#075b56}
 <p>急性心不全での施設例。投与可否の一律の基準には使わない。</p>
 <h3>K　4.0 mEq/L超を検討</h3>低Kを追加投与前に補正し再検。上がりにくければMgも確認。
 <h3>Mg　低値なら補正して再検</h3>心室性不整脈の合併・既往がある場合は2.0 mg/dL超を検討。
-<p class="note">乏尿・腎不全では過補正に注意。静注利尿中は腎機能と電解質を少なくとも毎日、高リスクならより頻回に確認。</p></article>
+</article>
 <article><h2>併用薬と腎機能</h2><p>高齢・低体重・AKI・CKDでは中毒リスクが上がる。<a href="#renal">腎機能別の用量へ</a></p>
 <div class="row"><b>濃度上昇</b><div>アミオダロン、ベラパミル、クラリスロマイシン。開始・中止時に用量と再採血を検討。</div></div>
 <div class="row"><b>徐脈・伝導</b><div>β遮断薬で徐脈・房室ブロックに注意。</div></div>
 <div class="row"><b>低K・低Mg</b><div>ループ利尿薬</div></div>
 <h3>脱水・AKIで蓄積</h3>主に腎排泄。半減期は腎機能正常時で約36～48時間、無尿では3.5～5日。</article></div>
-<div class="next"><a href="#tdm">採血時刻を確認 →</a></div></section>
+<div class="next"><a href="#tdm">血中濃度測定へ →</a></div></section>
 <section id="tox"><aside><b>中毒を疑ったらジゴキシンを中止。</b> 結果を待って救急対応を遅らせない。</aside>
 <div class="layout"><article><h2>直ちに行うこと</h2>
 <ol><li><b>12誘導心電図と連続監視</b>を開始。</li><li><b>ジゴキシン濃度、K・Mg・Ca、腎機能</b>を採血。投与直後なら分布後にも再検。</li><li>重い不整脈、循環不全、急性中毒時の高Kでは<b class="danger">直ちに循環器・救急・中毒専門家に連絡。</b> 特異抗体Fabの適応と入手可否を確認。</li></ol>
@@ -220,12 +212,12 @@ tbody th{background:#edf7f5;color:#075b56}
 <a rel="noreferrer" href="https://www.medicines.org.uk/emc/product/5462/smpc">英国 Digoxin SmPC §4.2 希釈・維持量</a>
 <a rel="noreferrer" href="https://www.ncbi.nlm.nih.gov/books/NBK589894/">Michigan Medicine 2022 利尿中の検査・補正</a>
 <a rel="noreferrer" href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/">AHA 成人二次救命処置 2025 AF・粗動</a>
+<a rel="noreferrer" href="https://www.sps.nhs.uk/monitorings/digoxin-monitoring/">NHS SPS 血中濃度測定を検討する状況</a>
 <a rel="noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3013530/">Chan ほか 2010 血液透析患者の低Kとジゴキシン（観察研究）</a>
 <a rel="noreferrer" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/">中毒診療コンセンサス 2023 表1・2</a>
 </div></article></section>
-<footer>成人AF・医療者向け ｜ 2026-12-31 更新<br>入力は端末内のみ。オフライン時は版を確認してください。</footer></main>
+<footer>成人AF・医療者向け ｜ 2026-12-31 更新<br>オフライン時は版を確認してください。</footer></main>
 <script>
-const last=document.querySelector('#last'), result=document.querySelector('output');
 const panels=[...document.querySelectorAll('main section')];
 function selectPanel(){
   const active=panels.find(p=>'#'+p.id===location.hash)||panels[0];
@@ -238,28 +230,5 @@ function selectPanel(){
 }
 window.addEventListener('hashchange',selectPanel);
 selectPanel();
-function showTime(){
-  result.replaceChildren();
-  const valid=last.validity.valid && last.value;
-  const [hour,minute]=last.value.split(':');
-  for(const n of [6,8,12,24]){
-    const tile=document.createElement('div'), label=document.createElement('span'), value=document.createElement('strong');
-    label.textContent=n+'時間後 ';
-    value.textContent=valid?((+hour+n>=24?'翌日 ':'当日 ')+String((+hour+n)%24).padStart(2,'0')+':'+minute):'—';
-    tile.append(label,value);
-    result.append(tile);
-  }
-  if(!valid)result.setAttribute('aria-label','最終投与時刻を入力してください');
-  else result.removeAttribute('aria-label');
-}
-document.querySelector('#now').onclick=()=>{
-  const d=new Date();
-  last.value=[d.getHours(),d.getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
-  showTime();
-};
-last.addEventListener('input',showTime);
-last.form.addEventListener('submit',e=>e.preventDefault());
-last.form.addEventListener('reset',()=>{last.value='';showTime()});
-window.addEventListener('pageshow',()=>{last.form.reset();selectPanel()});
-showTime();
+window.addEventListener('pageshow',selectPanel);
 </script></body></html>

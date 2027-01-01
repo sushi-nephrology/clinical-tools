@@ -795,8 +795,8 @@ test('portal search and guide navigation offline', async t => {
     if(app==='digoxin') {
       await p.click('nav a[href="#tdm"]');
       await p.waitForSelector('#tdm:visible');
-    }
-    assert.ok(await p.isVisible('#btnOpenReset'));
+      assert.equal(await p.locator('#tdm h2').first().textContent(),'血中濃度測定');
+    } else assert.ok(await p.isVisible('#btnOpenReset'));
     await p.click('a.portal-back-link');
     assert.ok(await p.isVisible('#searchInput'));
   }
@@ -2393,40 +2393,26 @@ check('ldl', async function targets(p,text,fill) {
   assert.equal(await p.locator('input:checked').count(),0);
 });
 
-check('digoxin', async function samplingClock(p,text,fill){
+check('digoxin', async function concentrationGuide(p,text){
   for(const key of ['iv','renal','po','ions','refs','tox','tdm']){
     await p.click('nav a[href="#'+key+'"]');
     await p.waitForSelector('#'+key+':visible');
     assert.equal(await p.locator('main section:visible').count(),1);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
-  const read=()=>text('window');
-  await p.click('#now');
-  assert.match(await p.inputValue('#last'),/^\d\d:\d\d$/);
-  await p.click('#btnOpenReset');
-  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
-  for(const [start,a,b] of [['08:10','当日 14:10','当日 16:10'],['15:59','当日 21:59','当日 23:59'],['16:00','当日 22:00','翌日 00:00'],['17:59','当日 23:59','翌日 01:59'],['18:00','翌日 00:00','翌日 02:00'],['18:01','翌日 00:01','翌日 02:01']]){
-    await fill('last',start);
-    assert.ok((await read()).includes(a) && (await read()).includes(b));
-  }
-  for(const [start,expected] of [['11:59','当日 23:59'],['12:00','翌日 00:00'],['12:01','翌日 00:01'],['23:30','翌日 11:30']]){
-    await fill('last',start);
-    assert.ok((await read()).includes('12時間後 '+expected+'24時間後 翌日 '+start));
-  }
+  assert.deepEqual((await p.locator('nav a').allTextContents()).slice(-2),['中毒','根拠']);
+  assert.equal(await p.locator('form,input,output,#btnOpenReset,#now').count(),0);
   assert.equal(await p.locator('#refs a[href*="uptodate.com"]').count(),3);
-  assert.match(await text('tdm'),/血液透析/);
-  await fill('last','');
-  assert.doesNotMatch(await read(),/翌日/);
-  await p.evaluate(()=>{const t=document.querySelector('#last');t.value='25:90';t.dispatchEvent(new Event('input'))});
-  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
-  await fill('last','23:59');
-  await p.click('#btnOpenReset');
-  assert.equal(await p.inputValue('#last'),'');
-  assert.equal(await p.locator('output strong').allTextContents().then(v=>v.join('')),'————');
-  await fill('last','00:00');
+  assert.equal(await p.locator('#tdm h2').first().textContent(),'血中濃度測定');
+  assert.match(await text('tdm'),/急性期のみの反復投与/);
+  assert.match(await text('tdm'),/中毒疑いは直ちに採血/);
+  assert.match(await text('tdm'),/12～24時間/);
+  assert.doesNotMatch(await text('tdm'),/最終投与時刻|時刻を更新|計算時刻/);
+  assert.doesNotMatch(await text('iv'),/参考書 p.123|4.90 μg|洞調律への復帰|上の参考書/);
+  assert.doesNotMatch(await text('ions'),/乏尿・腎不全/);
+  assert.doesNotMatch(await text('renal'),/重度CKDの減量を重ねて/);
   await p.reload();
-  assert.equal(await p.inputValue('#last'),'');
-  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.waitForSelector('#tdm:visible');
   await p.click('nav a[href="#tox"]');
   await p.waitForSelector('#tox:visible');
   assert.ok(await p.isVisible('#tox'));

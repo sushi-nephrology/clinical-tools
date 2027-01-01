@@ -2400,7 +2400,10 @@ check('digoxin', async function concentrationGuide(p,text){
     assert.equal(await p.locator('main section:visible').count(),1);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
-  assert.deepEqual((await p.locator('nav a').allTextContents()).slice(-2),['中毒','根拠']);
+  assert.deepEqual(await p.locator('nav a').allTextContents(),['静注','内服','腎機能','採血','K・Mg','中毒','根拠']);
+  assert.equal(await p.locator('#tdm article:first-child h2 + h3').textContent(),'通常の採血');
+  assert.equal(await p.locator('#tdm article:first-child h2 + h3 + b').textContent(),'次回投与直前（トラフ）が原則。');
+  assert.doesNotMatch(await text('tdm'),/短期でも|です。|ます。|ません。/);
   assert.equal(await p.locator('form,input,output,#btnOpenReset,#now').count(),0);
   assert.equal(await p.locator('#refs a[href*="uptodate.com"]').count(),3);
   assert.equal(await p.locator('#tdm h2').first().textContent(),'血中濃度測定');

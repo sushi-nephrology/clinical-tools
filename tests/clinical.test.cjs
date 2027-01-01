@@ -752,11 +752,11 @@ check('rsi',async function limits(p,text,fill) {
   assert.equal(await text('ventRr'),'個別評価');
 });
 
-test('portal includes all twelve local tools without chart export', () => {
+test('portal includes all thirteen local tools without chart export', () => {
   const fs = require('node:fs');
   const index = fs.readFileSync('index.html','utf8');
   const files = fs.readdirSync('apps').filter(f=>f.endsWith('.html'));
-  assert.equal(files.length,12);
+  assert.equal(files.length,13);
   for (const f of files) {
     assert.ok(index.includes('./apps/'+f));
     const body = fs.readFileSync('apps/'+f,'utf8');
@@ -788,11 +788,15 @@ test('portal search and guide navigation offline', async t => {
   t.after(()=>p.close());
   p.setDefaultTimeout(4000);
   await p.goto(pathToFileURL('index.html').href);
-  assert.equal(await p.locator('a.app-card').count(),12);
-  for (const [term,app] of [['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
+  assert.equal(await p.locator('a.app-card').count(),13);
+  for (const [term,app] of [['ジゴシン','digoxin'],['PREVENT','ldl'],['メイロン','meylon'],['大腸カメラ','polyp'],['RSI','rsi'],['PBW','ventilator'],['analgosedation','sedation'],['TSH','tsh'],['ピトレシン','vasopressin']]) {
     await p.fill('#searchInput',term);
     await p.click('a.app-card[href="./apps/'+app+'.html"]');
-    assert.ok(await p.isVisible('#btnOpenReset'));
+    if(app==='digoxin') {
+      await p.click('nav a[href="#tdm"]');
+      await p.waitForSelector('#tdm:visible');
+      assert.equal(await p.locator('#tdm h2').first().textContent(),'血中濃度測定');
+    } else assert.ok(await p.isVisible('#btnOpenReset'));
     await p.click('a.portal-back-link');
     assert.ok(await p.isVisible('#searchInput'));
   }
@@ -2387,4 +2391,60 @@ check('ldl', async function targets(p,text,fill) {
   assert.equal(await text('target'),'—');
   assert.equal(await p.inputValue('#age'),'');
   assert.equal(await p.locator('input:checked').count(),0);
+});
+
+check('digoxin', async function concentrationGuide(p,text){
+  for(const key of ['iv','renal','po','ions','refs','tox','tdm']){
+    await p.click('nav a[href="#'+key+'"]');
+    await p.waitForSelector('#'+key+':visible');
+    assert.equal(await p.locator('main section:visible').count(),1);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  assert.deepEqual(await p.locator('nav a').allTextContents(),['静注','内服','腎機能','採血','K・Mg','中毒','根拠']);
+  assert.equal(await p.locator('#tdm article:first-child h2 + h3').textContent(),'通常の採血');
+  assert.equal(await p.locator('#tdm article:first-child h2 + h3 + b').textContent(),'次回投与直前（トラフ）が原則。');
+  assert.doesNotMatch(await text('tdm'),/短期でも|です。|ます。|ません。/);
+  assert.equal(await p.locator('form,input,output,#btnOpenReset,#now').count(),0);
+  assert.equal(await p.locator('#refs a[href*="uptodate.com"]').count(),3);
+  assert.equal(await p.locator('#tdm h2').first().textContent(),'血中濃度測定');
+  assert.match(await text('tdm'),/急性期のみの反復投与/);
+  assert.match(await text('tdm'),/中毒疑いは直ちに採血/);
+  assert.match(await text('tdm'),/12～24時間/);
+  assert.doesNotMatch(await text('tdm'),/最終投与時刻|時刻を更新|計算時刻/);
+  await p.click('nav a[href="#iv"]');
+  await p.click('#iv summary:has-text("国内添付文書・参考書との違い")');
+  const example=p.locator('#iv details[open]:has-text("ある施設での短期使用例")');
+  assert.ok(await example.isVisible());
+  assert.ok((await example.innerText()).includes('安静時110/分以下が一つの目安。1Aのみでは効果が乏しく，初回2-3Aまでは繰り返し投与を要することが多いが, 1.0mg/日程度までに原則留める．継続投与はせずに，必要時単回投与のみとして，急性期の数日を脱し安定したらβ遮断薬に変更する．'));
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('nav a[href="#tdm"]');
+  await p.waitForSelector('#tdm:visible');
+  assert.doesNotMatch(await text('iv'),/参考書 p.123|4.90 μg|洞調律への復帰|上の参考書/);
+  assert.doesNotMatch(await text('ions'),/乏尿・腎不全/);
+  assert.doesNotMatch(await text('renal'),/重度CKDの減量を重ねて/);
+  await p.reload();
+  await p.waitForSelector('#tdm:visible');
+  await p.click('nav a[href="#tox"]');
+  await p.waitForSelector('#tox:visible');
+  assert.ok(await p.isVisible('#tox'));
+});
+
+check('digoxin', async function renalDosing(p,text,fill){
+  await p.click('#iv a[href="#renal"]');
+  await p.waitForSelector('#renal:visible');
+  const rows=p.locator('#weights tbody tr');
+  assert.equal(await rows.count(),4);
+  for(const [i,kg] of [40,50,60,70].entries()){
+    const cells=await rows.nth(i).locator('th,td').allTextContents();
+    assert.deepEqual(cells,[kg+' kg',...['0.12/0.20','0.15/0.25','0.18/0.30','0.21/0.35'][i].split('/').map(x=>x+' mg')]);
+  }
+  const groups=p.locator('#doses tbody tr');
+  assert.equal(await groups.count(),6);
+  for(const row of (await groups.allTextContents()).slice(2)) assert.match(row,/3～5 μg.kg0.0625 mg48時間ごと/);
+  assert.match(await text('renal'),/透析後の補充投与は原則不要/);
+  assert.match(await text('renal'),/無尿で3.5～5日/);
+  await p.click('#renal a[href="#tdm"]');
+  await p.waitForSelector('#tdm:visible');
+  assert.match(await text('tdm'),/1.0 ng.mL超を避ける/);
+  assert.match(await text('tdm'),/1.2 未満/);
 });

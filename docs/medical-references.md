@@ -256,3 +256,39 @@ p.74のAVP 2 A（20単位/1 mL×2）＋生食38 mL＝全量40 mL、1単位/mL。
 - [ACC/AHA 2026](https://www.jacc.org/doi/10.1016/j.jacc.2025.11.016) の成人一次・二次予防、糖尿病、CKD、重症高LDL-C、冠動脈石灰化の各推奨。[PREVENT原著](https://pubmed.ncbi.nlm.nih.gov/37947085/) のASCVD 10年基本モデル。30〜79歳、未丸めで3・5・10%を区分、原則小数1桁表示。日本への外挿・反復イベントや複数の適用条件は臨床判断が必要。
 - [UpToDate 二次予防](https://www.uptodate.com/contents/management-of-low-density-lipoprotein-cholesterol-ldl-c-in-the-secondary-prevention-of-cardiovascular-disease) の目標選択、ACS、CACを参照。軽度CACでも70 mg/dL未満を選好する点が米国指針と異なる。一般一次予防は数値未確認のため原典参照。自動更新なし。
 - 架空例。70歳、心筋梗塞歴、糖尿病、LDL-C 65 mg/dLでは日本の厳格目標70未満を達成し、米国の超高リスク55未満は未達。[検算例](https://martingmayer.com/preventr/) の50歳女性、降圧薬使用、SBP 160、TC 200、HDL-C 45、糖尿病、非喫煙、スタチンなし、eGFR 90で10年ASCVD 9.2%。独立した医師の全分岐レビューは未確認。
+
+
+## ジゴキシン（2026-12-31 照合、医師確認待ち）
+
+新設。成人頻脈性AF、小児・妊娠中の投与設計を除外。腎障害・透析は個別設計。提供参考書「ジゴキシン」p.123と次頁（書名・版未確認）の施設例は静注調製と短期使用の解説。EF単独での第一選択や一律複数A負荷は採用しない。国内注射剤の急速飽和法と施設上限を区別。錠の添文維持量より少ない開始例は心不全指針・英国資料による。K・Mg目安は静注利尿中の施設例。原液0.25 mg/1 mL＋生食50 mLなら公称51 mL、約4.90 μg/mL、20分なら計算上153 mL/h。実液量は院内確認。流量・体重別用量算出なし。
+
+- [PMDA ジゴシン注 2026年3月版 §§2,6–10,13](https://www.pmda.go.jp/PmdaSearch/iyakuDetail/ResultDataSetPDF/431010_2113400A1032_2_05)
+- [ジゴシン錠 電子添文 §§6–8](https://www.kegg.jp/medicus-bin/japic_med?japic_code=00048845)
+- [JCS 心不全診療 2025 §2.1.10 ジゴキシン](https://j-circ.or.jp/cms/wp-content/uploads/2025/03/JCS2025_Kato.pdf)
+- [JCS 薬物血中濃度 2015 ジゴキシン採血時期](https://www.j-circ.or.jp/cms/wp-content/uploads/2020/02/JCS2015_aonuma_d.pdf#page=15)
+- [米国AF指針 2023 §7.2 心拍数調節](https://www.guidelinecentral.com/guideline/6955/)
+- [米国 Digoxin Injection §§2,12 換算・薬理](https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9b9a4b3c-5f08-475a-a74d-0c7ebba40644)
+- [英国 Digoxin SmPC §4.2 希釈・維持量](https://www.medicines.org.uk/emc/product/5462/smpc)
+- [Michigan Medicine 2022 利尿中の検査・補正](https://www.ncbi.nlm.nih.gov/books/NBK589894/)
+- [AHA 成人二次救命処置 2025 AF・粗動](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/adult-advanced-life-support/)
+- [中毒診療コンセンサス 2023 表1・2](https://pmc.ncbi.nlm.nih.gov/articles/PMC10599802/)
+
+### UpToDate 本文照合（2026-12-31）
+- [投与設計・採血と腎機能（2026-09-08）](https://www.uptodate.com/contents/treatment-with-digoxin-initial-dosing-monitoring-and-dose-modification)
+- [心不全のないAFの心拍数調節（2025-12-05）](https://www.uptodate.com/contents/atrial-fibrillation-in-adults-rate-control-in-patients-without-heart-failure)
+- [心不全合併AFの急性期・維持療法（2026-09-25）](https://www.uptodate.com/contents/atrial-fibrillation-and-heart-failure-management)
+
+Rapid digoxin loading、Maintenance digoxin dosing、血清濃度測定の各節を参照。海外の分割負荷例（6時間間隔）は国内の2～4時間法と併用しない。AF単独の濃度について同記事の維持量節と濃度節で数値に幅があり、一律の目標域は設けず米国AF指針の測定時上限と心不全指針の範囲を区別。腎障害時は採血時刻と定常状態までの日数の両方を考慮。心不全の有無別に安静・運動時の効果と非代償期のβ遮断薬開始・増量回避を照合。
+
+### 腎機能タブと静注・採血の追補（2026-12-31、医師確認前）
+
+- 成人の頻脈性AF。依頼者提供の要約と上記 UpToDate「Treatment with digoxin: Initial dosing, monitoring, and dose modification」（2026-09-08更新）Rapid digoxin loading、Loading dose adjustments / Renal impairment、Patients requiring hemodialysis、Maintenance digoxin dosing / Ventricular rate control の確認内容に基づく。正常腎機能で除脂肪体重10～12 μg/kg、一般的な総量0.75～1.5 mgは到達目標ではない。重度CKDは負荷量も約1/3～1/2以上減量。G5、HD、CAPD、CRRTは他剤優先で、使用する場合の参考値を総負荷量3～5 μg/kg、維持0.0625 mg/48時間とした。G5・透析への重複減量を避け、CRRTは残存腎機能・条件・TDMで個別化。投与量を自動選択しない。透析後の補充不要。実測体重を体液過剰・肥満時に流用しない。
+- 分割投与の合計量の算術例（mg）。40/50/60/70 kg × 3 μg/kg → 0.12/0.15/0.18/0.21、× 5 μg/kg → 0.20/0.25/0.30/0.35。投与推奨やアンプル単位への丸めなし。
+- 効果発現/最大効果の主表示を米国製剤情報の5～30分/1～4時間からUpToDateの15～30分/1～5時間に変更し、米国値は詳細に保持。米国製剤情報 §12.3 無尿時半減期3.5～5日、透析除去困難。AF維持量節の1.0 ng/mL超回避は同記事の血中濃度節の記載と幅があり、米国AF指針の1.2未満、国内心不全指針の0.5～0.9と区別。個別の有効濃度を判定しない。
+- [Chanら 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC3013530/) は低い透析前Kと死亡の関連に関する観察研究。透析後低Kへの注意は提供要約に基づき、透析後の特定の補正目標は設定しない。[AFと心不全の薬剤選択に関する総説](https://pmc.ncbi.nlm.nih.gov/articles/PMC5490978/)も参照。
+
+### 採血画面の簡素化（2026-12-31）
+最終投与時刻の入力・計算を廃止。成人AFで短期の反復投与のみなら、濃度を一定値へ厳密に調整する必要がない旨を明記。上記UpToDateのAF維持量節と[NHS SPS Digoxin monitoring（測定を検討する状況）](https://www.sps.nhs.uk/monitorings/digoxin-monitoring/)を踏まえ、中毒疑い時の即時採血を維持。短期使用時の過量懸念に関する補足文は画面から削除。調製後濃度は依頼により画面上から外し、検算は本台帳に保持。用量と採血間隔の数値は変更なし。
+
+### ある施設での短期使用例（2026-12-31）
+提供参考書 p.123 と依頼者指定の要約。ジゴシン注0.25 mg/1 mLの2～3 Aは合計0.5～0.75 mg、4 Aは1.0 mg。短期の必要時投与を示す施設例で、2～3 Aの一括投与や全員への反復を推奨するものではない。従来の施設上限と書中上限の併記を、施設の原則1.0 mg/日程度と安定後のβ遮断薬移行の記載に変更。国内添文・UpToDateの用量表は変更なし。医師確認待ち。
